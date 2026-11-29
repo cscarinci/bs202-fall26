@@ -34,32 +34,14 @@ def _(lk):
         r"""
         $\hat\theta_n$ asymptotically normal with known $\mathrm{SE}(\hat\theta_n)=A_n$ and $\mathrm{Bias}(\hat\theta_n)=B_n$
 
-        > $\Longrightarrow$ &nbsp; $\left[\hat\theta_n-B_n-z_{1-\alpha/2}A_n,\ \hat\theta_n-B_n+z_{1-\alpha/2}A_n\right]$ is an approximate confidence interval for $\theta$ at level $1-\alpha$,<br><span class="lk-ghost">$\Longrightarrow$ &nbsp;</span>for sufficiently large $n$.
+        > $\Longrightarrow$ &nbsp; $\left[\hat\theta_n-B_n-z_{1-\alpha/2}A_n,\ \hat\theta_n-B_n+z_{1-\alpha/2}A_n\right]$ is an approximate confidence interval for $\theta$ at level $1-\alpha$, for sufficiently large $n$.
 
-        If $A_n$ or $B_n$ unknown
+        If $A_n$ or $B_n$ is unknown:
+
+        > $\Longrightarrow$ &nbsp; we must **find appropriate estimators**! (how?)
         """,
-        lk.aside(
-            r"> $\Longrightarrow$ &nbsp; we must <span class='lk-mark'>find appropriate estimators</span>!",
-            "how?",
-        ),
         title="Last time",
-    )
-    return
-
-
-@app.cell(hide_code=True)
-def _(lk):
-    # module: recap
-    # goals
-    lk.goals(
-        r"""
-        Methods to construct estimators
-
-        > $\leadsto$ &nbsp; maximum likelihood
-
-        > $\leadsto$ &nbsp; method of moments
-        """,
-        title="In this lecture",
+        topic="Confidence intervals",
     )
     return
 
@@ -86,24 +68,27 @@ def _(lk):
     # example: poll, the data
     lk.example(
         [
-            r"$X_1,\dots,X_5\sim\mathrm{Binom}(1,p)$ iid, $p$ unknown",
-            lk.aside(r"> $\leadsto$ &nbsp; $(X_1,\dots,X_5)(o)=(0,1,1,0,1)$", "data"),
-            lk.aside(r"> > $\hat p(o)=M_5(o)=3/5$", "estimate"),
+            r"""
+            $X_1,\dots,X_5\sim\mathrm{Binom}(1,p)$ iid, $p$ unknown
+
+            > $\leadsto$ &nbsp; observed data: &nbsp; $(X_1,\dots,X_5)(o)=(0,1,1,0,1)$
+
+            > > estimate: &nbsp; $\hat p(o)=M_5(o)=3/5$
+            """,
+            lk.gap(),
             r"""
             > $\leadsto$ &nbsp; why is $3/5$ a better estimate than, say, $1/5$?
 
             > > $P(X_1=0,X_2=1,X_3=1,X_4=0,X_5=1)=p^3(1-p)^2$
+
+            > > | $p$ | $0$ | $1/5$ | $2/5$ | **$3/5$** | $4/5$ | $1$ |
+            > > |:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+            > > | $p^3(1-p)^2$ | $0$ | $0.5\%$ | $2.3\%$ | **$3.5\%$** | $2.0\%$ | $0$ |
+
+            > > $\leadsto$ &nbsp; $p=3/5$ is the estimate that makes the observed data most probable.
             """,
-            lk.aside(
-                r"""
-                > > | $p$ | $0$ | $1/5$ | $2/5$ | <span class='lk-mark'>$3/5$</span> | $4/5$ | $1$ |
-                > > |:--:|:--:|:--:|:--:|:--:|:--:|:--:|
-                > > | $p^3(1-p)^2$ | $0$ | $0.5\%$ | $2.3\%$ | <span class='lk-mark'>$3.5\%$</span> | $2.0\%$ | $0$ |
-                """,
-                "estimate which makes<br>the data most probable",
-            ),
         ],
-        title="poll",
+        title="Poll",
     )
     return
 
@@ -113,39 +98,31 @@ def _(lk):
     # module: maximum likelihood
     # definition: likelihood
     lk.definition(
-        [
-            r"""
-            Given $X_1,\dots,X_n\sim f_X$ iid with unknown parameter $\theta$,<br>and given sample data $X_i=x_i\in\mathbb R$, the **likelihood** of $\theta$ is
-            """,
-            lk.aside(
-                r"""
-                $$
-                \begin{aligned}
-                L(\underbrace{\theta}_{\mathllap{\footnotesize\begin{matrix}\text{variable}\\\text{parameter}\end{matrix}\kern-1.2em}};\,\underbrace{x_1,\dots,x_n}_{\mathclap{\footnotesize\begin{matrix}\text{fixed}\\\text{data}\end{matrix}}})
-                &=\underbrace{f_{X_1\dots X_n}(x_1,\dots,x_n;\theta)}_{\footnotesize\text{joint pmf / pdf}}\\[6pt]
-                &=f_X(x_1;\theta)\cdots f_X(x_n;\theta),
-                \end{aligned}
-                $$
-                """,
-                "iid",
-                at="last",
-            ),
-            r"""
-            $$
-            \begin{array}{c}
-            \text{likelihood of }\theta\\
-            \text{parameterized by}\\
-            \text{the observed data}
-            \end{array}
-            \quad=\quad
-            \begin{array}{c}
-            \text{probability (density)}\\
-            \text{of the observed data}\\
-            \text{parameterized by }\theta.
-            \end{array}
-            $$
-            """,
-        ],
+        r"""
+        Given $X_1,\dots,X_n\sim f_X$ iid with unknown parameter $\theta$,<br>and given sample data $X_i=x_i\in\mathbb R$, the **likelihood** of $\theta$ is
+
+        $$
+        \begin{aligned}
+        L(\underbrace{\theta}_{\mathllap{\footnotesize\begin{matrix}\text{variable}\\\text{parameter}\end{matrix}\kern-1.2em}};\,\underbrace{x_1,\dots,x_n}_{\mathclap{\footnotesize\begin{matrix}\text{fixed}\\\text{data}\end{matrix}}})
+        &=\underbrace{f_{X_1\dots X_n}(x_1,\dots,x_n;\theta)}_{\footnotesize\text{joint pmf / pdf}}\\[6pt]
+        &=f_X(x_1;\theta)\cdots f_X(x_n;\theta), && (\text{by iid})
+        \end{aligned}
+        $$
+
+        $$
+        \begin{array}{c}
+        \text{likelihood of }\theta\\
+        \text{parameterized by}\\
+        \text{the observed data}
+        \end{array}
+        \quad=\quad
+        \begin{array}{c}
+        \text{probability (density)}\\
+        \text{of the observed data}\\
+        \text{parameterized by }\theta.
+        \end{array}
+        $$
+        """,
         label="def-likelihood",
     )
     return
@@ -156,19 +133,15 @@ def _(lk):
     # module: maximum likelihood
     # definition: maximum likelihood estimator
     lk.definition(
-        [
-            r'''
-            The **maximum likelihood estimator** of $\theta$ is a statistic
+        r"""
+        The **maximum likelihood estimator** of $\theta$ is a statistic
 
-            $$
-            \hat\theta_n^{\mathrm{MLE}}=u(X_1,\dots,X_n)
-            $$
-            ''',
-            lk.aside(
-                r"where <span class='lk-mark'>$u(x_1,\dots,x_n)$</span> is the value of $\theta$ which maximizes the likelihood function.",
-                "maximum likelihood estimate for $\\theta$<br>(if it exists and is unique)",
-            ),
-        ],
+        $$
+        \hat\theta_n^{\mathrm{MLE}}=u(X_1,\dots,X_n),
+        $$
+
+        where $u(x_1,\dots,x_n)$ is the value of $\theta$ which maximizes the likelihood function.
+        """,
         label="def-mle",
     )
     return
@@ -177,23 +150,27 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk):
     # module: maximum likelihood
+    # remark: maximum likelihood estimate
+    lk.remark(r"The value $u(x_1,\dots,x_n)$ is the maximum likelihood estimate for $\theta$.")
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: maximum likelihood
     # remark: log-likelihood
     lk.remark(
-        [
-            r"""
-            Assuming $L(\theta;x_1,\dots,x_n)$ is strictly positive and sufficiently smooth in $\theta$,
+        r"""
+        Whenever $L(\theta;x_1,\dots,x_n) > 0$, since $\ln$ is strictly increasing,
 
-            $$
-            L(\theta;x_1,\dots,x_n)\quad\text{and}\quad\ell(\theta;x_1,\dots,x_n)=\ln\big(L(\theta;x_1,\dots,x_n)\big)
-            $$
+        $$
+        L(\theta;x_1,\dots,x_n)\quad\text{and}\quad\ell(\theta;x_1,\dots,x_n)=\ln\big(L(\theta;x_1,\dots,x_n)\big)
+        $$
 
-            have the same points of maxima and minima!
-            """,
-            lk.aside(
-                r"> $\leadsto$ &nbsp; $\displaystyle\ell(\theta;x_1,\dots,x_n)=\sum_{i=1}^n\ln\big(f_X(x_i;\theta)\big)$",
-                "easier to maximize!",
-            ),
-        ]
+        have the same points of maxima and minima!
+
+        > $\leadsto$ &nbsp; $\displaystyle\ell(\theta;x_1,\dots,x_n)=\sum_{i=1}^n\ln\big(f_X(x_i;\theta)\big)$, which is usually easier to maximize.
+        """
     )
     return
 
@@ -204,13 +181,13 @@ def _(lk):
     # recall: maximum of a function
     lk.recall(
         r"""
-        Given $\ell:I\subseteq\mathbb R\longrightarrow\mathbb R$ $C^2$-smooth, find maximum by solving
+        Given $\ell:I\subseteq\mathbb R\longrightarrow\mathbb R$ $C^2$-smooth, find local maxima by solving
 
         $$
         \ell'(\theta)=0,\quad\text{with}\quad\ell''(\theta)<0
         $$
 
-        (or use boundary values of $\theta$)
+        (or check boundary values of $\theta$).
         """
     )
     return
@@ -232,19 +209,19 @@ def _(lk):
         \begin{aligned}
         &\ell'(p)=\frac1p\sum_{i=1}^n x_i-\frac1{1-p}\Big(n-\sum_{i=1}^n x_i\Big)=0\\
         \Longleftrightarrow\quad&(1-p)\sum_{i=1}^n x_i-p\Big(n-\sum_{i=1}^n x_i\Big)=0\\
-        \Longleftrightarrow\quad&p=\frac1n\sum_{i=1}^n x_i
+        \Longleftrightarrow\quad&p=\frac1n\sum_{i=1}^n x_i.
         \end{aligned}
         $$
 
         $$
-        \ell''(p)=-\frac1{p^2}\sum_{i=1}^n x_i-\frac1{(1-p)^2}\Big(n-\sum_{i=1}^n x_i\Big)<0,\quad\forall p\in(0,1)
+        \ell''(p)=-\frac1{p^2}\sum_{i=1}^n x_i-\frac1{(1-p)^2}\Big(n-\sum_{i=1}^n x_i\Big)<0,\quad\forall p\in(0,1).
         $$
 
         > $\Longrightarrow$ &nbsp; maximum likelihood estimator for $p$ is &nbsp; $\displaystyle\hat p_n^{\mathrm{MLE}}=\frac1n\sum_{i=1}^n X_i=M_n$
 
         If $n=5$ and $\displaystyle\sum_{i=1}^5 x_i=3$ &nbsp; $\Longrightarrow$ &nbsp; $\hat p_5^{\mathrm{MLE}}=3/5$
         """,
-        title="poll",
+        title="Poll",
     )
     return
 
@@ -254,31 +231,36 @@ def _(lk):
     # module: maximum likelihood
     # example: midterm, MLE
     lk.example(
-        r"""
-        $X\sim\mathcal N(\underbrace{\mu}_{\mathllap{\footnotesize\text{unknown}\kern-0.4em}},\underbrace{\sigma^2}_{\mathrlap{\kern-0.4em\footnotesize\text{known}}})$, $X_1=x_1,\dots,X_n=x_n$
+        [
+            r"""
+            $X\sim\mathcal N(\underbrace{\mu}_{\mathllap{\footnotesize\text{unknown}\kern-0.4em}},\underbrace{\sigma^2}_{\mathrlap{\kern-0.4em\footnotesize\text{known}}})$, $X_1=x_1,\dots,X_n=x_n$
 
-        > $\leadsto$ &nbsp; $L(\mu;x_1,\dots,x_n)=\left(\dfrac1{\sqrt{2\pi}\,\sigma}\right)^n\exp\left(-\dfrac{\sum_{i=1}^n\left(\frac{x_i-\mu}{\sigma}\right)^2}{2}\right)$
+            > $\leadsto$ &nbsp; $L(\mu;x_1,\dots,x_n)=\left(\dfrac1{\sqrt{2\pi}\,\sigma}\right)^n\exp\left(-\dfrac{\sum_{i=1}^n\left(\frac{x_i-\mu}{\sigma}\right)^2}{2}\right)$
 
-        > $\leadsto$ &nbsp; $\displaystyle\ell(\mu;x_1,\dots,x_n)=-n\ln\big(\sqrt{2\pi}\,\sigma\big)-\frac12\sum_{i=1}^n\left(\frac{x_i-\mu}{\sigma}\right)^2$
+            > $\leadsto$ &nbsp; $\displaystyle\ell(\mu;x_1,\dots,x_n)=-n\ln\big(\sqrt{2\pi}\,\sigma\big)-\frac12\sum_{i=1}^n\left(\frac{x_i-\mu}{\sigma}\right)^2$
 
-        $$
-        \begin{aligned}
-        \ell'(\mu)&=\sum_{i=1}^n\frac{x_i-\mu}{\sigma^2}=0\quad\Longleftrightarrow\quad n\mu=\sum_{i=1}^n x_i\\
-        \ell''(\mu)&=-\frac n{\sigma^2}<0\quad\forall\mu
-        \end{aligned}
-        $$
+            $$
+            \begin{aligned}
+            \ell'(\mu)&=\sum_{i=1}^n\frac{x_i-\mu}{\sigma^2}=0\quad\Longleftrightarrow\quad n\mu=\sum_{i=1}^n x_i,\\
+            \ell''(\mu)&=-\frac n{\sigma^2}<0\quad\forall\mu.
+            \end{aligned}
+            $$
+            """,
+            lk.rows(
+                [
+                    (r"$\Longrightarrow$ &nbsp; maximum likelihood estimate for $\mu$", r"$\displaystyle u(x_1,\dots,x_n)=\frac1n\sum_{i=1}^n x_i$"),
+                    (r"$\Longrightarrow$ &nbsp; maximum likelihood estimator for $\mu$", r"$\displaystyle \hat\mu_n^{\mathrm{MLE}}=\frac1n\sum_{i=1}^n X_i=M_n$"),
+                ],
+                indent=1,
+            ),
+            lk.gap(),
+            r"""
+            If $X_1=30$, $X_2=54$, $X_3=62$, $X_4=78$:
 
-        > $\Longrightarrow$ &nbsp; <span class="lk-tab" style="--lk-tab: 17.5em">maximum likelihood estimate for $\mu$</span>$\displaystyle u(x_1,\dots,x_n)=\frac1n\sum_{i=1}^n x_i$
-
-        > $\Longrightarrow$ &nbsp; <span class="lk-tab" style="--lk-tab: 17.5em">maximum likelihood estimator for $\mu$</span>$\displaystyle \hat\mu_n^{\mathrm{MLE}}=\frac1n\sum_{i=1}^n X_i=M_n$
-
-        if $X_1=30$, $X_2=54$, $X_3=62$, $X_4=78$
-
-        > $\Longrightarrow$ &nbsp; $\hat\mu_4^{\mathrm{MLE}}=56=\frac14(30+54+62+78)$
-
-        > <span class="lk-ghost">$\Longrightarrow$ &nbsp;</span>has the largest likelihood amongst all values of $\mu$
-        """,
-        title="midterm",
+            > $\Longrightarrow$ &nbsp; $\hat\mu_4^{\mathrm{MLE}}=56=\frac14(30+54+62+78)$ has the largest likelihood amongst all values of $\mu$.
+            """,
+        ],
+        title="Midterm",
     )
     return
 
@@ -288,13 +270,11 @@ def _(lk):
     # module: maximum likelihood
     # remark: least squares
     lk.remark(
-        [
-            r"Here maximizing $\ell(\mu)$ is the same as minimizing $\displaystyle\sum_{i=1}^n(x_i-\mu)^2$",
-            lk.aside(
-                r"> $\Longrightarrow$ &nbsp; $M_n$ is the <span class='lk-mark'>estimator with least squared errors</span>",
-                "least squares estimator",
-            ),
-        ]
+        r"""
+        Here maximizing $\ell(\mu)$ is the same as minimizing $\displaystyle\sum_{i=1}^n(x_i-\mu)^2$:
+
+        > $\Longrightarrow$ &nbsp; $M_n$ is the **least squares estimator**, minimizing the sum of squared errors.
+        """
     )
     return
 
@@ -312,30 +292,32 @@ def _(lk):
     # module: method of moments
     # definition: method of moments estimator
     lk.definition(
-        [
-            r"""
-            $X_1,\dots,X_n\sim f_X$ iid with unknown parameter $\theta$
+        r"""
+        $X_1,\dots,X_n\sim f_X$ iid with unknown parameter $\theta$
 
-            The **method of moments estimator** for $\theta$ is a statistic
+        The **method of moments estimator** for $\theta$ is a statistic
 
-            $$
-            \hat\theta_n^{\mathrm{MoM}}=u(X_1,\dots,X_n),
-            $$
+        $$
+        \hat\theta_n^{\mathrm{MoM}}=u(X_1,\dots,X_n),
+        $$
 
-            where $u(x_1,\dots,x_n)$ is the value of $\theta$ which solves
-            """,
-            lk.aside(
-                r"""
-                $$
-                \underbrace{E[X^k]}_{\mathclap{\footnotesize\text{function of }\theta}}
-                =\underbrace{\frac1n\sum_{i=1}^n x_i^k}_{\mathclap{\footnotesize\text{determined by data}}}.
-                $$
-                """,
-                "one equation per unknown parameter<br>(usually the lowest $k$s that work)",
-            ),
-        ],
+        where $u(x_1,\dots,x_n)$ is the value of $\theta$ which solves
+
+        $$
+        \underbrace{E[X^k]}_{\mathclap{\footnotesize\text{function of }\theta}}
+        =\underbrace{\frac1n\sum_{i=1}^n x_i^k}_{\mathclap{\footnotesize\text{determined by data}}}.
+        $$
+        """,
         label="def-mom",
     )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: method of moments
+    # remark: choice of moments
+    lk.remark(r"We use one moment equation per unknown parameter, taking the lowest values of $k$ that determine the parameters.")
     return
 
 
@@ -349,7 +331,7 @@ def _(lk):
 
         > $\Longrightarrow$ &nbsp; $\displaystyle\hat p_n^{\mathrm{MoM}}=\frac1n\sum_{i=1}^n X_i=M_n$
         """,
-        title="poll",
+        title="Poll",
     )
     return
 
@@ -359,16 +341,19 @@ def _(lk):
     # module: method of moments
     # example: midterm, MoM
     lk.example(
-        [
-            r"$X\sim\mathcal N(\mu,\underbrace{\sigma^2}_{\mathclap{\footnotesize\text{also unknown}}})$ &nbsp; $\leadsto$ &nbsp; $E[X]=\mu$, $E[X^2]=\sigma^2+\mu^2$",
-            lk.aside(
-                r"> $\Longrightarrow$ &nbsp; $\left\lbrace\begin{aligned}\hat\mu_n^{\mathrm{MoM}}&=\frac1n\sum_{i=1}^n X_i=M_n\\[2pt]\hat\sigma_n^{2\,\mathrm{MoM}}&=\frac1n\sum_{i=1}^n X_i^2-\big(\hat\mu_n^{\mathrm{MoM}}\big)^2=\hat\sigma_n^2\end{aligned}\right.$",
-                "biased",
-                at="last",
-            ),
-            r"$\leadsto$ &nbsp; same as MLE with no calculus!",
-        ],
-        title="midterm",
+        r"""
+        $X\sim\mathcal N(\mu,\underbrace{\sigma^2}_{\mathclap{\footnotesize\text{also unknown}}})$ &nbsp; $\leadsto$ &nbsp; $E[X]=\mu$, $E[X^2]=\sigma^2+\mu^2$
+
+        $$
+        \Longrightarrow \quad \left\lbrace\begin{aligned}
+        \hat\mu_n^{\mathrm{MoM}} &= \frac1n\sum_{i=1}^n X_i = M_n, \\[4pt]
+        \hat\sigma_n^{2\,\mathrm{MoM}} &= \frac1n\sum_{i=1}^n X_i^2 - \big(\hat\mu_n^{\mathrm{MoM}}\big)^2 = \hat\sigma_n^2. && (\text{biased})
+        \end{aligned}\right.
+        $$
+
+        $\leadsto$ &nbsp; matches the MLE of $\mu$ with no calculus!
+        """,
+        title="Midterm",
     )
     return
 
@@ -396,20 +381,18 @@ def _(lk):
             r"""
             MLE: &nbsp; $L(\theta;x_1,\dots,x_n)=
             \begin{cases}
-            \left({\large\tfrac{1}{\theta}}\right)^n, & \text{if }\max(x_1,\dots,x_n)\in[0,\theta],\\[4pt]
+            \left({\large\tfrac{1}{\theta}}\right)^n, & \text{if } 0 \le x_i \le \theta \ \forall\, i,\\[4pt]
             0, & \text{otherwise}
             \end{cases}$
 
-            > $L'(\theta)=-n\theta^{-n-1}<0$ for $\theta>0$
+            > $L'(\theta)=-n\theta^{-n-1}<0$ for $\theta > \max(x_1,\dots,x_n)$
 
-            > > $\Longrightarrow$ &nbsp; $L(\theta)$ has maximum at the boundary
+            > > $\Longrightarrow$ &nbsp; $L(\theta)$ has maximum at the boundary $\theta = \max(x_1,\dots,x_n)$
 
             > > $\Longrightarrow$ &nbsp; $\hat\theta_n^{\mathrm{MLE}}=\max(X_1,\dots,X_n)$
+
+            If $X_1=1$, $X_2=1$, $X_3=2$, $X_4=6$ &nbsp; $\Longrightarrow$ &nbsp; $\hat\theta_4^{\mathrm{MLE}}=6$, the smallest $\theta$ that makes the data possible.
             """,
-            lk.aside(
-                r"if $X_1=1$, $X_2=1$, $X_3=2$, $X_4=6$ &nbsp; $\Longrightarrow$ &nbsp; $\hat\theta_4^{\mathrm{MLE}}=\mk{6}$",
-                r"smallest $\theta$ which makes<br>the data possible!",
-            ),
         ]
     )
     return
@@ -420,13 +403,16 @@ def _(lk):
     # module: method of moments
     # remark: MLE and MoM
     lk.remark(
-        r"""
-        Many times MLE and MoM give the same estimator, but not always!
-
-        > <span class="lk-tab" style="--lk-tab: 3.2em">MLE:</span>coherent with the data and usually most accurate, but needs calculus…
-
-        > <span class="lk-tab" style="--lk-tab: 3.2em">MoM:</span>usually easier, but sometimes incoherent with the data…
-        """
+        [
+            r"Many times MLE and MoM give the same estimator, but not always!",
+            lk.rows(
+                [
+                    ("MLE:", "coherent with the data, but needs calculus…"),
+                    ("MoM:", "usually easier, but sometimes incoherent with the data…"),
+                ],
+                indent=1,
+            ),
+        ]
     )
     return
 
@@ -444,25 +430,21 @@ def _(lk):
     # module: practice
     # exercise: Beta(theta, 1)
     lk.exercise(
-        [
-            lk.aside(
-                r"Let $X_1,\dots,X_n\sim$ <span class='lk-mark'>$\mathrm{Beta}(\theta,1)$</span> iid, $\theta$ unknown.",
-                r"$f_X(x;\theta)=\theta x^{\theta-1}$, $x\in(0,1)$",
-            ),
-            r"""
-            a) find the maximum likelihood estimator for $\theta$
+        r"""
+        Let $X_1,\dots,X_n\sim\mathrm{Beta}(\theta,1)$ iid, with density $f_X(x;\theta)=\theta x^{\theta-1}$ for $x\in(0,1)$ and $\theta$ unknown.
 
-            b) find the MoM estimator for $\theta$ (1st moment)
+        a) find the maximum likelihood estimator for $\theta$
 
-            c) compute both estimates for
+        b) find the MoM estimator for $\theta$ using the first moment
 
-            $$
-            X_1=0.5,\quad X_2=0.5,\quad X_3=0.8,\quad X_4=0.2.
-            $$
+        c) compute both estimates for
 
-            **Hint:** $\ln(0.04)\approx-3.22$
-            """,
-        ],
+        $$
+        X_1=0.5,\quad X_2=0.5,\quad X_3=0.8,\quad X_4=0.2.
+        $$
+
+        **Hint:** $\ln(0.04)\approx-3.22$
+        """,
         label="ex-beta",
     )
     return

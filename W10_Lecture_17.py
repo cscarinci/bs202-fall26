@@ -45,34 +45,22 @@ def _(lk):
     # module: recap
     # recap
     lk.recap(
+        r"Given $X : S \longrightarrow \mathbb{R}$, a random sample of size $n$ from the population $X$ is",
+        r"> $X_1, \dots, X_n : S \times \dots \times S \longrightarrow \mathbb{R}$ (for $n$ independent repetitions), &nbsp; $X_i(o_1, \dots, o_n) = X(o_i)$, &nbsp; so $X_1, \dots, X_n \sim f_X$ iid.",
+        r"A statistic is $T = u(X_1, \dots, X_n) : S \times \dots \times S \longrightarrow \mathbb{R}$ with sampling distribution $f_T$:",
         r"""
-        Given $X : S \longrightarrow \mathbb{R}$, a random sample of size $n$ from the population $X$ is
-        """,
-        lk.aside(
-            r"> $X_1, \dots, X_n : \underbrace{S \times \dots \times S}_{\footnotesize \begin{array}{c} \text{with independent} \\ \text{probability measures} \end{array}} \longrightarrow \mathbb{R}$, &nbsp; $X_i(o_1, \dots, o_n) = X(o_i)$",
-            "probability of products is<br>the product of probabilities",
-        ),
-        r"""
-        > > $\Longrightarrow$ &nbsp; $X_1, \dots, X_n \sim f_X$ iid
-
-        A statistic is a random variable $T = u(X_1, \dots, X_n) : S \times \dots \times S \longrightarrow \mathbb{R}$,<br>and the sampling distribution of $T$ is $f_T : \mathbb{R} \longrightarrow \mathbb{R}$
-
         $$
         \begin{aligned}
-        M_n &= \frac{1}{n} \sum_{i=1}^n X_i && \text{sample mean}\\[6pt]
-        S_n^2 &= \frac{1}{n - 1} \sum_{i=1}^n (X_i - M_n)^2 && \text{sample variance}\\[6pt]
-        G_n &= \frac{1}{n} \sum_{i=1}^n \left( \frac{X_i - M_n}{S_n} \right)^3. && \text{sample skewness}
+        M_n &= \frac{1}{n} \sum_{i=1}^n X_i && (\text{sample mean}),\\[6pt]
+        S_n^2 &= \frac{1}{n - 1} \sum_{i=1}^n (X_i - M_n)^2 && (\text{sample variance}),\\[6pt]
+        G_n &= \frac{1}{n} \sum_{i=1}^n \left( \frac{X_i - M_n}{S_n} \right)^3 && (\text{sample skewness}).
         \end{aligned}
         $$
-
-        If $E[X] = \mu$ and $\mathrm{Var}(X) = \sigma^2$ &nbsp; $\Longrightarrow$ &nbsp; $E[M_n] = \mu$ and $\mathrm{Var}(M_n) = \sigma^2 / n$
-
         """,
-        lk.aside(
-            r"> $P(|M_n - \mu| \ge \varepsilon) \le {\large\tfrac{1}{n}} {\large\tfrac{\sigma^2}{\varepsilon^2}} \longrightarrow 0$ &nbsp; as $n \to +\infty$, &nbsp; $\forall \varepsilon > 0$",
-            "law of large numbers",
-        ),
+        r"If $E[X] = \mu$ and $\mathrm{Var}(X) = \sigma^2$, then $E[M_n] = \mu$, $\mathrm{Var}(M_n) = \sigma^2 / n$, and by the law of large numbers:",
+        r"> $P(|M_n - \mu| \ge \varepsilon) \le {\large\tfrac{1}{n}} {\large\tfrac{\sigma^2}{\varepsilon^2}} \longrightarrow 0 \;\text{ as }\; n \to +\infty, \quad \forall\,\varepsilon > 0$.",
         title="Last time",
+        topic="Random samples and the law of large numbers",
     )
     return
 
@@ -80,16 +68,8 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk):
     # module: recap
-    # goals
-    lk.goals(r"Sampling distribution of $M_n$ and the CLT", title="In this lecture")
-    return
-
-
-@app.cell(hide_code=True)
-def _(lk):
-    # module: recap
     # references
-    lk.references("WMS 7.2–7.5")
+    lk.references("WMS 7.2-7.5")
     return
 
 
@@ -97,7 +77,7 @@ def _(lk):
 def _(lk):
     # module: normal population
     # section
-    lk.section("Sampling distribution of $M_n$ and the CLT")
+    lk.section("Standardized sample mean")
     return
 
 
@@ -131,7 +111,7 @@ def _(Figure, lk, math, np, v_n):
     lk.example(
         [
             r"""
-            $X \sim \mathcal{N}(\mu, \sigma^2)$ (normal population)
+            Normal population $X \sim \mathcal{N}(\mu, \sigma^2)$
 
             > $\Longrightarrow$ &nbsp; $f_X(x) = \dfrac{1}{\sqrt{2\pi\sigma^2}} \exp\left( -\dfrac{(x - \mu)^2}{2\sigma^2} \right)$
 
@@ -142,11 +122,9 @@ def _(Figure, lk, math, np, v_n):
             > $\Longrightarrow$ &nbsp; $m_{X_1 + \dots + X_n}(t) = (m_X(t))^n = \exp\Big( n\mu t + n {\large\tfrac{\sigma^2}{2}} t^2 \Big)$
 
             > $\Longrightarrow$ &nbsp; $X_1 + \dots + X_n \sim \mathcal{N}(n\mu, n\sigma^2)$
+
+            > $\Longrightarrow$ &nbsp; $M_n = {\large\tfrac{1}{n}} (X_1 + \dots + X_n) \sim \mathcal{N}(\mu, \sigma^2 / n)$
             """,
-            lk.aside(
-                r"> $\Longrightarrow$ &nbsp; $\mk{M_n} = {\large\tfrac{1}{n}} (X_1 + \dots + X_n) \sim \mathcal{N}(\mu, \sigma^2 / n)$",
-                r"$\begin{array}{c} X \sim \mathcal{N}(\mu, \sigma^2) \\[2pt] \Downarrow \\[2pt] Y = aX + b \sim \mathcal{N}(a\mu + b, a^2\sigma^2) \end{array}$",
-            ),
             lk.interactive(_fig, controls=[v_n]),
         ]
     )
@@ -158,11 +136,9 @@ def _(lk):
     # module: normal population
     # consequence: normal population
     lk.prose(
-        r"""
-        $\Longrightarrow$ &nbsp; sample mean of normal population is normally distributed around the mean<br>with smaller variance for larger sizes
-
-        > $\leadsto$ &nbsp; what about for other populations?
-        """
+        r"$\Longrightarrow$ &nbsp; sample mean of normal population is normally distributed around the mean<br>with smaller variance for larger sizes",
+        lk.gap(),
+        r"> $\leadsto$ &nbsp; what about for other populations?",
     )
     return
 
@@ -187,26 +163,32 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk):
     # module: central limit theorem
+    # section
+    lk.section("The central limit theorem")
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: central limit theorem
     # theorem: mean and variance of Z_n, CLT
     lk.theorem(
         [
-            r"$E[Z_n] = 0$, &nbsp; $\mathrm{Var}(Z_n) = 1$",
-            lk.aside(
-                r"""
-                $$
-                \underbrace{P(Z_n \le z)}_{\mathllap{\text{cdf of } Z_n\kern-1.2em}} \longrightarrow \underbrace{\Phi(z)}_{\mathrlap{\kern-1.2em \text{standard normal cdf}}} \qquad \text{as } n \to +\infty, \quad \forall z \in \mathbb{R}.
-                $$
-                """,
-                "central limit theorem",
-            ),
+            r"Let $X_1, \dots, X_n \sim f_X$ be iid with mean $E[X] = \mu$ and variance $\mathrm{Var}(X) = \sigma^2 > 0$. Then $E[Z_n] = 0$, $\mathrm{Var}(Z_n) = 1$, and",
+            r"""
+            $$
+            \underbrace{P(Z_n \le z)}_{\mathllap{\text{cdf of } Z_n\kern-1.2em}} \longrightarrow \underbrace{\Phi(z)}_{\mathrlap{\kern-1.2em \text{standard normal cdf}}} \;\text{ as }\; n \to +\infty, \qquad \forall\, z \in \mathbb{R}.
+            $$
+            """,
         ],
+        title="Central Limit Theorem",
         label="thm-clt",
     )
     return
 
 
 @app.cell(hide_code=True)
-def _(Figure, c_n, c_pop, c_z, lk, math, mo, np):
+def _(Figure, c_n, c_pop, c_z, lk, math, np):
     # module: central limit theorem
     # consequence: for any population
     # the cdf of Z_n (exact) and Phi, for a fair die (pmf of X_1 + ... + X_n by convolution) or X ~ Exp(lambda)
@@ -296,13 +278,14 @@ def _(Figure, b_n, lk, math, np):
         _ax.spines[_s].set_visible(False)
     lk.example(
         [
-            lk.aside(r"$X \sim \mathrm{Binom}(1, p)$", r"with $E[X] = p$, $\mathrm{Var}(X) = pq$, $q = 1 - p$"),
             r"""
+            $X \sim \mathrm{Binom}(1, p)$, with $E[X] = p$, $\mathrm{Var}(X) = pq$, and $q = 1 - p$
+
             $X_1, \dots, X_n \sim \mathrm{Binom}(1, p)$ iid
 
             > $\Longrightarrow$ &nbsp; $X_1 + \dots + X_n \sim \mathrm{Binom}(n, p)$
 
-            > <span class="lk-ghost">$\Longrightarrow$ &nbsp;</span>$X_1 + \dots + X_n = n M_n = np + \sqrt{npq} \, Z_n$
+            > $\leadsto$ &nbsp; $X_1 + \dots + X_n = n M_n = np + \sqrt{npq} \, Z_n$
 
             > $\overset{\text{CLT}}{\Longrightarrow}$ &nbsp; $\mathrm{Binom}(n, p) \approx \mathcal{N}(np, npq)$ for large $n$
             """,
@@ -319,21 +302,23 @@ def _(lk):
     lk.proof(
         [
             r"""
+            Assuming the mgf exists near $0$:
+
             $X_1, \dots, X_n \sim f_X$ iid with $E[X] = \mu$, $\mathrm{Var}(X) = \sigma^2 > 0$
 
-            standardize each measurement $X_i$: &nbsp; $Y_i = \dfrac{X_i - \mu}{\sigma}$
+            Standardize each measurement: &nbsp; $Y_i = \dfrac{X_i - \mu}{\sigma}$
 
-            > $\Longrightarrow$ &nbsp; $Y_1, \dots, Y_n \sim f_Y$ iid with $E[Y] = 0$, $E[Y^2] = 1$
-
-            > > $\leadsto$ &nbsp; $E[Y^3] = \gamma_X = \, ?$
+            > $\Longrightarrow$ &nbsp; $Y_1, \dots, Y_n \sim f_Y$ iid with $E[Y] = 0$, $E[Y^2] = 1$, and $E[Y^3] = \gamma_X$
             """,
             lk.gap(),
             r"""
-            $Z_n = \dfrac{{\large\tfrac{X_1 + \dots + X_n}{n}} - \mu}{\sigma / \sqrt{n}} = \dfrac{Y_1 + \dots + Y_n}{\sqrt{n}}$
-
-            > $\Longrightarrow$ &nbsp; $m_{Z_n}(t) = E[e^{t Z_n}] = E\big[ e^{t (Y_1 + \dots + Y_n) / \sqrt{n}} \big]$
-
-            > <span class="lk-ghost">$\Longrightarrow$ &nbsp; $m_{Z_n}(t)$ </span>$= m_{Y_1 + \dots + Y_n}(t / \sqrt{n}) = \big( m_Y(t / \sqrt{n}) \big)^n$
+            $$
+            \begin{aligned}
+            Z_n &= \frac{{\large\tfrac{X_1 + \dots + X_n}{n}} - \mu}{\sigma / \sqrt{n}} = \frac{Y_1 + \dots + Y_n}{\sqrt{n}},\\[6pt]
+            \Longrightarrow \quad m_{Z_n}(t) &= E[e^{t Z_n}] = E\big[ e^{t (Y_1 + \dots + Y_n) / \sqrt{n}} \big]\\[4pt]
+            &= m_{Y_1 + \dots + Y_n}(t / \sqrt{n}) = \big( m_Y(t / \sqrt{n}) \big)^n.
+            \end{aligned}
+            $$
             """,
             lk.gap(),
             r"""
@@ -342,13 +327,13 @@ def _(lk):
             > $\Longrightarrow$ &nbsp; $m_Y(t / \sqrt{n}) = 1 + \dfrac{t^2}{2n} + \dfrac{t^3}{6n\sqrt{n}} \gamma_X + \cdots$
 
             > $\Longrightarrow$ &nbsp; $m_{Z_n}(t) = \Big( 1 + \dfrac{t^2}{2n} + \dfrac{t^3}{6n\sqrt{n}} \gamma_X + \cdots \Big)^n$
+
+            > $\Longrightarrow$ &nbsp; $m_{Z_n}(t) \underset{n \to \infty}{\longrightarrow} e^{t^2 / 2} = m_Z(t)$, &nbsp; where $Z \sim \mathcal{N}(0, 1)$.
+
+            Since convergence of mgfs implies convergence of cdfs, $P(Z_n \le z) \longrightarrow \Phi(z)$ for all $z \in \mathbb{R}$.
             """,
-            lk.aside(
-                r"> $\Longrightarrow$ &nbsp; $m_{Z_n}(t) \underset{n \to \infty}{\longrightarrow} e^{t^2 / 2} = m_Z(t)$, &nbsp; $Z \sim \mathcal{N}(0, 1)$",
-                r"convergence of mgfs $\Longrightarrow$<br>convergence of cdfs",
-            ),
         ],
-        title="of CLT"
+        title="of CLT",
     )
     return
 

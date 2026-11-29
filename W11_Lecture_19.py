@@ -1,53 +1,39 @@
 import marimo
 
 __generated_with = "0.25.1"
-app = marimo.App(width="medium", app_title="BS202 · Lecture 19 · Guided Practice 2", css_file="bs202.css")
+app = marimo.App(width="medium", app_title="BS202 · Lecture 19 · Guided Practice 2", css_file="lecturekit/style.css")
 
 
 @app.cell(hide_code=True)
-def _():
+async def _():
     import math
+    import sys
 
     import marimo as mo
-    import matplotlib
     import numpy as np
     from matplotlib.figure import Figure
     from matplotlib.ticker import MaxNLocator
 
-    # Figures use the same Computer Modern typeface as the text
-    matplotlib.rcParams.update({"font.size": 14, "font.family": "serif", "font.serif": ["cmr10", "DejaVu Serif"], "mathtext.fontset": "cm", "axes.formatter.use_mathtext": True, "axes.unicode_minus": False})
+    import matplotlib  # noqa: F401  (named here so the browser fetches it while Python starts)
 
-    return Figure, MaxNLocator, math, mo, np
+    if sys.platform == "emscripten":
+        import micropip
+
+        await micropip.install(str(mo.notebook_location() / "public" / "lecturekit-0.1.0-py3-none-any.whl"), deps=False)
+    import lecturekit as lk
+    return Figure, MaxNLocator, lk, math, mo, np
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    # Palette with fixed roles, as in the lecture notebooks:
-    #   BLUE   the primary object (dots, curve)
-    #   RED    dots and bars whose error is too large
-    #   LIGHT  the band of allowed errors and the bars inside it
-    #   GREY   reference lines
-    BLUE, RED, PINK, LIGHT, GREY = "#3f5f8f", "#a8554c", "#e6c7c3", "#e3ebf4", "#9a9a9a"
-    WIDTH = 7.4
+def _(lk):
+    lk.lecture(19, "Guided Practice 2")
+    return
+
+
+@app.cell(hide_code=True)
+def _(math, mo, np):
+    PINK = "#e6c7c3"
     POLLS = [0, 1, 2, 3, 10, 50, 100, 500, 1000]
-
-    def header(document, date, running=""):
-        """Course header, as on the exercise sheets and exams."""
-        return mo.Html(
-            f"""
-    <div class="bs-head">
-      <div class="bs-running">BS202 &bull; {running}</div>
-      <div class="bs-title">Introduction to Probability<br>and Mathematical Statistics</div>
-      <div class="bs-inst">Daegu Gyeongbuk Institute of Science and Technology<br>School of Undergraduate Studies</div>
-      <div class="bs-meta">
-        <b>Document</b><span>{document}</span><b>Course</b><span>BS202a</span>
-        <b>Week</b><span>{date.removeprefix('Week ')}</span><b>Instructor</b><span>Professor Scarinci</span>
-      </div>
-    </div>
-    """
-        )
-
-    # the normal distribution, with numpy only
     _erfc = np.vectorize(math.erfc)
 
     def norm_sf(z):
@@ -63,61 +49,104 @@ def _(mo):
             ax.spines[side].set_visible(False)
 
     def thin(n):
-        """A number with a thin space between thousands, as in the text."""
         return f"{n:,}".replace(",", r"\,")
 
     def repeat_button():
         return mo.ui.button(label="Repeat", value=0, on_click=lambda v: v + 1)
 
     def percent(slider):
-        """A slider of percentages, with its value written as a percentage at its end."""
-        return mo.hstack([slider, mo.md(f"{slider.value:g}%").style({"font-size": "0.8rem", "color": "#6b7280"})], justify="start", gap=0.5, align="center")
+        return mo.hstack(
+            [slider, mo.md(f"{slider.value:g}%").style({"font-size": "0.8rem", "color": "#6b7280", "min-width": "3.4ch", "font-variant-numeric": "tabular-nums"})],
+            justify="start",
+            gap=0.5,
+            align="center",
+        )
 
-    return BLUE, GREY, LIGHT, PINK, POLLS, RED, WIDTH, header, norm_pdf, norm_sf, percent, plain_axes, repeat_button, thin
-
-
-@app.cell(hide_code=True)
-def _(header):
-    header("Guided Practice 2", "Week 11", "Guided Practice 2")
-    return
+    return PINK, POLLS, norm_pdf, norm_sf, percent, plain_axes, repeat_button, thin
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## Question 1
-
-    A poll asks $n$ voters, chosen at random, whether they support candidate A. Let $p$ be the true (unknown) fraction of all voters who support A, and let $X_i$ be the answer of the $i$-th voter:
-
-    $$
-    X_i = \begin{cases} 1 & \text{if the } i\text{-th voter supports A,} \\ 0 & \text{otherwise.} \end{cases}
-    $$
-
-    Define $\hat p_X = \frac1n(X_1 + \dots + X_n)$, the fraction of polled voters that support A, and its error of estimation $|\hat p_X - p|$.
-
-    **(a)** For a poll of $n = 1\,000$ voters, the error is at most $3.1\%$ with probability at least $0.95$. How many voters must a poll ask so that the error is at most $1.55\%$ with probability at least $0.95$? Write down a guess.
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(POLLS, mo, repeat_button):
-    s1_p = mo.ui.slider(5, 95, 1, value=30, label="$p$")
+def _(POLLS, lk, mo, repeat_button):
+    # Controls for all interactive simulations
+    s1_p = lk.slider(5, 95, step=1, value=30, label="$p$", show_value=False)
     s1_n = mo.ui.number(start=100, stop=25000, step=1, value=1000, label="$n$")
     s1_e = mo.ui.radio(options={"3.1%": 3.1, "1.55%": 1.55}, value="3.1%", label=r"$\varepsilon$", inline=True)
-    s1_k = mo.ui.slider(steps=POLLS, value=0, label="number of polls", show_value=True)
+    s1_k = lk.slider(steps=POLLS, value=0, label="number of polls")
     s1_r = repeat_button()
-    return s1_e, s1_k, s1_n, s1_p, s1_r
+
+    clt_pop = mo.ui.dropdown(options=["Binom(1, p)", "Geom(p)", "Pois(λ)", "Exp(λ)", "N(μ, σ²)"], value="Binom(1, p)", label="population")
+    clt_p = lk.slider(5, 95, step=1, value=30, label="$p$", show_value=False)
+    clt_l = lk.slider(0.5, 5, step=0.5, value=2, label=r"$\lambda$")
+    clt_m = lk.slider(-5, 5, step=0.5, value=0, label=r"$\mu$")
+    clt_s = lk.slider(0.5, 3, step=0.5, value=1, label=r"$\sigma$")
+    clt_ax = mo.ui.radio(options=["Mₙ", "Zₙ"], value="Mₙ", inline=True)
+    clt_r = repeat_button()
+
+    s2_p = lk.slider(5, 95, step=1, value=30, label="$p$", show_value=False)
+    s2_n = mo.ui.number(start=100, stop=25000, step=1, value=2000, label="$n$")
+
+    fa_p = lk.slider(5, 95, step=1, value=50, label="$p$", show_value=False)
+
+    s3_p = lk.slider(5, 95, step=1, value=30, label="$p$", show_value=False)
+    s3_b = lk.slider(0, 5, step=1, value=2, label="$r - p$", show_value=False)
+    s3_n = mo.ui.number(start=100, stop=1000000, step=1, value=1000, label="$n$")
+    s3_k = lk.slider(steps=POLLS, value=0, label="number of polls")
+    s3_r = repeat_button()
+
+    fb_b = lk.slider(0, 5, step=1, value=2, label="$r - p$", show_value=False)
+
+    s4_p = lk.slider(5, 95, step=1, value=30, label="$p$", show_value=False)
+    s4_a = lk.slider(0, 30, step=1, value=1, label="$a$", show_value=False)
+    s4_b = lk.slider(0, 30, step=1, value=4, label="$b$", show_value=False)
+    s4_n = mo.ui.number(start=100, stop=100000, step=1, value=1000, label="$n$")
+    s4_k = lk.slider(steps=POLLS, value=0, label="number of runs")
+    s4_r = repeat_button()
+
+    fd_p = lk.slider(5, 90, step=1, value=30, label="$p$", show_value=False)
+    fd_d = lk.slider(0, 5, step=1, value=3, label="$d$", show_value=False)
+    return (
+        clt_ax,
+        clt_l,
+        clt_m,
+        clt_p,
+        clt_pop,
+        clt_r,
+        clt_s,
+        fa_p,
+        fb_b,
+        fd_d,
+        fd_p,
+        s1_e,
+        s1_k,
+        s1_n,
+        s1_p,
+        s1_r,
+        s2_n,
+        s2_p,
+        s3_b,
+        s3_k,
+        s3_n,
+        s3_p,
+        s3_r,
+        s4_a,
+        s4_b,
+        s4_k,
+        s4_n,
+        s4_p,
+        s4_r,
+    )
 
 
 @app.cell(hide_code=True)
-def _(fig1, mo, percent, s1_e, s1_k, s1_n, s1_p, s1_r):
-    mo.accordion({"Simulation 1": mo.vstack([mo.vstack([mo.md(r"""Each dot is one poll of $n$ voters. A dot is red when $|\hat p_X - p| > \varepsilon$."""), mo.hstack([percent(s1_p), s1_n, s1_e], justify="start", gap=2), mo.hstack([s1_k, s1_r], justify="start", gap=2)]), fig1])})
+def _(lk):
+    # module: q1
+    # section
+    lk.section("Poll accuracy and sample size")
     return
 
 
 @app.cell(hide_code=True)
-def _(BLUE, Figure, LIGHT, MaxNLocator, np, plain_axes, RED, s1_e, s1_k, s1_n, s1_p, s1_r, thin, WIDTH):
+def _(Figure, MaxNLocator, lk, np, plain_axes, s1_e, s1_k, s1_n, s1_p, s1_r, thin):
     def _sim1():
         p, n, e, k = s1_p.value, int(s1_n.value), s1_e.value, s1_k.value
         ph = np.random.default_rng(100 + s1_r.value).binomial(n, p / 100, 1000)[:k] / n * 100
@@ -125,18 +154,17 @@ def _(BLUE, Figure, LIGHT, MaxNLocator, np, plain_axes, RED, s1_e, s1_k, s1_n, s
         x = np.arange(1, k + 1)
         half = max(5.0, 4 * np.sqrt(p * (100 - p) / n))
         xmax = max(k, 10)
-        fig = Figure(figsize=(WIDTH, 3.4))
+        fig = Figure(figsize=(lk.FULL, 3.4))
         ax = fig.subplots()
-        ax.axhspan(p - e, p + e, color=LIGHT, lw=0)
+        ax.axhspan(p - e, p + e, color=lk.LIGHT, lw=0)
         ax.axhline(p, color="black", lw=1)
         size = 14 if k <= 100 else 5
-        ax.scatter(x[~red], ph[~red], s=size, color=BLUE)
-        ax.scatter(x[red], ph[red], s=size, color=RED)
+        ax.scatter(x[~red], ph[~red], s=size, color=lk.BLUE)
+        ax.scatter(x[red], ph[red], s=size, color=lk.RED)
         ax.text(xmax * 1.015, p, "$p$", va="center")
         ax.text(xmax * 1.015, p + e, r"$p + \varepsilon$", va="center", fontsize=12)
         ax.text(xmax * 1.015, p - e, r"$p - \varepsilon$", va="center", fontsize=12)
         ax.set_xlim(0, xmax * 1.01)
-        # a fraction lies between 0% and 100%
         ax.set_ylim(max(p - half, 0), min(p + half, 100))
         ax.yaxis.set_major_locator(MaxNLocator(integer=True))
         ax.set_xlabel("poll")
@@ -154,48 +182,10 @@ def _(BLUE, Figure, LIGHT, MaxNLocator, np, plain_axes, RED, s1_e, s1_k, s1_n, s
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    **(b)** State the distribution of $X_i$, and the sampling distribution of $\hat p_X$.
-
-    **(c)** Use the central limit theorem to write the probability that the error is at most $\varepsilon$ in terms of $n$, $p$ and $\varepsilon$. For which $p$ is this probability smallest?
-
-    CLT: for large $n$,
-
-    $$
-    P(Z_n \leq z) \approx \Phi(z), \qquad Z_n = \frac{M_n - \mu}{\sigma/\sqrt n}.
-    $$
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo, repeat_button):
-    # ==== BEGIN: CLT box, the sample means M_1, ..., M_1000 of one population (added 2026-11-02) ====
-    clt_pop = mo.ui.dropdown(options=["Binom(1, p)", "Geom(p)", "Pois(λ)", "Exp(λ)", "N(μ, σ²)"], value="Binom(1, p)", label="population")
-    clt_p = mo.ui.slider(5, 95, 1, value=30, label="$p$")
-    clt_l = mo.ui.slider(0.5, 5, 0.5, value=2, label=r"$\lambda$", show_value=True)
-    clt_m = mo.ui.slider(-5, 5, 0.5, value=0, label=r"$\mu$", show_value=True)
-    clt_s = mo.ui.slider(0.5, 3, 0.5, value=1, label=r"$\sigma$", show_value=True)
-    clt_ax = mo.ui.radio(options=["Mₙ", "Zₙ"], value="Mₙ", inline=True)
-    clt_r = repeat_button()
-    return clt_ax, clt_l, clt_m, clt_p, clt_pop, clt_r, clt_s
-
-
-@app.cell(hide_code=True)
-def _(clt_ax, clt_l, clt_m, clt_p, clt_pop, clt_r, clt_s, fig_clt, mo, percent):
-    # only the parameter of the chosen population
-    _par = {"Binom(1, p)": [percent(clt_p)], "Geom(p)": [percent(clt_p)], "Pois(λ)": [clt_l], "Exp(λ)": [clt_l], "N(μ, σ²)": [clt_m, clt_s]}[clt_pop.value]
-    mo.accordion({"CLT": mo.vstack([mo.vstack([mo.md(r"""Each slice is one $n$. The bars show 10 000 sample means, and the line is the exact distribution."""), mo.hstack([clt_pop, *_par, clt_ax, clt_r], justify="start", gap=2, wrap=True)]), fig_clt])})
-    return
-
-
-@app.cell(hide_code=True)
-def _(BLUE, clt_ax, clt_l, clt_m, clt_p, clt_pop, clt_r, clt_s, math, mo, np):
+def _(clt_ax, clt_l, clt_m, clt_p, clt_pop, clt_r, clt_s, lk, math, mo, np):
     import html as _html
     import json as _json
 
-    # a canvas drawn by hand, so that the picture turns when dragged (double-click resets the view)
     _PAGE = """<!doctype html><html><head><meta charset="utf-8"><style>
     html, body { margin: 0; background: #fff; }
     canvas { display: block; width: 100%; height: 520px; cursor: grab; touch-action: none; }
@@ -218,7 +208,6 @@ def _(BLUE, clt_ax, clt_l, clt_m, clt_p, clt_pop, clt_r, clt_s, math, mo, np):
         W = cv.clientWidth; H = cv.clientHeight;
         cv.width = W * r; cv.height = H * r; g.setTransform(r, 0, 0, r, 0, 0);
       }
-      // the box, as seen now, fills the canvas with room for the labels
       function frame() {
         sc = 1; cx = 0; cy = 0;
         const q = [];
@@ -229,7 +218,6 @@ def _(BLUE, clt_ax, clt_l, clt_m, clt_p, clt_pop, clt_r, clt_s, math, mo, np):
         cx = W / 2 - sc * (Math.max(...xs) + Math.min(...xs)) / 2;
         cy = TOP + 10 + (H - TOP - 30) / 2 - sc * (Math.max(...ys) + Math.min(...ys)) / 2;
       }
-      // the same projection as matplotlib's view_init(elev, azim)
       function proj(x, y, z) {
         const a = view.az * Math.PI / 180, e = view.el * Math.PI / 180;
         const sx = -x * Math.sin(a) + y * Math.cos(a);
@@ -250,7 +238,6 @@ def _(BLUE, clt_ax, clt_l, clt_m, clt_p, clt_pop, clt_r, clt_s, math, mo, np):
         frame();
         g.fillStyle = "#000"; g.font = font(17); g.textAlign = "center"; g.textBaseline = "top"; g.fillText(S.title, W / 2, 6);
         const fl = -BZ / 2, hx = BX / 2, hy = BY / 2;
-        // the edges nearer the viewer carry the axes
         const ey = proj(0, -hy, fl)[2] > proj(0, hy, fl)[2] ? -hy : hy;
         const ex = proj(hx, 0, fl)[2] > proj(-hx, 0, fl)[2] ? hx : -hx;
         line([[-hx, ey, fl], [hx, ey, fl]], "#000", 1);
@@ -266,16 +253,13 @@ def _(BLUE, clt_ax, clt_l, clt_m, clt_p, clt_pop, clt_r, clt_s, math, mo, np):
           text([ex + side * 0.09, Y(i), fl], String(s.n), 13);
         });
         text([ex + side * 0.2, 0, fl], "n", 17, true);
-        // the mean of the population, on the floor
         line([[X(S.mu), Y(0), fl], [X(S.mu), Y(N - 1), fl]], "#000", 1);
-        // the slices, from the far one to the near one
         const order = S.slices.map((s, i) => i).sort((i, j) => proj(0, Y(i), 0)[2] - proj(0, Y(j), 0)[2]);
         for (const i of order) {
           const s = S.slices[i];
           g.beginPath();
           s.sx.forEach((x, k) => { const q = proj(X(x), Y(i), Z(s.sy[k])); k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); });
           g.closePath(); g.fillStyle = S.light; g.fill();
-          // the exact distribution, down to the floor at both ends
           line([[X(s.ex[0]), Y(i), Z(0)], ...s.ex.map((x, k) => [X(x), Y(i), Z(s.ey[k])]), [X(s.ex[s.ex.length - 1]), Y(i), Z(0)]], S.blue, 1.2);
         }
       }
@@ -302,46 +286,37 @@ def _(BLUE, clt_ax, clt_l, clt_m, clt_p, clt_pop, clt_r, clt_s, math, mo, np):
         sizes = [1, 2, 3, 4, 5, 10, 20, 50, 100, 200, 500, 1000]
         samples = 10000
         rng = np.random.default_rng(19 + clt_r.value)
-        # mean, standard deviation, window of the axis, and one draw of n values of X
         if kind == "Binom(1, p)":
             mu, sd, lo, hi, title = p, math.sqrt(p * (1 - p)), -0.04, 1.04, "Binom(1, %g)" % p
             draw = lambda m, n: (rng.random((m, n)) < p).sum(axis=1)
-            # the sum is Binom(n, p)
             logpmf = lambda k, n: math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1) + k * math.log(p) + (n - k) * math.log(1 - p)
         elif kind == "Geom(p)":
             mu, sd, title = 1 / p, math.sqrt(1 - p) / p, "Geom(%g)" % p
             lo, hi = 0.5, mu + 4 * sd
             draw = lambda m, n: rng.geometric(p, (m, n)).sum(axis=1)
-            # the sum is NB(n, p), the number of trials until the n-th success
             logpmf = lambda k, n: math.lgamma(k) - math.lgamma(n) - math.lgamma(k - n + 1) + n * math.log(p) + (k - n) * math.log(1 - p)
         elif kind == "Pois(λ)":
             mu, sd, title = lam, math.sqrt(lam), "Pois(%g)" % lam
             lo, hi = -0.5, mu + 4 * sd + 0.5
             draw = lambda m, n: rng.poisson(lam, (m, n)).sum(axis=1)
-            # the sum is Pois(n lambda)
             logpmf = lambda k, n: -n * lam + k * math.log(n * lam) - math.lgamma(k + 1)
         elif kind == "Exp(λ)":
             mu, sd, lo, hi, title = 1 / lam, 1 / lam, 0, 5 / lam, "Exp(%g)" % lam
             draw = lambda m, n: rng.exponential(1 / lam, (m, n)).sum(axis=1)
-            # M_n ~ Gamma(n, n lambda)
             density = lambda x, n: np.where(x > 0, np.exp(n * math.log(n * lam) + (n - 1) * np.log(np.maximum(x, 1e-300)) - n * lam * x - math.lgamma(n)), 0)
         else:
-            mu, sd, title = m0, s0, "𝒩(%g, %g²)" % (m0, s0)
+            mu, sd, title = m0, s0, "N(%g, %g²)" % (m0, s0)
             lo, hi = mu - 4 * sd, mu + 4 * sd
             draw = lambda m, n: (m0 + s0 * rng.standard_normal((m, n))).sum(axis=1)
-            # M_n ~ N(mu, sigma^2 / n)
             density = lambda x, n: np.sqrt(n / (2 * math.pi)) / sd * np.exp(-n * (x - mu) ** 2 / (2 * sd**2))
         discrete = kind in ("Binom(1, p)", "Geom(p)", "Pois(λ)")
 
         slices = []
         for n in sizes:
-            # the sum of n draws of X, for each of 10 000 samples
             sums = np.concatenate([draw(1000, n) for _ in range(samples // 1000)])
-            # the window of M_n on the axis; for the standardized mean, Z_n between -4.5 and 4.5
             se = sd / math.sqrt(n)
             wlo, whi = (mu - 4.5 * se, mu + 4.5 * se) if standard else (lo, hi)
             if discrete:
-                # the sum takes whole values k, so M_n takes the values k/n; grp of them share a bar
                 kmin = {"Binom(1, p)": 0, "Geom(p)": n, "Pois(λ)": 0}[kind]
                 k0 = max(math.ceil(wlo * n - 0.5), kmin)
                 k1 = math.floor(whi * n + 0.5)
@@ -352,7 +327,6 @@ def _(BLUE, clt_ax, clt_l, clt_m, clt_p, clt_pop, clt_r, clt_s, math, mo, np):
                 edges = (k0 - 0.5 + grp * np.arange(nb + 1)) / n
                 idx = (sums - k0) // grp
                 sim = np.bincount(idx[(idx >= 0) & (idx < nb)], minlength=nb) / samples
-                # the last bar may reach past the largest value of the sum (n, for Binom); those values have probability 0
                 kmax = n if kind == "Binom(1, p)" else math.inf
                 exact = np.array([math.exp(logpmf(k, n)) if k <= kmax else 0.0 for k in range(k0, k0 + grp * nb)]).reshape(nb, grp).sum(axis=1)
                 width = grp / n
@@ -367,7 +341,6 @@ def _(BLUE, clt_ax, clt_l, clt_m, clt_p, clt_pop, clt_r, clt_s, math, mo, np):
             sy = np.concatenate([[0], np.repeat(sim / width, 2), [0]])
             ex = np.clip(ex, wlo, whi)
             if standard:
-                # Z_n = (M_n - mu) / (sigma / sqrt(n)); a density in z is se times the density in M_n
                 sx, ex, sy, ey = (sx - mu) / se, (ex - mu) / se, sy * se, ey * se
             slices.append({"n": n, "sx": np.round(sx, 5).tolist(), "sy": np.round(sy, 5).tolist(), "ex": np.round(ex, 5).tolist(), "ey": np.round(ey, 5).tolist()})
 
@@ -378,32 +351,17 @@ def _(BLUE, clt_ax, clt_l, clt_m, clt_p, clt_pop, clt_r, clt_s, math, mo, np):
         data = {
             "title": "population " + title, "axis": "Zₙ" if standard else "Mₙ", "lo": xlo, "hi": xhi, "top": top,
             "mu": 0 if standard else mu, "ticks": [[t, f"{t:g}".replace("-", "−")] for t in ticks],
-            # the bars darker than LIGHT and see-through, so the slices behind show
-            "blue": BLUE, "light": "rgba(120, 150, 190, 0.45)", "slices": slices,
+            "blue": lk.BLUE, "light": "rgba(120, 150, 190, 0.45)", "slices": slices,
         }
         page = _PAGE.replace("__DATA__", _json.dumps(data))
         return mo.Html(f'<iframe srcdoc="{_html.escape(page)}" title="The distribution of the sample mean for n = 1 to 1000; drag to turn" style="display: block; width: 100%; height: 524px; border: 0;"></iframe>')
 
     fig_clt = _sim_clt()
-    # ==== END: CLT box ====
     return (fig_clt,)
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    s2_p = mo.ui.slider(5, 95, 1, value=30, label="$p$")
-    s2_n = mo.ui.number(start=100, stop=25000, step=1, value=2000, label="$n$")
-    return s2_n, s2_p
-
-
-@app.cell(hide_code=True)
-def _(fig2, mo, percent, s2_n, s2_p):
-    mo.accordion({"Simulation 2": mo.vstack([mo.vstack([mo.md(r"""The histogram shows 10 000 polls of $n$ voters. The curve is the density of $\mathcal N(p, pq/n)$. A bar is red when $|\hat p_X - p| > 1.55\%$."""), mo.hstack([percent(s2_p), s2_n], justify="start", gap=2)]), fig2])})
-    return
-
-
-@app.cell(hide_code=True)
-def _(BLUE, Figure, LIGHT, norm_pdf, norm_sf, np, PINK, s2_n, s2_p, WIDTH):
+def _(Figure, PINK, lk, norm_pdf, norm_sf, np, s2_n, s2_p):
     def _sim2():
         p, n, e = s2_p.value, int(s2_n.value), 1.55
         sd = np.sqrt(p * (100 - p) / n)
@@ -415,17 +373,16 @@ def _(BLUE, Figure, LIGHT, norm_pdf, norm_sf, np, PINK, s2_n, s2_p, WIDTH):
         edges = p - step / 2 + width * np.arange(np.floor(-half / width), np.ceil(half / width) + 1)
         h, ed = np.histogram(ph, bins=edges, density=True)
         mid = (ed[:-1] + ed[1:]) / 2
-        
         in_bar, _ = np.histogram(ph, bins=edges)
         red_in_bar, _ = np.histogram(ph[np.abs(ph - p) > e + 1e-9], bins=edges)
         h_red = h * red_in_bar / np.maximum(in_bar, 1)
-        fig = Figure(figsize=(WIDTH, 3.4))
+        fig = Figure(figsize=(lk.FULL, 3.4))
         ax = fig.subplots()
-        ax.bar(mid, h, width=ed[1] - ed[0], color=LIGHT, edgecolor="white")
+        ax.bar(mid, h, width=ed[1] - ed[0], color=lk.LIGHT, edgecolor="white")
         ax.bar(mid, h_red, width=ed[1] - ed[0], color=PINK, edgecolor="white")
         xx = np.linspace(lo, hi, 600)
         f = norm_pdf(xx, p, sd)
-        ax.plot(xx, f, color=BLUE, lw=1.8)
+        ax.plot(xx, f, color=lk.BLUE, lw=1.8)
         top = max(f.max(), h.max())
         ax.plot([p, p], [0, top * 1.08], color="black", lw=1)
         ax.text(p, top * 1.1, "$p$", ha="center")
@@ -439,7 +396,6 @@ def _(BLUE, Figure, LIGHT, norm_pdf, norm_sf, np, PINK, s2_n, s2_p, WIDTH):
         red = np.mean(np.abs(ph - p) > e + 1e-9)
 
         def pct(v):
-            """A percentage; a small one with two significant digits, never 0.0%."""
             if v == 0:
                 return "0%"
             if v >= 1:
@@ -459,43 +415,7 @@ def _(BLUE, Figure, LIGHT, norm_pdf, norm_sf, np, PINK, s2_n, s2_p, WIDTH):
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    **(d)** Use (c) to show that, in the normal approximation, for $n = 1\,000$,
-
-    $$
-    P(|\hat p_X - p| \leq 3.1\%) \geq 0.95,
-    $$
-
-    and find the smallest $n$ for which $P(|\hat p_X - p| \leq 1.55\%) \geq 0.95$. Compare with your guess in (a).
-
-    Reminder: $z_{0.975} = 1.96$, where $\Phi(z_p) = p$.
-
-    **(e)** Use the law of large numbers to find an $n$ for which $P(|\hat p_X - p| \leq 1.55\%) \geq 0.95$. Compare it with the $n$ found in (d).
-
-    LLN: for every $\varepsilon > 0$,
-
-    $$
-    P(|M_n - \mu| \geq \varepsilon) \leq \frac{1}{n}\frac{\sigma^2}{\varepsilon^2}.
-    $$
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    fa_p = mo.ui.slider(5, 95, 1, value=50, label="$p$")
-    return (fa_p,)
-
-
-@app.cell(hide_code=True)
-def _(fa_p, figA, mo, percent):
-    mo.accordion({"Figure A": mo.vstack([percent(fa_p), figA])})
-    return
-
-
-@app.cell(hide_code=True)
-def _(BLUE, fa_p, Figure, GREY, norm_sf, np, plain_axes, RED, WIDTH):
+def _(Figure, fa_p, lk, norm_sf, np, plain_axes):
     def _figA():
         p, e = fa_p.value / 100, 0.0155
         pq = p * (1 - p)
@@ -504,21 +424,19 @@ def _(BLUE, fa_p, Figure, GREY, norm_sf, np, plain_axes, RED, WIDTH):
         bound = np.minimum(pq / (n * e**2), 1)
         n_clt = pq * (1.96 / e) ** 2
         n_lln = pq / (0.05 * e**2)
-        fig = Figure(figsize=(WIDTH, 3.8))
+        fig = Figure(figsize=(lk.FULL, 3.8))
         ax = fig.subplots()
-        ax.plot(n, clt, color=BLUE, lw=1.8)
-        ax.plot(n, bound, color=RED, lw=1.8)
-        ax.axhline(0.05, color=GREY, lw=1, ls="--")
+        ax.plot(n, clt, color=lk.BLUE, lw=1.8)
+        ax.plot(n, bound, color=lk.RED, lw=1.8)
+        ax.axhline(0.05, color=lk.GREY, lw=1, ls="--")
         ax.text(1.05e5, 0.05, "$0.05$", va="center", fontsize=12)
-        # the smallest n of each method, on a row of its own under the ticks
-        for x, c in ((n_clt, BLUE), (n_lln, RED)):
+        for x, c in ((n_clt, lk.BLUE), (n_lln, lk.RED)):
             ax.plot([x, x], [0, 0.05], color=c, lw=1, ls=":")
             ax.plot(x, 0.05, "o", color=c, ms=5)
             ax.text(x, -0.19, "$%s$" % f"{int(np.ceil(x)):,}".replace(",", r"\,"), ha="center", va="top", fontsize=11, color=c)
-        # each name sits beside its own curve, at a fixed place
-        ax.text(108, 0.08, "central limit\ntheorem", color=BLUE, fontsize=12, va="bottom", linespacing=1.1)
+        ax.text(108, 0.08, "central limit\ntheorem", color=lk.BLUE, fontsize=12, va="bottom", linespacing=1.1)
         n_half = pq / (0.5 * e**2)
-        ax.text(n_half * 1.25, 0.5, "law of large numbers bound", color=RED, fontsize=12, va="center")
+        ax.text(n_half * 1.25, 0.5, "law of large numbers bound", color=lk.RED, fontsize=12, va="center")
         ax.set_xscale("log")
         ax.set_xlim(100, 1e5)
         ax.set_ylim(0, 1.02)
@@ -534,37 +452,88 @@ def _(BLUE, fa_p, Figure, GREY, norm_sf, np, plain_axes, RED, WIDTH):
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## Question 2
+def _(clt_ax, clt_l, clt_m, clt_p, clt_pop, clt_r, clt_s, fa_p, fig1, fig2, figA, fig_clt, lk, percent, s1_e, s1_k, s1_n, s1_p, s1_r, s2_n, s2_p):
+    # module: q1
+    # exercise: poll accuracy
+    _clt_par = {"Binom(1, p)": [percent(clt_p)], "Geom(p)": [percent(clt_p)], "Pois(λ)": [clt_l], "Exp(λ)": [clt_l], "N(μ, σ²)": [clt_m, clt_s]}[clt_pop.value]
+    lk.exercise(
+        [
+            r"""
+            A poll asks $n$ voters, chosen at random, whether they support candidate A. Let $p$ be the true (unknown) fraction of all voters who support A, and let $X_i$ be the answer of the $i$-th voter:
 
-    Voters are now chosen at random from a subgroup in which a fraction $r \neq p$ supports A. Let $Y_i = 1$ if the $i$-th voter supports A, and $Y_i = 0$ otherwise. The poll estimates $p$ by $\hat p_Y = \frac1n (Y_1 + \dots + Y_n)$.
+            $$
+            X_i = \begin{cases} 1, & \text{if the } i\text{-th voter supports A,} \\ 0, & \text{otherwise.} \end{cases}
+            $$
 
-    **(a)** For the poll of $1\,000$ voters in Question 1, the error $|\hat p_X - p|$ is at most $3.1\%$ with probability at least $0.95$. What is the probability that the error $|\hat p_Y - p|$ is at most $3.1\%$ when $r = p + 2\%$ and when $r = p + 4\%$, for $n = 1\,000$? Write down a guess.
+            Define $\hat p_X = \frac1n(X_1 + \dots + X_n)$, the fraction of polled voters that support A, and its error of estimation $|\hat p_X - p|$.
 
-    **(b)** Find the bias, the standard error and the mean squared error of $\hat p_Y$, and the limit of the mean squared error as $n \to \infty$.
-    """)
+            a) For a poll of $n = 1\,000$ voters, the error is at most $3.1\%$ with probability at least $0.95$. How many voters must a poll ask so that the error is at most $1.55\%$ with probability at least $0.95$? Write down a guess.
+            """,
+            lk.interactive(
+                fig1,
+                controls=[(percent(s1_p), s1_n, s1_e), (s1_k, s1_r)],
+                caption=r"Each dot is one poll of $n$ voters. A dot is red when $|\hat p_X - p| > \varepsilon$.",
+            ),
+            r"""
+            b) State the distribution of $X_i$, and the sampling distribution of $\hat p_X$.
+
+            c) Use the central limit theorem to write the probability that the error is at most $\varepsilon$ in terms of $n$, $p$ and $\varepsilon$. For which $p$ is this probability smallest?
+
+            CLT: for large $n$,
+
+            $$
+            P(Z_n \leq z) \approx \Phi(z), \qquad Z_n = \frac{M_n - \mu}{\sigma/\sqrt n}.
+            $$
+            """,
+            lk.interactive(
+                fig_clt,
+                controls=[(clt_pop, *_clt_par, clt_ax, clt_r)],
+                caption=r"Each slice is one $n$. The bars show $10\,000$ sample means, and the line is the exact distribution.",
+            ),
+            lk.interactive(
+                fig2,
+                controls=[percent(s2_p), s2_n],
+                caption=r"The histogram shows $10\,000$ polls of $n$ voters. The curve is the density of $\mathcal N(p, pq/n)$. A bar is red when $|\hat p_X - p| > 1.55\%$.",
+            ),
+            r"""
+            d) Use (c) to show that, in the normal approximation, for $n = 1\,000$,
+
+            $$
+            P(|\hat p_X - p| \leq 3.1\%) \geq 0.95,
+            $$
+
+            and find the smallest $n$ for which $P(|\hat p_X - p| \leq 1.55\%) \geq 0.95$. Compare with your guess in (a).
+
+            Reminder: $z_{0.975} = 1.96$, where $\Phi(z_p) = p$.
+
+            e) Use the law of large numbers to find an $n$ for which $P(|\hat p_X - p| \leq 1.55\%) \geq 0.95$. Compare it with the $n$ found in (d).
+
+            LLN: for every $\varepsilon > 0$,
+
+            $$
+            P(|M_n - \mu| \geq \varepsilon) \leq \frac{1}{n}\frac{\sigma^2}{\varepsilon^2}.
+            $$
+            """,
+            lk.interactive(
+                figA,
+                controls=[percent(fa_p)],
+            ),
+        ],
+        label="ex-poll-accuracy",
+    )
     return
 
 
 @app.cell(hide_code=True)
-def _(POLLS, mo, repeat_button):
-    s3_p = mo.ui.slider(5, 95, 1, value=30, label="$p$")
-    s3_b = mo.ui.slider(0, 5, 1, value=2, label="$r - p$")
-    s3_n = mo.ui.number(start=100, stop=1000000, step=1, value=1000, label="$n$")
-    s3_k = mo.ui.slider(steps=POLLS, value=0, label="number of polls", show_value=True)
-    s3_r = repeat_button()
-    return s3_b, s3_k, s3_n, s3_p, s3_r
-
-
-@app.cell(hide_code=True)
-def _(fig3, mo, percent, s3_b, s3_k, s3_n, s3_p, s3_r):
-    mo.accordion({"Simulation 3": mo.vstack([mo.vstack([mo.md(r"""Each dot is one poll of $n$ voters from the subgroup. A dot is red when $|\hat p_Y - p| > 3.1\%$."""), mo.hstack([percent(s3_p), percent(s3_b), s3_n], justify="start", gap=2), mo.hstack([s3_k, s3_r], justify="start", gap=2)]), fig3])})
+def _(lk):
+    # module: q2
+    # section
+    lk.section("Sampling bias and mean squared error")
     return
 
 
 @app.cell(hide_code=True)
-def _(BLUE, Figure, LIGHT, MaxNLocator, np, plain_axes, RED, s3_b, s3_k, s3_n, s3_p, s3_r, thin, WIDTH):
+def _(Figure, MaxNLocator, lk, np, plain_axes, s3_b, s3_k, s3_n, s3_p, s3_r, thin):
     def _sim3():
         p, b, n, k, e = s3_p.value, s3_b.value, int(s3_n.value), s3_k.value, 3.1
         r = p + b
@@ -573,21 +542,25 @@ def _(BLUE, Figure, LIGHT, MaxNLocator, np, plain_axes, RED, s3_b, s3_k, s3_n, s
         x = np.arange(1, k + 1)
         spread = 4 * np.sqrt(r * (100 - r) / n)
         xmax = max(k, 10)
-        fig = Figure(figsize=(WIDTH, 3.6))
+        fig = Figure(figsize=(lk.FULL, 3.6))
         ax = fig.subplots()
-        ax.axhspan(p - e, p + e, color=LIGHT, lw=0)
+        ax.axhspan(p - e, p + e, color=lk.LIGHT, lw=0)
         ax.axhline(p, color="black", lw=1)
         ax.axhline(r, color="black", lw=1, ls="--")
         size = 14 if k <= 100 else 5
-        ax.scatter(x[~red], ph[~red], s=size, color=BLUE)
-        ax.scatter(x[red], ph[red], s=size, color=RED)
-        # the names centred in one column right of the plot; one name when the two lines coincide
-        names = [(p + e, r"$p + 3.1\%$", 12), (p - e, r"$p - 3.1\%$", 12)]
-        names += [(p, "$r = p$", 14)] if b == 0 else [(r, "$r$", 14), (p, "$p$", 14)]
-        for y, name, size in names:
-            ax.annotate(name, (1, y), xycoords=ax.get_yaxis_transform(), xytext=(27, 0), textcoords="offset points", ha="center", va="center", fontsize=size)
+        ax.scatter(x[~red], ph[~red], s=size, color=lk.BLUE)
+        ax.scatter(x[red], ph[red], s=size, color=lk.RED)
+        # Separate labels vertically when r is within 0.6 percentage points of p + 3.1%
+        close = b > 0 and abs((p + e) - r) < 0.6
+        hi_dy = 7 if (p + e) >= r else -7
+        names = [
+            (p + e, r"$p + 3.1\%$", 12, hi_dy if close else 0),
+            (p - e, r"$p - 3.1\%$", 12, 0),
+        ]
+        names += [(p, "$r = p$", 14, 0)] if b == 0 else [(r, "$r$", 14, -hi_dy if close else 0), (p, "$p$", 14, 0)]
+        for y, name, fsize, dy in names:
+            ax.annotate(name, (1, y), xycoords=ax.get_yaxis_transform(), xytext=(27, dy), textcoords="offset points", ha="center", va="center", fontsize=fsize)
         ax.set_xlim(0, xmax * 1.01)
-        # a fraction lies between 0% and 100%
         ax.set_ylim(max(min(p - 6, r - spread), 0), min(max(p + 10, r + spread), 100.5))
         ax.yaxis.set_major_locator(MaxNLocator(integer=True))
         ax.set_xlabel("poll")
@@ -605,47 +578,26 @@ def _(BLUE, Figure, LIGHT, MaxNLocator, np, plain_axes, RED, s3_b, s3_k, s3_n, s
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    **(c)** Find the limit of $P(|\hat p_Y - p| \leq 3.1\%)$ as $n \to \infty$, when $r = p + 2\%$ and when $r = p + 4\%$. Is $\hat p_Y$ consistent for $p$?
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    fb_b = mo.ui.slider(0, 5, 1, value=2, label="$r - p$")
-    return (fb_b,)
-
-
-@app.cell(hide_code=True)
-def _(fb_b, figB, mo, percent):
-    mo.accordion({"Figure B": mo.vstack([percent(fb_b), figB])})
-    return
-
-
-@app.cell(hide_code=True)
-def _(BLUE, fb_b, Figure, GREY, np, plain_axes, RED, WIDTH):
+def _(Figure, fb_b, lk, np, plain_axes):
     def _figB():
         p, b = 0.30, fb_b.value / 100
         r = p + b
         n = np.logspace(2, 6, 400)
         mse_y = r * (1 - r) / n + b**2
         mse_x = p * (1 - p) / n
-        fig = Figure(figsize=(WIDTH, 3.8))
+        fig = Figure(figsize=(lk.FULL, 3.8))
         ax = fig.subplots()
-        ax.plot(n, mse_y, color=BLUE, lw=1.8)
-        # dashed and on top, so it stays visible where the two curves meet (r = p)
-        ax.plot(n, mse_x, color=RED, lw=1.8, ls=(0, (5, 3)), zorder=3)
+        ax.plot(n, mse_y, color=lk.BLUE, lw=1.8)
+        ax.plot(n, mse_x, color=lk.RED, lw=1.8, ls=(0, (5, 3)), zorder=3)
         if b > 0:
-            ax.axhline(b**2, color=GREY, lw=1.2, ls="--")
+            ax.axhline(b**2, color=lk.GREY, lw=1.2, ls="--")
             ax.text(1.2e6, b**2, "$(r - p)^2$", va="center", fontsize=12)
         ax.set_xscale("log")
         ax.set_yscale("log")
         ax.set_xlim(100, 1e6)
         ax.set_ylim(1e-7, 4 * mse_y[0])
-        ax.text(2e4, 1.9 * (r * (1 - r) / 2e4 + b**2), r"$\mathrm{MSE}(\hat p_Y)$", color=BLUE, fontsize=12)
-        ax.text(1.3e5, 2.6 * p * (1 - p) / 1.3e5, r"$\mathrm{MSE}(\hat p_X)$", color=RED, fontsize=12)
+        ax.text(2e4, 1.9 * (r * (1 - r) / 2e4 + b**2), r"$\mathrm{MSE}(\hat p_Y)$", color=lk.BLUE, fontsize=12)
+        ax.text(1.3e5, 2.6 * p * (1 - p) / 1.3e5, r"$\mathrm{MSE}(\hat p_X)$", color=lk.RED, fontsize=12)
         ax.set_xlabel("$n$")
         ax.set_ylabel("mean squared error")
         plain_axes(ax)
@@ -658,31 +610,23 @@ def _(BLUE, fb_b, Figure, GREY, np, plain_axes, RED, WIDTH):
 
 
 @app.cell(hide_code=True)
-def _(figC, mo):
-    mo.accordion({"Figure C": figC})
-    return
-
-
-@app.cell(hide_code=True)
-def _(BLUE, Figure, GREY, norm_sf, np, plain_axes, RED, WIDTH):
+def _(Figure, lk, norm_sf, np, plain_axes):
     def _figC():
         p, e = 0.30, 0.031
         n = np.logspace(2, 6, 400)
 
         def inside(r):
-            """P(|p_Y - p| <= e), with the normal approximation."""
             sd = np.sqrt(r * (1 - r) / n)
             return norm_sf((p - e - r) / sd) - norm_sf((p + e - r) / sd)
 
-        fig = Figure(figsize=(WIDTH, 3.8))
+        fig = Figure(figsize=(lk.FULL, 3.8))
         ax = fig.subplots()
-        # the unbiased poll, dashed and on top
-        ax.plot(n, inside(p), color=GREY, lw=1.6, ls="--", zorder=3)
-        ax.plot(n, inside(p + 0.02), color=BLUE, lw=1.8)
-        ax.plot(n, inside(p + 0.04), color=RED, lw=1.8)
-        ax.text(2e3, 1.02, r"$r = p$", color=GREY, fontsize=12, ha="left", va="bottom")
-        ax.text(1.5e3, 0.80, r"$r = p + 2\%$", color=BLUE, fontsize=12, ha="left", va="top")
-        ax.text(2.5e3, 0.30, r"$r = p + 4\%$", color=RED, fontsize=12, ha="left", va="bottom")
+        ax.plot(n, inside(p), color=lk.GREY, lw=1.6, ls="--", zorder=3)
+        ax.plot(n, inside(p + 0.02), color=lk.BLUE, lw=1.8)
+        ax.plot(n, inside(p + 0.04), color=lk.RED, lw=1.8)
+        ax.text(2e3, 1.02, r"$r = p$", color=lk.GREY, fontsize=12, ha="left", va="bottom")
+        ax.text(1.5e3, 0.80, r"$r = p + 2\%$", color=lk.BLUE, fontsize=12, ha="left", va="top")
+        ax.text(2.5e3, 0.30, r"$r = p + 4\%$", color=lk.RED, fontsize=12, ha="left", va="bottom")
         ax.set_xscale("log")
         ax.set_xlim(100, 1e6)
         ax.set_ylim(0, 1.12)
@@ -699,62 +643,47 @@ def _(BLUE, Figure, GREY, norm_sf, np, plain_axes, RED, WIDTH):
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## Question 3
+def _(fb_b, fig3, figB, figC, lk, percent, s3_b, s3_k, s3_n, s3_p, s3_r):
+    # module: q2
+    # exercise: biased poll
+    lk.exercise(
+        [
+            r"""
+            Voters are now chosen at random from a subgroup in which a fraction $r \neq p$ supports A. Let $Y_i = 1$ if the $i$-th voter supports A, and $Y_i = 0$ otherwise. The poll estimates $p$ by $\hat p_Y = \frac1n (Y_1 + \dots + Y_n)$.
 
-    The poll of Question 1 runs a second time after a certain period. Between the two polls, the true fraction of all voters who support A might have changed from $p$ to $p'$. The change $d = p' - p$ can be estimated with two methods:
+            a) For the poll of $1\,000$ voters in Exercise 19.1, the error $|\hat p_X - p|$ is at most $3.1\%$ with probability at least $0.95$. What is the probability that the error $|\hat p_Y - p|$ is at most $3.1\%$ when $r = p + 2\%$ and when $r = p + 4\%$, for $n = 1\,000$? Write down a guess.
 
-    1. Two independent groups of $n$ voters are asked, one in each poll.
-    2. The same $n$ voters are asked in both polls.
-
-    Let $U_i$ and $V_i$ be the answers of the $i$-th voter in the first and in the second poll with method 1, and $\tilde U_i$ and $\tilde V_i$ with method 2. Each answer is $1$ if the voter supports A, and $0$ otherwise. The answers $U_i$ and $V_i$ are independent, while the joint pmf of $(\tilde U_i, \tilde V_i)$ is
-
-    $$
-    \def\arraystretch{1.5}
-    \begin{array}{c|cc}
-     & \quad \tilde V_i = 0 \quad & \quad \tilde V_i = 1 \quad \\ \hline
-    \tilde U_i = 0 & 1 - p - b & b \\
-    \tilde U_i = 1 & a & p - a
-    \end{array}
-    $$
-
-    and the change is estimated by
-
-    $$
-    \hat d_{U,V} = \frac1n (V_1 + \dots + V_n) - \frac1n (U_1 + \dots + U_n) \quad \text{(method 1)},
-    $$
-
-    $$
-    \hat d_{\tilde U, \tilde V} = \frac1n (\tilde V_1 + \dots + \tilde V_n) - \frac1n (\tilde U_1 + \dots + \tilde U_n) \quad \text{(method 2)}.
-    $$
-
-    **(a)** Let $p = 30\%$, $a = 1\%$, $b = 4\%$ and $n = 1\,000$. Which estimator of $d$ has the smaller standard error, and how many times smaller is it? Write down a guess.
-
-    **(b)** Find $\mathrm{Cov}(U_i, V_i)$ and $\mathrm{Cov}(\tilde U_i, \tilde V_i)$, and the bias and the standard error of $\hat d_{U,V}$ and of $\hat d_{\tilde U, \tilde V}$.
-    """)
+            b) Find the bias, the standard error and the mean squared error of $\hat p_Y$, and the limit of the mean squared error as $n \to \infty$.
+            """,
+            lk.interactive(
+                fig3,
+                controls=[(percent(s3_p), percent(s3_b), s3_n), (s3_k, s3_r)],
+                caption=r"Each dot is one poll of $n$ voters from the subgroup. A dot is red when $|\hat p_Y - p| > 3.1\%$.",
+            ),
+            r"""
+            c) Find the limit of $P(|\hat p_Y - p| \leq 3.1\%)$ as $n \to \infty$, when $r = p + 2\%$ and when $r = p + 4\%$. Is $\hat p_Y$ consistent for $p$?
+            """,
+            lk.interactive(
+                figB,
+                controls=[percent(fb_b)],
+            ),
+            lk.figure(figC),
+        ],
+        label="ex-poll-bias",
+    )
     return
 
 
 @app.cell(hide_code=True)
-def _(POLLS, mo, repeat_button):
-    s4_p = mo.ui.slider(5, 95, 1, value=30, label="$p$")
-    s4_a = mo.ui.slider(0, 30, 1, value=1, label="$a$")
-    s4_b = mo.ui.slider(0, 30, 1, value=4, label="$b$")
-    s4_n = mo.ui.number(start=100, stop=100000, step=1, value=1000, label="$n$")
-    s4_k = mo.ui.slider(steps=POLLS, value=0, label="number of runs", show_value=True)
-    s4_r = repeat_button()
-    return s4_a, s4_b, s4_k, s4_n, s4_p, s4_r
-
-
-@app.cell(hide_code=True)
-def _(fig4, mo, percent, s4_a, s4_b, s4_k, s4_n, s4_p, s4_r):
-    mo.accordion({"Simulation 4": mo.vstack([mo.vstack([mo.md(r"""Each dot is the estimate of $d$ from one run of both polls, with $n$ voters in each poll."""), mo.hstack([percent(s4_p), percent(s4_a), percent(s4_b), s4_n], justify="start", gap=2, wrap=True), mo.hstack([s4_k, s4_r], justify="start", gap=2)]), fig4])})
+def _(lk):
+    # module: q3
+    # section
+    lk.section("Comparing two poll designs")
     return
 
 
 @app.cell(hide_code=True)
-def _(BLUE, Figure, MaxNLocator, mo, np, plain_axes, s4_a, s4_b, s4_k, s4_n, s4_p, s4_r, thin):
+def _(Figure, MaxNLocator, lk, mo, np, plain_axes, s4_a, s4_b, s4_k, s4_n, s4_p, s4_r, thin):
     def _sim4():
         p, a, b, n, k = s4_p.value / 100, s4_a.value / 100, s4_b.value / 100, int(s4_n.value), s4_k.value
         if s4_a.value > s4_p.value or s4_b.value > 100 - s4_p.value:
@@ -773,7 +702,7 @@ def _(BLUE, Figure, MaxNLocator, mo, np, plain_axes, s4_a, s4_b, s4_k, s4_n, s4_
         panels = ((axs[0], d1, r"$\hat d_{U,V}$ (%)", "method 1"), (axs[1], d2, r"$\hat d_{\tilde U,\tilde V}$ (%)", "method 2"))
         for ax, dh, label, name in panels:
             ax.axhline(100 * d, color="black", lw=1)
-            ax.scatter(x, dh, s=size, color=BLUE)
+            ax.scatter(x, dh, s=size, color=lk.BLUE)
             ax.text(xmax * 1.015, 100 * d, "$d$", va="center")
             ax.set_xlim(0, xmax * 1.01)
             ax.set_ylim(100 * d - half, 100 * d + half)
@@ -798,29 +727,7 @@ def _(BLUE, Figure, MaxNLocator, mo, np, plain_axes, s4_a, s4_b, s4_k, s4_n, s4_
 
 
 @app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    **(c)** Answer the question in (a), and compare with your guess. For which $a$ and $b$ does $\hat d_{\tilde U, \tilde V}$ have the smaller standard error?
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    # p stops at 90%, so that p + d < 100% and every setting has a curve
-    fd_p = mo.ui.slider(5, 90, 1, value=30, label="$p$")
-    fd_d = mo.ui.slider(0, 5, 1, value=3, label="$d$")
-    return fd_d, fd_p
-
-
-@app.cell(hide_code=True)
-def _(fd_d, fd_p, figD, mo, percent):
-    mo.accordion({"Figure D": mo.vstack([mo.hstack([percent(fd_p), percent(fd_d)], justify="start", gap=2), figD])})
-    return
-
-
-@app.cell(hide_code=True)
-def _(BLUE, fd_d, fd_p, Figure, GREY, np, plain_axes, RED, thin, WIDTH):
+def _(Figure, fd_d, fd_p, lk, np, plain_axes, thin):
     def _figD():
         p, d, n = fd_p.value / 100, fd_d.value / 100, 1000
         p2 = p + d
@@ -829,16 +736,15 @@ def _(BLUE, fd_d, fd_p, Figure, GREY, np, plain_axes, RED, thin, WIDTH):
         se1 = np.full_like(a, np.sqrt((p * (1 - p) + p2 * (1 - p2)) / n))
         se2 = np.sqrt((2 * a + d - d**2) / n)
         a0 = p * (1 - p2)
-        fig = Figure(figsize=(WIDTH, 3.8))
+        fig = Figure(figsize=(lk.FULL, 3.8))
         ax = fig.subplots()
-        ax.plot(100 * a, 100 * se1, color=RED, lw=1.8)
-        ax.plot(100 * a, 100 * se2, color=BLUE, lw=1.8)
+        ax.plot(100 * a, 100 * se1, color=lk.RED, lw=1.8)
+        ax.plot(100 * a, 100 * se2, color=lk.BLUE, lw=1.8)
         if a0 <= amax:
-            ax.plot([100 * a0] * 2, [0, 100 * se1[0]], color=GREY, lw=1, ls="--")
+            ax.plot([100 * a0] * 2, [0, 100 * se1[0]], color=lk.GREY, lw=1, ls="--")
             ax.text(100 * a0 - 0.5 * amax / 0.3, 100 * se1[0] * 1.04, r"$\mathrm{Cov}(\tilde U_i, \tilde V_i) = 0$", ha="right", va="bottom", fontsize=12)
-        # the flat curve is named at its left end, away from the crossing
-        ax.text(100 * amax * 0.01, 100 * se1[0] * 1.04, r"$\mathrm{SE}(\hat d_{U,V})$", color=RED, va="bottom", fontsize=12)
-        ax.text(100 * amax * 1.01, 100 * se2[-1], r"$\mathrm{SE}(\hat d_{\tilde U,\tilde V})$", color=BLUE, va="center", fontsize=12)
+        ax.text(100 * amax * 0.01, 100 * se1[0] * 1.04, r"$\mathrm{SE}(\hat d_{U,V})$", color=lk.RED, va="bottom", fontsize=12)
+        ax.text(100 * amax * 1.01, 100 * se2[-1], r"$\mathrm{SE}(\hat d_{\tilde U,\tilde V})$", color=lk.BLUE, va="center", fontsize=12)
         ax.set_xlim(0, 100 * amax)
         ax.set_ylim(0, 100 * max(se1[0], se2[-1]) * 1.25)
         ax.set_xlabel("$a$ (%)")
@@ -850,6 +756,61 @@ def _(BLUE, fd_d, fd_p, Figure, GREY, np, plain_axes, RED, thin, WIDTH):
 
     figD = _figD()
     return (figD,)
+
+
+@app.cell(hide_code=True)
+def _(fd_d, fd_p, fig4, figD, lk, percent, s4_a, s4_b, s4_k, s4_n, s4_p, s4_r):
+    # module: q3
+    # exercise: paired vs independent polls
+    lk.exercise(
+        [
+            r"""
+            The poll of Exercise 19.1 runs a second time after a certain period. Between the two polls, the true fraction of all voters who support A might have changed from $p$ to $p'$. The change $d = p' - p$ can be estimated with two methods:
+
+            1\. Two independent groups of $n$ voters are asked, one in each poll.
+
+            2\. The same $n$ voters are asked in both polls.
+
+            Let $U_i$ and $V_i$ be the answers of the $i$-th voter in the first and in the second poll with method 1, and $\tilde U_i$ and $\tilde V_i$ with method 2. Each answer is $1$ if the voter supports A, and $0$ otherwise. The answers $U_i$ and $V_i$ are independent, while the joint pmf of $(\tilde U_i, \tilde V_i)$ is
+
+            $$
+            \def\arraystretch{1.5}
+            \begin{array}{c|cc}
+             & \quad \tilde V_i = 0 \quad & \quad \tilde V_i = 1 \quad \\ \hline
+            \tilde U_i = 0 & 1 - p - b & b \\
+            \tilde U_i = 1 & a & p - a
+            \end{array}
+            $$
+
+            and the change is estimated by
+
+            $$
+            \begin{aligned}
+            \hat d_{U,V} &= \frac1n (V_1 + \dots + V_n) - \frac1n (U_1 + \dots + U_n), && (\text{method 1}) \\
+            \hat d_{\tilde U, \tilde V} &= \frac1n (\tilde V_1 + \dots + \tilde V_n) - \frac1n (\tilde U_1 + \dots + \tilde U_n). && (\text{method 2})
+            \end{aligned}
+            $$
+
+            a) Let $p = 30\%$, $a = 1\%$, $b = 4\%$ and $n = 1\,000$. Which estimator of $d$ has the smaller standard error, and how many times smaller is it? Write down a guess.
+
+            b) Find $\mathrm{Cov}(U_i, V_i)$ and $\mathrm{Cov}(\tilde U_i, \tilde V_i)$, and the bias and the standard error of $\hat d_{U,V}$ and of $\hat d_{\tilde U, \tilde V}$.
+            """,
+            lk.interactive(
+                fig4,
+                controls=[(percent(s4_p), percent(s4_a), percent(s4_b), s4_n), (s4_k, s4_r)],
+                caption=r"Each dot is the estimate of $d$ from one run of both polls, with $n$ voters in each poll.",
+            ),
+            r"""
+            c) Answer the question in (a), and compare with your guess. For which $a$ and $b$ does $\hat d_{\tilde U, \tilde V}$ have the smaller standard error?
+            """,
+            lk.interactive(
+                figD,
+                controls=[percent(fd_p), percent(fd_d)],
+            ),
+        ],
+        label="ex-two-polls",
+    )
+    return
 
 
 if __name__ == "__main__":

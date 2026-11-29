@@ -91,7 +91,7 @@ def _(lk):
 def _(lk):
     # module: recap
     # references
-    lk.references("WMS 3.4–3.8")
+    lk.references("WMS 3.4, 3.6")
     return
 
 
@@ -113,7 +113,7 @@ def _(lk):
 
         > 1\. &nbsp; consists of a sequence of identical independent trials
 
-        > 2\. &nbsp; each single trial has one of **two outcomes** with probabilities $P(\text{“success”}) = p$, $P(\text{“failure”}) = 1 - p = q$
+        > 2\. &nbsp; each single trial has **two outcomes** with probabilities $P(\text{“success”}) = p$ and $P(\text{“failure”}) = 1 - p = q$
 
         > 3\. &nbsp; measures the number $X$ of “successes” in a fixed number $n$ of trials
         """,
@@ -128,7 +128,7 @@ def _(lk):
     # illustration: tossing a coin, the sample space, the probability of one outcome and the pmf
     _pq = lambda i: r"\underbrace{P(\{c_" + i + r"\})}_{\begin{array}{l} \scriptstyle p \text{ if } c_" + i + r" = H \\ \scriptstyle q \text{ if } c_" + i + r" = T \end{array}}"
     lk.prose(
-        lk.aside(r"$\leadsto$ &nbsp; toss a coin with bias $p = P(\{\mk{H}\})$ $n$ independent times", "“success”"),
+        r"$\leadsto$ &nbsp; toss a coin $n$ independent times with bias $p = P(\{H\})$, where $H$ is “success”:",
         r"""
         > count $X = \#(\text{heads on } n \text{ trials})$
 
@@ -136,11 +136,21 @@ def _(lk):
 
         > $S_X = \{0, 1, 2, \dots, n\}$
         """,
-        r"$P(\{(c_1, c_2, \dots, c_n)\}) = " + _pq("1") + " " + _pq("2") + r" \cdots " + _pq("n") + r"$ $\rule[-2.4em]{0pt}{0pt}$",
-        lk.aside(
-            r"$\phantom{P(\{(c_1, c_2, \dots, c_n)\})} = \mk{p^x q^{n-x}}$ &nbsp; if $X(c_1, c_2, \dots, c_n) = x$",
-            r"probability of one specific outcome<br>with $x$ heads (if $x \in S_X$)",
-        ),
+        r"""
+        $$
+        \begin{aligned}
+        P(\{(c_1, c_2, \dots, c_n)\}) &= """
+        + _pq("1")
+        + " "
+        + _pq("2")
+        + r" \cdots "
+        + _pq("n")
+        + r"""\\[10pt]
+        &= p^x q^{n-x} \quad \text{if } X(c_1, c_2, \dots, c_n) = x,
+        \end{aligned}
+        $$
+        """,
+        r"which is the probability of one specific outcome with $x$ heads, for $x \in S_X$. Therefore,",
         r"""
         $$
         \begin{aligned}
@@ -159,13 +169,13 @@ def _(lk):
     # definition: binomial distribution
     lk.definition(
         r"""
-        A random variable $X$ has a **binomial distribution** on $n$ trials with bias $p$ if its pmf is
+        A random variable $X$ has a **binomial distribution** on $n$ trials with bias $p$, written $X \sim \mathrm{Binom}(n, p)$, if its pmf is
 
         $$
-        f_X(x) = \binom{n}{x} p^x q^{n-x}, \qquad \text{for } x = 0, 1, 2, \dots, n,
+        f_X(x) = \binom{n}{x} p^x q^{n-x}, \qquad x = 0, 1, 2, \dots, n,
         $$
 
-        and $f_X(x) = 0$ otherwise.
+        where $q = 1 - p$, and $f_X(x) = 0$ otherwise.
         """,
         label="def-binomial",
     )
@@ -181,8 +191,8 @@ def _(lk):
         $$
         \begin{aligned}
         \sum_{x=0}^n f_X(x) &= \sum_{x=0}^n \binom{n}{x} p^x (1 - p)^{n-x}\\
-        &= (p + 1 - p)^n = (1)^n = 1\\[4pt]
-        &= P(X \in \{0, 1, 2, \dots, n\})
+        &= (p + 1 - p)^n = 1^n = 1\\[4pt]
+        &= P(X \in \{0, 1, 2, \dots, n\}).
         \end{aligned}
         $$
         """
@@ -197,13 +207,12 @@ def _(lk):
     lk.example(
         [
             r"""
-            30% of patients recover without treatment
+            30% of patients recover without treatment.
 
-            > what is the probability that 9 out of 10 patients will recover without treatment?
+            > What is the probability that 9 out of 10 patients will recover without treatment?
             """,
-            lk.aside(r"$X = \#(\text{recovering patients out of } \mk{10})$", "$n = 10$"),
-            lk.aside(r"$0.3 = P($<span class='lk-mark'>one patient</span> recovers$) = p$", "out of one"),
-            r"> $\Longrightarrow$ &nbsp; $f_X(9) = \dbinom{10}{9} (0.3)^9 (0.7)^{10-9} \approx 0.01\%$",
+            r"$X = \#(\text{recovering patients out of } 10) \sim \mathrm{Binom}(10, 0.3)$ &nbsp; ($n = 10$, $p = P(\text{one patient recovers}) = 0.3$)",
+            r"> $\Longrightarrow$ &nbsp; $f_X(9) = \dbinom{10}{9} (0.3)^9 (0.7)^{10-9} \approx 0.01\%$.",
         ],
         label="ex-patients",
     )
@@ -211,10 +220,66 @@ def _(lk):
 
 
 @app.cell(hide_code=True)
+def _(lk):
+    # module: binomial
+    # theorem: mean, variance, and skewness of Binom(n, p)
+    lk.proposition(
+        r"""
+        Let $X \sim \mathrm{Binom}(n, p)$ with $q = 1 - p$. Then
+
+        $$
+        \mu_X = E[X] = np, \qquad \sigma_X^2 = \mathrm{Var}(X) = npq, \qquad \gamma_X = \mathrm{Skew}(X) = \frac{q - p}{\sqrt{npq}}.
+        $$
+        """,
+        label="thm-binomial-moments",
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: binomial
+    # proof: mean and variance of Binom(n, p)
+    lk.proof(
+        [
+            r"""
+            Substituting $k = x - 1$,
+
+            $$
+            \begin{aligned}
+            E[X] &= \sum_{x=0}^n x \binom{n}{x} p^x q^{n-x} = \sum_{x=1}^n \frac{n!}{(x - 1)! \, (n - x)!} \, p^x q^{n-x}\\[6pt]
+            &= np \sum_{k=0}^{n-1} \binom{n - 1}{k} p^k q^{(n-1)-k} = np (p + q)^{n-1} = np.
+            \end{aligned}
+            $$
+            """,
+            lk.gap(),
+            r"""
+            For the variance, write $E[X^2] = E[X(X - 1)] + E[X]$:
+
+            $$
+            \begin{aligned}
+            E[X(X - 1)] &= \sum_{x=0}^n x(x - 1) \frac{n!}{x! \, (n - x)!} \, p^x q^{n-x}\\[6pt]
+            &= \sum_{x=2}^n \frac{n(n - 1)(n - 2)!}{(x - 2)! \, (n - x)!} \, p^2 p^{x-2} q^{n-x}\\[6pt]
+            &= n(n - 1) p^2 \sum_{k=0}^{n-2} \binom{n - 2}{k} p^k q^{(n-2)-k} = n(n - 1) p^2.
+            \end{aligned}
+            $$
+
+            $$
+            \begin{aligned}
+            E[X^2] &= n(n - 1) p^2 + np,\\[4pt]
+            \mathrm{Var}(X) &= E[X^2] - E[X]^2 = \cancel{n^2 p^2} - np^2 + np - \cancel{n^2 p^2} = np(1 - p) = npq.
+            \end{aligned}
+            $$
+            """,
+        ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
 def _(b_redo, b_reps, bn, bp, lk, math, np, pmf_axes):
     # module: binomial
-    # theorem: mean and variance, with the pmf of B(n, p), its mean np, and the relative frequencies of one simulation of
-    # the experiment repeated many times
+    # illustration: pmf of Binom(n, p), its mean np, and relative frequencies from repeated simulation
     _n, _p = bn.value, bp.value
     _xs = list(range(_n + 1))
     _pmf = [math.comb(_n, _k) * _p**_k * (1 - _p) ** (_n - _k) for _k in _xs]
@@ -226,59 +291,17 @@ def _(b_redo, b_reps, bn, bp, lk, math, np, pmf_axes):
     _high = max(max(_pmf), float(_freq.max()))
     _ax.plot([_n * _p] * 2, [0, _high * 1.12], color=lk.GREEN, lw=1.2, ls=(0, (4, 3)), zorder=1)
     _ax.text(_n * _p, _high * 1.13, "$np$", color=lk.GREEN, fontsize=13, ha="center", va="bottom")
-    _ax.text(1.0, 1.0, "relative frequencies", transform=_ax.transAxes, color=lk.RED, fontsize=13, ha="right", va="bottom", clip_on=False)
+    _rf_x, _rf_ha = (0.0, "left") if _p > 0.65 else (1.0, "right")
+    _ax.text(_rf_x, 1.02, "relative frequencies", transform=_ax.transAxes, color=lk.RED, fontsize=13, ha=_rf_ha, va="bottom", clip_on=False)
     _ax.vlines(_xs, 0, _pmf, color=lk.BLUE, lw=1.2, zorder=3)
     _ax.plot(_xs, _pmf, "o", color=lk.BLUE, ms=3.5, zorder=4)
     _ax.plot(_xs, _freq, "o", mfc="none", mec=lk.RED, ms=6.5, mew=1.1, zorder=5)
     _ax.set_xlim(-0.7, _n + 0.7)
-    _ax.set_ylim(0, _high * 1.3)
+    _ax.set_ylim(0, _high * 1.32)
     if _n <= 20:
         _ax.set_xticks(range(_n + 1))
 
-    lk.theorem(
-        [
-            r"""
-            Let $X$ be a binomial random variable on $n$ trials with bias $p$. Then
-
-            $$
-            \mu_X = E[X] = np, \qquad \sigma_X^2 = \mathrm{Var}(X) = npq.
-            $$
-            """,
-            lk.interactive(_fig, controls=[bn, bp, b_reps, b_redo]),
-        ],
-        label="thm-binomial-moments",
-    )
-    return
-
-
-@app.cell(hide_code=True)
-def _(lk):
-    # module: binomial
-    # proof
-    _g = lambda s: "<span class='lk-ghost'>" + s + "</span> "
-    _xx = r"$\leadsto$ &nbsp; $E[X(X - 1)]$"
-    _ex2 = r"$\Longrightarrow$ &nbsp; $E[X^2]$"
-    _var = r"$\Longrightarrow$ &nbsp; $\mathrm{Var}(X)$"
-    lk.proof(
-        [
-            r"$E[X] = \displaystyle\sum_{x=0}^n x \binom{n}{x} p^x q^{n-x}$ $\rule[-0.2em]{0pt}{2em}$",
-            r"$\phantom{E[X]} = \displaystyle\sum_{x=0}^n x \, \frac{n!}{x! \, (n - x)!} \, p^x q^{n-x}$ $\rule[-0.2em]{0pt}{2em}$",
-            r"$\phantom{E[X]} = \displaystyle\sum_{x=1}^n \frac{n!}{(x - 1)! \, (n - x)!} \, p^x q^{n-x}$ $\rule[-0.2em]{0pt}{2em}$",
-            r"$\phantom{E[X]} = np \underbrace{\displaystyle\sum_{x-1=0}^{n-1} \frac{(n - 1)!}{(x - 1)! \, (n - 1 - x + 1)!} \, p^{x-1} q^{n-1-x+1}}_{(p + q)^{n-1} = 1} = np$ $\rule[-2.6em]{0pt}{0pt}$",
-            lk.gap(),
-            r"$\mathrm{Var}(X) = E[X^2] - \underbrace{E[X]^2}_{(np)^2}$ $\rule[-2.1em]{0pt}{0pt}$",
-            r"> $\leadsto$ &nbsp; $E[X^2] = E[X(X - 1)] + E[X]$",
-            r"> $\leadsto$ &nbsp; $E[X(X - 1)] = \displaystyle\sum_{x=0}^n x (x - 1) \frac{n!}{x! \, (n - x)!} \, p^x q^{n-x}$ $\rule[-0.2em]{0pt}{2em}$",
-            "> " + _g(_xx) + r"$= \displaystyle\sum_{x=2}^n \frac{n (n - 1)(n - 2)!}{(x - 2)! \, (n - 2 - x + 2)!} \, p^2 p^{x-2} q^{n-x}$ $\rule[-0.2em]{0pt}{2em}$",
-            "> " + _g(_xx) + r"$= n (n - 1) p^2 \underbrace{\displaystyle\sum_{x-2=0}^{n-2} \frac{(n - 2)!}{(x - 2)! \, (n - 2 - x + 2)!} \, p^{x-2} q^{n-x}}_{(p + q)^{n-2} = 1}$ $\rule[-2.6em]{0pt}{0pt}$",
-            r"> $\Longrightarrow$ &nbsp; $E[X(X - 1)] = n (n - 1) p^2$",
-            r"> $\Longrightarrow$ &nbsp; $E[X^2] = E[X(X - 1)] + E[X]$",
-            "> " + _g(_ex2) + r"$= n (n - 1) p^2 + np$",
-            r"> $\Longrightarrow$ &nbsp; $\mathrm{Var}(X) = E[X^2] - E[X]^2$",
-            "> " + _g(_var) + r"$= n (\cancel{n} - 1) p^2 + np - (\cancel{n} p)^2$",
-            "> " + _g(_var) + r"$= -np^2 + np = np (1 - p) = npq$",
-        ]
-    )
+    lk.prose(lk.interactive(_fig, controls=[bn, bp, b_reps, b_redo]))
     return
 
 
@@ -296,11 +319,11 @@ def _(lk):
     # definition: negative binomial model
     lk.definition(
         r"""
-        A **negative binomial model** is an experiment that
+        A **negative binomial model** is a random experiment that
 
         > 1\. &nbsp; consists of a sequence of identical independent trials
 
-        > 2\. &nbsp; each single trial has one of **two outcomes** with probabilities $P(\text{“success”}) = p$, $P(\text{“failure”}) = 1 - p = q$
+        > 2\. &nbsp; each single trial has **two outcomes** with probabilities $P(\text{“success”}) = p$ and $P(\text{“failure”}) = 1 - p = q$
 
         > 3\. &nbsp; measures the number $Y$ of trials until a fixed number $r$ of “successes”
         """,
@@ -325,11 +348,13 @@ def _(lk):
 
         > $S_Y = \{r, r + 1, r + 2, \dots\}$
         """,
-        lk.aside(
-            r"$P(\{(\underbrace{c_1, \dots, c_{k-1}}_{\text{exactly } r - 1 \ H\text{s}}, \mk{c_k})\}) = p^r q^{k-r}$ &nbsp; if $Y(c_1, \dots, c_k) = k$ $\rule[-1.6em]{0pt}{0pt}$",
-            "$c_k = H$",
-        ),
         r"""
+        With $c_k = H$,
+
+        $$
+        P(\{(\underbrace{c_1, \dots, c_{k-1}}_{\mathclap{\text{exactly } r - 1 \ H\text{s}}}, c_k)\}) = p^r q^{k-r} \quad \text{if } Y(c_1, \dots, c_k) = k.
+        $$
+
         $$
         \begin{aligned}
         f_Y(y) &= p^r q^{y-r} \, \underbrace{\#(\text{outcomes with } y \text{ trials})}_{\binom{y-1}{r-1}}\\[4pt]
@@ -342,9 +367,28 @@ def _(lk):
 
 
 @app.cell(hide_code=True)
+def _(lk):
+    # module: negative binomial
+    # definition: negative binomial distribution
+    lk.definition(
+        r"""
+        A random variable $Y$ has a **negative binomial distribution** with target $r$ and bias $p$, written $Y \sim \mathrm{NBinom}(r, p)$, if its pmf is
+
+        $$
+        f_Y(y) = \binom{y - 1}{r - 1} p^r q^{y-r}, \qquad y = r, r + 1, r + 2, \dots,
+        $$
+
+        where $q = 1 - p$, and $f_Y(y) = 0$ otherwise.
+        """,
+        label="def-nb",
+    )
+    return
+
+
+@app.cell(hide_code=True)
 def _(lk, math, nbp, nr, pmf_axes):
     # module: negative binomial
-    # definition: negative binomial distribution, with the pmf of NB(r, p)
+    # illustration: interactive pmf of NBinom(r, p)
     _r, _p = nr.value, nbp.value
 
     def _f(y):
@@ -369,22 +413,24 @@ def _(lk, math, nbp, nr, pmf_axes):
     elif _ys[-1] - _left <= 28:  # every second y, so that the numbers stay apart
         _ax.set_xticks(range(_left, _ys[-1] + 1, 2))
 
-    lk.module(
-        lk.definition(
-            [
-                r"""
-                A random variable $Y$ has a **negative binomial distribution** with target $r$ and bias $p$ if its pmf is
+    lk.prose(lk.interactive(_fig, controls=[nr, nbp]))
+    return
 
-                $$
-                f_Y(y) = \binom{y - 1}{r - 1} p^r q^{y-r}, \qquad \text{for } y = r, r + 1, r + 2, \dots,
-                $$
 
-                and $f_Y(y) = 0$ otherwise.
-                """,
-            ],
-            label="def-nb",
-        ),
-        lk.prose(lk.interactive(_fig, controls=[nr, nbp])),
+@app.cell(hide_code=True)
+def _(lk):
+    # module: negative binomial
+    # theorem: mean, variance, and skewness of NBinom(r, p)
+    lk.theorem(
+        r"""
+        Let $Y \sim \mathrm{NBinom}(r, p)$ with $q = 1 - p$. Then
+
+        $$
+        \mu_Y = E[Y] = \frac{r}{p}, \qquad \sigma_Y^2 = \mathrm{Var}(Y) = \frac{rq}{p^2}, \qquad \gamma_Y = \mathrm{Skew}(Y) = \frac{1 + q}{\sqrt{rq}}.
+        $$
+        """,
+        title="Moments of the Negative Binomial Distribution",
+        label="thm-nb-moments",
     )
     return
 

@@ -19,7 +19,7 @@ async def _():
 
         await micropip.install(str(mo.notebook_location() / "public" / "lecturekit-0.1.0-py3-none-any.whl"), deps=False)
     import lecturekit as lk
-    return Figure, lk, mo, np
+    return Figure, lk, np
 
 
 @app.cell(hide_code=True)
@@ -84,21 +84,25 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk):
     # module: recap
-    # recap: equally likely outcomes, counting rules, defective items (repeated from the end of the last lecture)
+    # recap: equally likely outcomes, counting rules, defective items
     lk.recap(
-        lk.aside(r"$P(A) = \dfrac{\# A}{\# S}$", "calculating probability reduces to counting"),
+        r"$P(A) = \dfrac{\# A}{\# S}$ &nbsp; (calculating probability reduces to counting).",
         lk.gap(),
-        "Basic counting rules",
-        r"> $n$ objects, $r$ positions",
-        lk.aside(r"> > **ordered** without repetitions &nbsp; $\leadsto$ &nbsp; $P^n_r = \dfrac{n!}{(n - r)!}$", "ranking of a competition"),
-        lk.aside(r"> > **unordered** without repetitions &nbsp; $\leadsto$ &nbsp; $C^n_r = \dfrac{n!}{r! \, (n - r)!}$", "hands of poker"),
-        lk.aside(r"> > **ordered** with repetitions &nbsp; $\leadsto$ &nbsp; $n^r = n \times n \times \dots \times n$", "passwords of given length"),
-        lk.aside(r"> > **unordered** with repetitions &nbsp; $\leadsto$ &nbsp; $C^{n + r - 1}_r = \dfrac{(n + r - 1)!}{r! \, (n - 1)!}$", "ice cream cups"),
-        r"> > > e.g. &nbsp; $\#\left( \begin{array}{c} \text{cups of 4 scoops} \\ \text{from 6 flavours} \end{array} \right) = C^{6 + 4 - 1}_4 = C^9_4 = \dfrac{9!}{4! \, 5!} = 126$ $\rule[-1em]{0pt}{2.6em}$",
+        r"Basic counting rules ($n$ objects, $r$ positions):",
+        lk.rows(
+            [
+                (r"**ordered** without repetitions", r"$\leadsto$", r"$P^n_r = \dfrac{n!}{(n - r)!}$", r"(ranking of a competition)"),
+                (r"**unordered** without repetitions", r"$\leadsto$", r"$C^n_r = \dfrac{n!}{r! \, (n - r)!}$", r"(hands of poker)"),
+                (r"**ordered** with repetitions", r"$\leadsto$", r"$n^r = n \times n \times \dots \times n$", r"(passwords of given length)"),
+                (r"**unordered** with repetitions", r"$\leadsto$", r"$C^{n + r - 1}_r = \dfrac{(n + r - 1)!}{r! \, (n - 1)!}$", r"(ice cream cups)"),
+            ],
+            indent=1,
+        ),
+        r"> e.g. &nbsp; $\#\left( \begin{array}{c} \text{cups of 4 scoops} \\ \text{from 6 flavours} \end{array} \right) = C^{6 + 4 - 1}_4 = C^9_4 = \dfrac{9!}{4! \, 5!} = 126$",
         lk.example(
             [
                 r"20 items, 3 defective &nbsp; $\leadsto$ &nbsp; pick 4 (samples)",
-                lk.aside(r"> $P(\text{at least one is defective}) = \ ?$", "not easy to compute…"),
+                r"> $P(\text{at least one is defective}) = \ ?$",
                 r"""
                 $$
                 \begin{aligned}
@@ -109,8 +113,9 @@ def _(lk):
                 """,
                 r"$$ \Longrightarrow \quad P(\text{at least one}) = 1 - \frac{\ \dfrac{17!}{4! \, 13!}\ }{\dfrac{20!}{4! \, 16!}} = 1 - \frac{17! \, 16!}{20! \, 13!} \approx 50.9\% $$",
             ],
-            title="defective items",
+            title="Defective Items",
         ),
+        title="Last time",
         topic="Probability spaces with equally likely outcomes",
     )
     return
@@ -120,7 +125,7 @@ def _(lk):
 def _(lk):
     # module: recap
     # references
-    lk.references("WMS 2.7–2.10")
+    lk.references("WMS 2.7-2.10")
     return
 
 
@@ -142,8 +147,8 @@ def _(lk):
         r"""
         $$
         \begin{aligned}
-        P(\text{sum is 8}) &= \dfrac{5}{36}\\[6pt]
-        P(\text{sum is 8 when 1st die is even}) &= \dfrac{3}{18} = \dfrac{1}{6}
+        P(\text{sum is 8}) &= \dfrac{5}{36},\\[6pt]
+        P(\text{sum is 8 when 1st die is even}) &= \dfrac{3}{18} = \dfrac{1}{6}.
         \end{aligned}
         $$
         """,
@@ -157,11 +162,9 @@ def _(lk):
     # definition: conditional probability
     lk.definition(
         [
-            r"The **conditional probability** of an event $A \subseteq S$, given that $B$ has occurred, is",
-            lk.aside(
-                r"$$ \mk{P(A \mid B)} = \frac{P(A \cap B)}{P(B)} \qquad (\text{provided } P(B) > 0). $$",
-                "probability of $A$ given $B$",
-            ),
+            r"The **conditional probability** of an event $A \subseteq S$, given that $B$ has occurred with $P(B) > 0$, is",
+            r"$$ P(A \mid B) = \frac{P(A \cap B)}{P(B)}, $$",
+            r"read as “the probability of $A$ given $B$”.",
         ],
         label="def-conditional",
     )
@@ -186,20 +189,17 @@ def _(blank, lk, np):
 
     lk.prose(
         lk.figure(_fig),
-        lk.aside(
-            r"""
-            $$
-            \begin{aligned}
-            P(A) \quad &\leadsto \quad P(A \mid B) = \frac{P(A \cap B)}{P(B)}\\[6pt]
-            P(B) \quad &\leadsto \quad P(B \mid B) = \frac{P(B \cap B)}{P(B)} = 1\\[6pt]
-            &\leadsto \quad P(S \mid B) = \frac{P(S \cap B)}{P(B)} = 1
-            \end{aligned}
-            $$
-            """,
-            "once we know $B$ has occurred",
-            at=1,
-            rows=3,
-        ),
+        r"""
+        Once we know $B$ has occurred:
+
+        $$
+        \begin{aligned}
+        P(A) \quad &\leadsto \quad P(A \mid B) = \frac{P(A \cap B)}{P(B)},\\[6pt]
+        P(B) \quad &\leadsto \quad P(B \mid B) = \frac{P(B \cap B)}{P(B)} = 1,\\[6pt]
+        &\leadsto \quad P(S \mid B) = \frac{P(S \cap B)}{P(B)} = 1.
+        \end{aligned}
+        $$
+        """,
         r"$\leadsto$ &nbsp; for the purpose of calculating $P(A \mid B)$, we think of $B$ as the “new version” of $S$, and of $A \cap B$ as the “new version” of $A$ inside $B$",
     )
     return
@@ -209,15 +209,15 @@ def _(blank, lk, np):
 def _(lk):
     # module: conditioning
     # theorem: P( . | B) is a probability measure
-    lk.theorem(
+    lk.proposition(
         [
-            r"Given $A, B \subseteq S$, with $P(B) > 0$",
+            r"Given $B \subseteq S$ with $P(B) > 0$, for any events $A, A_1, A_2 \subseteq S$:",
             r"""
-            - $P(A \mid B) \geq 0$
-            - $P(B \mid B) = 1$
+            - $P(A \mid B) \geq 0$,
+            - $P(B \mid B) = 1$,
+            - $P(A_1 \cup A_2 \mid B) = P(A_1 \mid B) + P(A_2 \mid B)$ &nbsp; when $(A_1 \cap B) \cap (A_2 \cap B) = \emptyset$ &nbsp; (also true for countably many).
             """,
-            lk.aside(r"- $P(A_1 \cup A_2 \mid B) = P(A_1 \mid B) + P(A_2 \mid B)$ &nbsp; for $(A_1 \cap B) \cap (A_2 \cap B) = \emptyset$", "also true for countably many"),
-            r"$\leadsto$ &nbsp; i.e. $P(\, \cdot \mid B)$ is a probability measure on the events inside $B$",
+            r"$\leadsto$ &nbsp; $P(\, \cdot \mid B)$ is a probability measure on the events inside $B$.",
         ],
         label="thm-conditional-measure",
     )
@@ -238,7 +238,7 @@ def _(lk):
 
         > $\leadsto$ &nbsp; $\# B = 3 \times 6 = 18$
 
-        $A \cap B = \{(2, 6), (4, 4), (6, 2)\}$ &nbsp; $\leadsto$ &nbsp; $\# A \cap B = 3$
+        $A \cap B = \{(2, 6), (4, 4), (6, 2)\}$ &nbsp; $\leadsto$ &nbsp; $\#(A \cap B) = 3$
         """,
         label="ex-sum8",
     )
@@ -251,9 +251,9 @@ def _(lk):
     # remark: P(A | B) is not P(B | A)
     lk.remark(
         r"""
-        in general $P(A \mid B) \neq P(B \mid A)$
+        In general, $P(A \mid B) \neq P(B \mid A)$:
 
-        > $\leadsto$ &nbsp; $P(\text{sum is 8} \mid \text{1st is even}) = \dfrac{1}{6} \ \neq \ P(\text{1st is even} \mid \text{sum is 8}) = \dfrac{3}{5}$
+        > $\leadsto$ &nbsp; $P(\text{sum is 8} \mid \text{1st is even}) = \dfrac{1}{6} \ \neq \ P(\text{1st is even} \mid \text{sum is 8}) = \dfrac{3}{5}$.
         """
     )
     return
@@ -262,43 +262,48 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk):
     # module: conditioning
-    # remark: multiplication rule and its stages
+    # theorem: chain rule (multiplication rule for probabilities)
     _ub = lambda body, label: r"\underbrace{" + body + r"}_{\scriptstyle " + label + "}"
-    lk.remark(
+    lk.theorem(
         [
-            "many times it is useful to read",
-            r"$$ P(A \cap B) = P(A \mid B) \, P(B). $$",
-            lk.aside(
-                r"> $\leadsto$ &nbsp; $P\left( \begin{array}{c} \text{sum is 8 and} \\ \text{1st is even} \end{array} \right) = "
-                + _ub(r"P\left( \begin{array}{c} \text{sum is 8 given} \\ \text{1st is even} \end{array} \right)", r"\text{2nd stage}")
-                + r" \, "
-                + _ub(r"P(\text{1st is even})", r"\text{1st stage}")
-                + r"$ $\rule[-1.8em]{0pt}{0pt}$",
-                "stages of the random experiment",
-            ),
-            lk.gap(),
+            r"For events $A, B, C \subseteq S$:",
             r"""
-            $\leadsto$ &nbsp; generalizations:
-
             $$
             \begin{aligned}
-            P(A \cap B \cap C) &= P(A \mid B \cap C) \, P(B \cap C)\\
-            &= P(A \mid B \cap C) \, P(B \mid C) \, P(C)
+            P(A \cap B) &= P(A)\,P(B \mid A),\\[6pt]
+            P(A \cap B \cap C) &= P(A \cap B)\,P(C \mid A \cap B) = P(A)\,P(B \mid A)\,P(C \mid A \cap B).
             \end{aligned}
             $$
             """,
-            r"$$ \begin{aligned} "
+            r"In general, for events $A_1, A_2, \dots, A_n \subseteq S$,",
+            r"$$ "
             + _ub(r"P(A_1 \cap A_2 \cap \dots \cap A_n)", r"n \text{ stages}")
-            + r" &= "
-            + _ub(r"P(A_1 \mid A_2 \cap \dots \cap A_n)", r"n\text{th}")
-            + r"\\[4pt] &\quad \times "
-            + _ub(r"P(A_2 \mid A_3 \cap \dots \cap A_n)", r"(n-1)\text{th}")
-            + r" \cdots "
-            + _ub(r"P(A_{n-1} \mid A_n)", r"\text{2nd}")
+            + r" = "
+            + _ub(r"P(A_1)", r"\text{1st}")
             + r" \, "
-            + _ub(r"P(A_n)", r"\text{1st}")
-            + r" \end{aligned} $$",
-        ]
+            + _ub(r"P(A_2 \mid A_1)", r"\text{2nd}")
+            + r" \cdots "
+            + _ub(r"P(A_n \mid A_1 \cap \dots \cap A_{n-1})", r"n\text{th}")
+            + r". $$",
+        ],
+        title="Chain Rule",
+        label="thm-chain-rule",
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: conditioning
+    # illustration: two stages of rolling dice
+    _ub = lambda body, label: r"\underbrace{" + body + r"}_{\scriptstyle " + label + "}"
+    lk.prose(
+        r"The chain rule reflects the successive stages of the random experiment:",
+        r"$$ P\left( \begin{array}{c} \text{1st is even and} \\ \text{sum is 8} \end{array} \right) = "
+        + _ub(r"P(\text{1st is even})", r"\text{1st stage}")
+        + r" \, "
+        + _ub(r"P\left( \begin{array}{c} \text{sum is 8 given} \\ \text{1st is even} \end{array} \right)", r"\text{2nd stage}")
+        + r". $$",
     )
     return
 
@@ -309,13 +314,11 @@ def _(lk):
     # remark: frequentist and Bayesian interpretations
     lk.remark(
         [
-            "Here we see another possible interpretation of probability",
-            "from",
-            lk.aside(r"> “relative frequency of events in infinitely many trials of an experiment”", "frequentist interpretation"),
-            "to",
-            lk.aside(r"> “measure of belief in the likelihood of events in each trial of an experiment”", "Bayesian interpretation"),
+            r"Here we see another possible interpretation of probability:",
+            r"> **frequentist interpretation**: “relative frequency of events in infinitely many trials of an experiment”",
+            r"> **Bayesian interpretation**: “measure of belief in the likelihood of events in each trial of an experiment”",
             lk.gap(),
-            r"$\leadsto$ &nbsp; if $P(A)$ is our original measure of belief about $A$, $P(A \mid B)$ is our updated measure of belief about $A$ given new knowledge about $B$",
+            r"$\leadsto$ &nbsp; if $P(A)$ is our original measure of belief about $A$, then $P(A \mid B)$ is our updated measure of belief about $A$ given new knowledge about $B$.",
         ]
     )
     return
@@ -335,22 +338,9 @@ def _(lk):
     # definition: independent events
     lk.definition(
         [
-            r"Two events $A, B \subseteq S$ are called **independent** if",
-            lk.aside(
-                r"""
-                $$
-                \begin{gathered}
-                P(A \mid B) = P(A)\\
-                \Updownarrow\\
-                P(A \cap B) = P(A) \, P(B)\\
-                \Updownarrow\\
-                P(B \mid A) = P(B).
-                \end{gathered}
-                $$
-                """,
-                [(1, "knowledge about $B$ does not influence<br>our belief about $A$"), (5, "(for $P(A), P(B) > 0$)")],
-                rows=5,
-            ),
+            r"Two events $A, B \subseteq S$ are **independent** if",
+            r"$$ P(A \cap B) = P(A) \, P(B). $$",
+            r"When $P(A), P(B) > 0$, this is equivalent to $P(A \mid B) = P(A)$ and to $P(B \mid A) = P(B)$.",
         ],
         label="def-independent",
     )
@@ -360,18 +350,26 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk):
     # module: independence
+    # consequence: belief unchanged
+    lk.prose(r"$\leadsto$ &nbsp; knowledge about one event does not change our belief about the other.")
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: independence
     # example: sum is 7 and 1st is even are independent
     lk.example(
         r"""
-        two fair dice &nbsp; $\leadsto$ &nbsp; $S = \{(1, 1), \dots, (6, 6)\}$
+        Two fair dice &nbsp; $\leadsto$ &nbsp; $S = \{(1, 1), \dots, (6, 6)\}$
 
         $$
-        A = \text{sum is 7} \quad \underset{\text{independent}}{\longleftrightarrow} \quad B = \text{1st is even},
+        A = \{\text{sum is 7}\} \quad \underset{\text{independent}}{\longleftrightarrow} \quad B = \{\text{1st is even}\},
         $$
 
         $$
         \begin{aligned}
-        A &= \{(1, 6), (2, 5), (3, 4), (4, 3), (5, 2), (6, 1)\}\\
+        A &= \{(1, 6), (2, 5), (3, 4), (4, 3), (5, 2), (6, 1)\},\\
         B &= \{(2, 1), (2, 2), \dots, (6, 5), (6, 6)\},
         \end{aligned}
         $$
@@ -394,19 +392,31 @@ def _(dice_sum, lk, outcome_grid, strip):
     _fig, _ax = outcome_grid()
     for _k in (2, 4, 6):
         strip(_ax, _k, lk.RED, "$B$")
+    _nA = 0
+    _nAB = 0
     for _i in range(1, 7):
         _j = _t - _i
         if 1 <= _j <= 6:
+            _nA += 1
+            if _i % 2 == 0:
+                _nAB += 1
             _ax.plot(_i, _j, "o", ms=15, mfc=lk.LIGHT if _i % 2 == 0 else "white", mec=lk.BLUE, mew=1.4, zorder=3)
     _i1 = min(6, _t - 1)  # label A below right of the circled outcome with the largest 1st die
     _ax.text(_i1 + 0.55, _t - _i1 - 0.42, "$A$", color=lk.BLUE, fontsize=13, ha="center", va="center", zorder=5)
 
+    _indep = "yes" if 2 * _nAB == _nA else "no"
+    _readout = lk.table(
+        [
+            (r"$P(A)$", rf"${_nA}/36 = {_nA / 36:.4f}$"),
+            (r"$P(A \mid B)$", rf"${_nAB}/18 = {_nAB / 18:.4f}$"),
+            ("independent?", _indep),
+        ]
+    )
+
     lk.prose(
-        r"$\leadsto$ &nbsp; if $A$ = “sum is 8”, relative counting changes if we know $B$ = “1st is even”",
-        r"> > $\Longrightarrow$ &nbsp; $A, B$ not independent",
-        r"$\leadsto$ &nbsp; if $A$ = “sum is 7”, relative counting remains same if we know $B$ = “1st is even”",
-        r"> > $\Longrightarrow$ &nbsp; $A, B$ independent",
-        lk.interactive(_fig, controls=[dice_sum]),
+        r"$\leadsto$ &nbsp; if $A$ = “sum is 8”, relative counting changes when we know $B$ = “1st is even” &nbsp; $\Longrightarrow$ &nbsp; not independent",
+        r"$\leadsto$ &nbsp; if $A$ = “sum is 7”, relative counting stays the same when we know $B$ = “1st is even” &nbsp; $\Longrightarrow$ &nbsp; independent",
+        lk.interactive(_fig, controls=[dice_sum], readout=_readout),
     )
     return
 
@@ -415,15 +425,18 @@ def _(dice_sum, lk, outcome_grid, strip):
 def _(lk):
     # module: independence
     # remark: independence is not mutual exclusion
-    _no = r"\mathrel{\Longleftrightarrow\mathllap{/\hspace{0.72em}}}"
     lk.remark(
         [
-            "independence $\\neq$ mutually exclusive!",
-            r"> $P(A \cap B) = P(A) \, P(B)$ &nbsp; $" + _no + r"$ &nbsp; $A \cap B = \emptyset$",
-            lk.aside(
-                r"> <span class='lk-ghost'>$P(A \cap B) = P(A) \, P(B)$ &nbsp; $" + _no + r"$ &nbsp;</span>$\Longrightarrow$ &nbsp; $\mk{P(A \cap B) = 0}$",
-                r"not independent if $P(A) \neq 0$ and $P(B) \neq 0$",
-            ),
+            r"Independence $\neq$ mutually exclusive!",
+            r"""
+            $$
+            \begin{aligned}
+            A, B \text{ independent} &\iff P(A \cap B) = P(A)\,P(B),\\
+            A, B \text{ mutually exclusive} &\iff A \cap B = \emptyset \implies P(A \cap B) = 0.
+            \end{aligned}
+            $$
+            """,
+            r"$\Longrightarrow$ &nbsp; not independent if $P(A) \neq 0$ and $P(B) \neq 0$.",
         ]
     )
     return
@@ -433,7 +446,7 @@ def _(lk):
 def _(lk):
     # module: independence
     # theorem: complements of independent events
-    lk.theorem(
+    lk.proposition(
         r"If $A$ and $B$ are independent, then so are &nbsp; $A$ and $B^c$, &nbsp; $A^c$ and $B$, &nbsp; $A^c$ and $B^c$.",
         label="thm-complements",
     )
@@ -450,7 +463,7 @@ def _(lk):
         \begin{aligned}
         P(A^c \cap B) &= P(A^c \mid B) \, P(B)\\
         &= \big( 1 - P(A \mid B) \big) \, P(B)\\
-        &= \big( 1 - P(A) \big) \, P(B) = P(A^c) \, P(B)
+        &= \big( 1 - P(A) \big) \, P(B) = P(A^c) \, P(B).
         \end{aligned}
         $$
         """
@@ -465,19 +478,15 @@ def _(lk):
     lk.definition(
         [
             r"$A, B, C \subseteq S$ are **pairwise independent** if",
-            lk.aside(
-                r"""
-                $$
-                \left. \begin{aligned}
-                P(A \cap B) &= P(A) \, P(B)\\
-                P(B \cap C) &= P(B) \, P(C)\\
-                P(C \cap A) &= P(C) \, P(A).
-                \end{aligned} \right\}
-                $$
-                """,
-                "each pair is independent",
-                at="middle",
-            ),
+            r"""
+            $$
+            \begin{aligned}
+            P(A \cap B) &= P(A) \, P(B),\\
+            P(B \cap C) &= P(B) \, P(C),\\
+            P(C \cap A) &= P(C) \, P(A).
+            \end{aligned}
+            $$
+            """,
         ],
         label="def-pairwise",
     )
@@ -490,7 +499,7 @@ def _(lk):
     # definition: mutual independence
     lk.definition(
         r"""
-        $A, B, C \subseteq S$ **mutually independent** if they are pairwise independent and
+        $A, B, C \subseteq S$ are **mutually independent** if they are pairwise independent and
 
         $$
         P(A \cap B \cap C) = P(A) \, P(B) \, P(C).
@@ -526,7 +535,7 @@ def _(lk, outcome_grid, strip):
     lk.example(
         [
             r"""
-            Roll two dice
+            Roll two fair dice:
 
             $$
             A = \{\text{1st is odd}\} \qquad B = \{\text{2nd is odd}\} \qquad C = \{\text{sum is odd}\},
@@ -534,9 +543,9 @@ def _(lk, outcome_grid, strip):
 
             $$
             \begin{aligned}
-            P(A) &= \dfrac{3 \times 6}{36} &\qquad P(A \cap B) &= \dfrac{9}{36} = P(A) \, P(B)\\[10pt]
-            P(B) &= \dfrac{3 \times 6}{36} &\qquad P(B \cap C) &= \dfrac{9}{36} = P(B) \, P(C)\\[10pt]
-            P(C) &= \dfrac{18}{36} &\qquad P(C \cap A) &= \dfrac{9}{36} = P(C) \, P(A),
+            P(A) &= \dfrac{3 \times 6}{36}, &\qquad P(A \cap B) &= \dfrac{9}{36} = P(A) \, P(B),\\[10pt]
+            P(B) &= \dfrac{3 \times 6}{36}, &\qquad P(B \cap C) &= \dfrac{9}{36} = P(B) \, P(C),\\[10pt]
+            P(C) &= \dfrac{18}{36}, &\qquad P(C \cap A) &= \dfrac{9}{36} = P(C) \, P(A),
             \end{aligned}
             $$
 
@@ -545,13 +554,13 @@ def _(lk, outcome_grid, strip):
             $$
             """,
             lk.figure(_fig),
-            r"""
-            $\leadsto$ &nbsp; knowledge about $A$ does not affect our belief in $C$
-
-            > <span class='lk-ghost'>knowledge about</span> $B$ does not affect our belief in $C$
-
-            > knowledge about **$A$ and $B$** affects our belief in $C$
-            """,
+            lk.rows(
+                [
+                    (r"$\leadsto$", r"knowledge about $A$ does not affect our belief in $C$"),
+                    (r"$\leadsto$", r"knowledge about $B$ does not affect our belief in $C$"),
+                    (r"$\leadsto$", r"knowledge about **$A$ and $B$** affects our belief in $C$"),
+                ]
+            ),
         ],
         label="ex-pairwise",
     )
@@ -580,19 +589,18 @@ def _(lk):
     # example: disease test
     lk.example(
         [
-            r"a disease affects 1% of a population",
-            r"> $\leadsto$ &nbsp; $P(\text{have disease}) = 1\%$ &nbsp; (disease prevalence)",
-            lk.aside(
-                r"a test has 90% <span class='lk-mark'>sensitivity</span> and 95% <span class='lk-mark'>specificity</span>",
-                r"sensitivity = $P(+\text{ve} \mid \text{disease})$ (true positive rate)<br>specificity = $P(-\text{ve} \mid \text{no disease})$ (true negative rate)",
-            ),
+            r"A disease affects 1% of a population (disease prevalence):",
+            r"> $\leadsto$ &nbsp; $P(\text{have disease}) = 1\%$.",
+            r"A test has 90% *sensitivity* and 95% *specificity*:",
+            r"> sensitivity $= P(+\text{ve} \mid \text{disease})$ (true positive rate),",
+            r"> specificity $= P(-\text{ve} \mid \text{no disease})$ (true negative rate).",
             r"> $\leadsto$ &nbsp; what is the probability of having the disease given a positive test?",
             lk.gap(),
             r"""
             $$
             \begin{aligned}
-            &\left. \begin{aligned} D &= \text{has disease}\\ D^c &= \text{doesn't have disease} \end{aligned} \right\} \quad P(D) = 1\%, \quad P(D^c) = 99\%\\[10pt]
-            &\left. \begin{aligned} T &= \rlap{\text{tested positive}}\hphantom{\text{doesn't have disease}}\\ T^c &= \text{tested negative} \end{aligned} \right\} \quad P(T \mid D) = 90\%, \quad \underbrace{P(T^c \mid D^c) = 95\%}_{P(T \mid D^c) \, = \, 5\%}
+            &\left. \begin{aligned} D &= \text{has disease}\\ D^c &= \text{doesn't have disease} \end{aligned} \right\} \quad P(D) = 1\%, \quad P(D^c) = 99\%,\\[10pt]
+            &\left. \begin{aligned} T &= \rlap{\text{tested positive}}\hphantom{\text{doesn't have disease}}\\ T^c &= \text{tested negative} \end{aligned} \right\} \quad P(T \mid D) = 90\%, \quad \underbrace{P(T^c \mid D^c) = 95\%}_{P(T \mid D^c) \, = \, 5\%}.
             \end{aligned}
             $$
             """,
@@ -617,15 +625,34 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk):
     # module: bayes
-    # theorem-like prose: law of total probability and Bayes' rule
-    lk.prose(
-        "More generally:",
-        r"> If $S = B_1 \cup B_2 \cup \dots \cup B_k$ with $B_i \cap B_j = \emptyset$ for $i \neq j$",
-        lk.aside(r"> > $\leadsto$ &nbsp; $\{B_1, B_2, \dots, B_k\}$ are exhaustive mutually exclusive events", "a partition of $S$"),
-        r"$$ P(A) = \sum_{i=1}^{k} P(A \mid B_i) \, P(B_i) \qquad (\text{law of total probability}) $$",
-        r"$$ P(B_j \mid A) = \frac{P(A \mid B_j) \, P(B_j)}{\sum_{i=1}^{k} P(A \mid B_i) \, P(B_i)} \qquad (\text{Bayes' rule}) $$",
-        r"$P(B_i)$ = prior, &nbsp; $P(B_i \mid A)$ = posterior, &nbsp; $P(A \mid B_i)$ = likelihood",
+    # theorem: law of total probability and Bayes' rule
+    lk.theorem(
+        r"""
+        Let $B_1, B_2, \dots, B_k \subseteq S$ be a **partition** of $S$: $B_1 \cup \dots \cup B_k = S$ (exhaustive) and $B_i \cap B_j = \emptyset$ for $i \neq j$ (mutually exclusive).
+
+        For any event $A \subseteq S$, the **law of total probability** gives
+
+        $$
+        P(A) = \sum_{i=1}^{k} P(A \mid B_i) \, P(B_i),
+        $$
+
+        and for each $j = 1, \dots, k$, **Bayes' rule** gives
+
+        $$
+        P(B_j \mid A) = \frac{P(A \mid B_j) \, P(B_j)}{\sum_{i=1}^{k} P(A \mid B_i) \, P(B_i)}.
+        $$
+        """,
+        title="Law of Total Probability and Bayes' Rule",
+        label="thm-bayes",
     )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: bayes
+    # remark: terminology
+    lk.prose(r"$P(B_i)$ = prior, &nbsp; $P(B_i \mid A)$ = posterior, &nbsp; $P(A \mid B_i)$ = likelihood.")
     return
 
 

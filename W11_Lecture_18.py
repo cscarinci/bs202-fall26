@@ -41,23 +41,12 @@ def _(lk):
     # module: recap
     # recap
     lk.recap(
-        r"""
-        Random samples & statistics
-
-        > $\leadsto$ &nbsp; LLN & CLT
-        """,
-        lk.under(
-            r"""
-            $X_1, \dots, X_n \sim f_X$ iid with $E[X] = \mu$, $\mathrm{Var}(X) = \sigma^2$
-
-            > $\Longrightarrow$ &nbsp; $M_n = \frac{1}{n} \sum_{i=1}^n X_i$ has $E[M_n] = \mu$, $\mathrm{Var}(M_n) = \sigma^2 / n$ and
-
-            > > • &nbsp; $\forall \varepsilon > 0$, &nbsp; $P\big(\underbrace{|M_n - \mu|}_{\footnotesize \begin{array}{c} \text{error of} \\ \text{estimation} \end{array}} \ge \varepsilon\big) \le {\large\tfrac{1}{n}} {\large\tfrac{\sigma^2}{\varepsilon^2}} \underset{n \to \infty}{\longrightarrow} 0$
-
-            > > • &nbsp; $\forall z \in \mathbb{R}$, &nbsp; $P\Big(\underbrace{\dfrac{M_n - \mu}{\sigma / \sqrt{n}}}_{\footnotesize \begin{array}{c} \text{standardized} \\ \text{mean } Z_n \end{array}} \le z\Big) = F_{Z_n}(z) \underset{n \to \infty}{\longrightarrow} \Phi(z)$
-            """
-        ),
-        title="So far",
+        r"$X_1, \dots, X_n \sim f_X$ iid with $E[X] = \mu$, $\mathrm{Var}(X) = \sigma^2$",
+        r"> $\Longrightarrow$ &nbsp; $M_n = \frac{1}{n} \sum_{i=1}^n X_i$ has $E[M_n] = \mu$, $\mathrm{Var}(M_n) = \sigma^2 / n$ and",
+        r"> > • &nbsp; $\forall\,\varepsilon > 0$, &nbsp; $P\big(\underbrace{|M_n - \mu|}_{\mathclap{\footnotesize \begin{array}{c} \text{error of} \\ \text{estimation} \end{array}}} \ge \varepsilon\big) \le {\large\tfrac{1}{n}} {\large\tfrac{\sigma^2}{\varepsilon^2}} \underset{n \to \infty}{\longrightarrow} 0$",
+        r"> > • &nbsp; $\forall\,z \in \mathbb{R}$, &nbsp; $P\Big(\underbrace{\dfrac{M_n - \mu}{\sigma / \sqrt{n}}}_{\mathclap{\footnotesize \begin{array}{c} \text{standardized} \\ \text{mean } Z_n \end{array}}} \le z\Big) = F_{Z_n}(z) \underset{n \to \infty}{\longrightarrow} \Phi(z)$",
+        title="Last time",
+        topic="Random samples, LLN, and CLT",
     )
     return
 
@@ -65,16 +54,8 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk):
     # module: recap
-    # goals
-    lk.goals(r"How good is $M_n$ as an estimator of $\mu$?", title="In this lecture")
-    return
-
-
-@app.cell(hide_code=True)
-def _(lk):
-    # module: recap
     # references
-    lk.references("WMS 8.2–8.4, 9.3")
+    lk.references("WMS 8.2-8.4, 9.3")
     return
 
 
@@ -82,7 +63,7 @@ def _(lk):
 def _(lk):
     # module: estimators and bias
     # section
-    lk.section("Estimators: bias, standard error and consistency")
+    lk.section("Bias and standard error")
     return
 
 
@@ -91,22 +72,19 @@ def _(lk):
     # module: estimators and bias
     # definition: estimator
     lk.definition(
-        [
-            lk.aside(
-                r"Given $X : S \longrightarrow \mathbb{R}$ with an unknown parameter $\theta$, an **estimator** for $\theta$ is any statistic",
-                r"e.g. $\theta = \mu, \sigma^2, \gamma, \dots$",
-            ),
-            r"""
-            $$
-            \hat{\theta}_n = u(X_1, \dots, X_n) : S \times \dots \times S \longrightarrow \mathbb{R},
-            $$
+        r"""
+        Given $X : S \longrightarrow \mathbb{R}$ with an unknown parameter $\theta$ (e.g. $\theta = \mu, \sigma^2, \gamma, \dots$), an **estimator** for $\theta$ is any statistic
 
-            used to estimate $\theta$ from observed values of $X_i$.
+        $$
+        \hat{\theta}_n = u(X_1, \dots, X_n) : S \times \dots \times S \longrightarrow \mathbb{R},
+        $$
 
-            If $X_i(o) = x_i$, then
-            """,
-            lk.aside(r"> $\hat{\theta}_n(o) = u(x_1, \dots, x_n)$ is <span class='lk-mark'>an estimate of $\theta$</span>", "a guess for its value"),
-        ],
+        used to estimate $\theta$ from observed values of $X_i$.
+
+        If $X_i(o) = x_i$, then
+
+        > $\hat{\theta}_n(o) = u(x_1, \dots, x_n)$ is an **estimate** of $\theta$ (a guess for its value).
+        """,
         label="def-estimator",
     )
     return
@@ -115,14 +93,16 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk):
     # module: estimators and bias
-    # definition: unbiased
+    # definition: bias and unbiased
     lk.definition(
         r"""
-        We call $\hat{\theta}_n$ an **unbiased estimator** for $\theta$ if
+        The **bias** of an estimator $\hat{\theta}_n$ for $\theta$ is
 
         $$
-        \mathrm{Bias}(\hat{\theta}_n) = E[\hat{\theta}_n] - \theta = 0.
+        \mathrm{Bias}(\hat{\theta}_n) = E[\hat{\theta}_n] - \theta.
         $$
+
+        We call $\hat{\theta}_n$ an **unbiased estimator** for $\theta$ if $\mathrm{Bias}(\hat{\theta}_n) = 0$.
         """,
         label="def-unbiased",
     )
@@ -133,28 +113,18 @@ def _(lk):
 def _(lk):
     # module: estimators and bias
     # theorem: unbiased estimators
-    # the first line is its own display so the label sits on it; all three lines are padded to one width, so that
-    # "=" sits under "=" and the words start in one column
-    lk.theorem(
-        [
-            r"""
-            $$
-            \hphantom{S_n^2}\mathllap{M_n} = \mathrlap{\frac{1}{n} \sum_{i=1}^n X_i}\hphantom{\frac{1}{n} \sum_{i=1}^n \left( \frac{X_i - M_n}{S_n} \right)^3} \qquad \mathrlap{\text{is an unbiased estimator for } \mu \text{}}\hphantom{\text{is an unbiased estimator for } \mu}
-            $$
-            """,
-            lk.aside(
-                r"""
-                $$
-                \begin{aligned}
-                \hphantom{S_n^2}\mathllap{S_n^2} = \mathrlap{\frac{1}{n - 1} \sum_{i=1}^n (X_i - M_n)^2}\hphantom{\frac{1}{n} \sum_{i=1}^n \left( \frac{X_i - M_n}{S_n} \right)^3} \qquad \mathrlap{\text{is unbiased for } \sigma^2 \text{}}\hphantom{\text{is an unbiased estimator for } \mu}\\[19pt]
-                \hphantom{S_n^2}\mathllap{G_n} = \mathrlap{\frac{1}{n} \sum_{i=1}^n \left( \frac{X_i - M_n}{S_n} \right)^3}\hphantom{\frac{1}{n} \sum_{i=1}^n \left( \frac{X_i - M_n}{S_n} \right)^3} \qquad \mathrlap{\text{in general is biased for } \gamma \text{}}\hphantom{\text{is an unbiased estimator for } \mu}
-                \end{aligned}
-                $$
-                """,
-                "$E[G_n]$ usually depends<br>on higher moments",
-                at="last",
-            ),
-        ],
+    lk.proposition(
+        r"""
+        $$
+        \begin{aligned}
+        M_n &= \frac{1}{n} \sum_{i=1}^n X_i && \text{is unbiased for } \mu,\\[8pt]
+        S_n^2 &= \frac{1}{n - 1} \sum_{i=1}^n (X_i - M_n)^2 && \text{is unbiased for } \sigma^2,\\[8pt]
+        G_n &= \frac{1}{n} \sum_{i=1}^n \left( \frac{X_i - M_n}{S_n} \right)^3 && \text{is biased for } \gamma \text{ in general.}
+        \end{aligned}
+        $$
+
+        > $\leadsto$ &nbsp; $E[G_n]$ usually depends on higher moments.
+        """,
         label="thm-unbiased",
     )
     return
@@ -165,25 +135,25 @@ def _(lk):
     # module: estimators and bias
     # proof: S_n^2
     lk.proof(
-        [
-            r"""
-            $X_1, \dots, X_n \sim f_X$ iid
+        r"""
+        $X_1, \dots, X_n \sim f_X$ iid
 
-            $$
-            \begin{alignedat}{2}
-            && \sum_{i=1}^n (X_i - M_n)^2 &= \sum_{i=1}^n (X_i^2 - 2 M_n X_i + M_n^2)\\
-            &&&= \sum_{i=1}^n X_i^2 - n M_n^2\\[10pt]
-            \Longrightarrow \quad && E\Big[ \sum_{i=1}^n (X_i - M_n)^2 \Big] &= \sum_{i=1}^n E[X_i^2] - n \, E[M_n^2]\\
-            &&&= \sum_{i=1}^n \big( \mathrm{Var}(X_i) + E[X_i]^2 \big) - n \, \mathrm{Var}(M_n) - n \, E[M_n]^2\\
-            &&&= n \sigma^2 + n \mu^2 - n \, \sigma^2 / n - n \mu^2 = (n - 1) \, \sigma^2,
-            \end{alignedat}
-            $$
-            """,
-            lk.aside(
-                r"$$\Longrightarrow \quad \mk{\frac{1}{n - 1}} \sum_{i=1}^n (X_i - M_n)^2 \ \text{ is an unbiased estimator for } \sigma^2.$$",
-                r"not $\displaystyle \frac{1}{n} \sum_{i=1}^n (X_i - M_n)^2$",
-            ),
-        ],
+        $$
+        \begin{alignedat}{2}
+        && \sum_{i=1}^n (X_i - M_n)^2 &= \sum_{i=1}^n (X_i^2 - 2 M_n X_i + M_n^2)\\
+        &&&= \sum_{i=1}^n X_i^2 - n M_n^2,\\[10pt]
+        \Longrightarrow \quad && E\Big[ \sum_{i=1}^n (X_i - M_n)^2 \Big] &= \sum_{i=1}^n E[X_i^2] - n \, E[M_n^2]\\
+        &&&= \sum_{i=1}^n \big( \mathrm{Var}(X_i) + E[X_i]^2 \big) - n \, \mathrm{Var}(M_n) - n \, E[M_n]^2\\
+        &&&= n \sigma^2 + n \mu^2 - n \, \sigma^2 / n - n \mu^2 = (n - 1) \, \sigma^2,
+        \end{alignedat}
+        $$
+
+        $$
+        \Longrightarrow \quad \frac{1}{n - 1} \sum_{i=1}^n (X_i - M_n)^2 \ \text{ is an unbiased estimator for } \sigma^2.
+        $$
+
+        (not $\tfrac{1}{n} \sum_{i=1}^n (X_i - M_n)^2$!)
+        """,
         title="for $S_n^2$",
     )
     return
@@ -282,13 +252,16 @@ def _(Figure, dn, lk, math, np):
 
             $X$ = result of one roll, $X_1, \dots, X_5 \sim f_X$ iid, size $n = 5$
 
-            > fair &nbsp; $\Longrightarrow$ &nbsp; $\mu = 3.5$, &nbsp; $\sigma^2 = {\large\tfrac{35}{12}}$ &nbsp; $\Longrightarrow$ &nbsp; $\mathrm{SE}(M_5) = \sqrt{{\large\tfrac{1}{5}} {\large\tfrac{35}{12}}} \approx 0.76$
+            > fair &nbsp; $\Longrightarrow$ &nbsp; $\mu = 3.5$, &nbsp; $\sigma^2 = {\large\tfrac{35}{12}}$ &nbsp; $\Longrightarrow$ &nbsp; $\mathrm{SE}(M_5) = \sqrt{{\large\tfrac{1}{5}} {\large\tfrac{35}{12}}} = \sqrt{{\large\tfrac{7}{12}}} \approx 0.76$
 
-            > $o = (2, 5, 3, 6, 4)$ &nbsp; $\Longrightarrow$ &nbsp; $M_5(o) = {\large\tfrac{2 + 5 + 3 + 6 + 4}{5}} = 4$
+            > $o = (2, 5, 3, 6, 4)$ &nbsp; $\Longrightarrow$ &nbsp; $M_5(o) = 4$, &nbsp; $|M_5(o) - 3.5| = 0.5 \approx 0.65 \, \mathrm{SE}(M_5)$
+
+            > > $\leadsto$ &nbsp; not bad!
+
+            > $\tilde{o} = (6, 5, 6, 6, 5)$ &nbsp; $\Longrightarrow$ &nbsp; $M_5(\tilde{o}) = 5.6$, &nbsp; $|M_5(\tilde{o}) - 3.5| = 2.1 \approx 2.75 \, \mathrm{SE}(M_5)$
+
+            > > $\leadsto$ &nbsp; suspicious!
             """,
-            lk.aside(r'> <span class="lk-ghost">$o = (2, 5, 3, 6, 4)$ &nbsp;</span>$\Longrightarrow$ &nbsp; $|M_5(o) - 3.5| = 0.5 \approx 0.66 \, \mathrm{SE}(M_5)$', "not bad!"),
-            r"> $\tilde{o} = (6, 5, 6, 6, 5)$ &nbsp; $\Longrightarrow$ &nbsp; $M_5(\tilde{o}) = {\large\tfrac{6 + 5 + 6 + 6 + 5}{5}} = 5.6$",
-            lk.aside(r'> <span class="lk-ghost">$\tilde{o} = (6, 5, 6, 6, 5)$ &nbsp;</span>$\Longrightarrow$ &nbsp; $|M_5(\tilde{o}) - 3.5| \approx 2.75 \, \mathrm{SE}(M_5)$', "suspicious!"),
             lk.interactive(_fig, controls=[dn]),
         ]
     )
@@ -300,16 +273,17 @@ def _(lk):
     # module: standard error
     # remark: CLT
     lk.remark(
-        [
-            lk.aside(r"For $n$ large, CLT", r"$n = 5$ (not large enough for CLT...)"),
-            r"""
+        r"""
+        For $n$ large, the CLT gives:
+
         > $\Longrightarrow$ &nbsp; $P\big(|M_n - \mu| \ge k \, \mathrm{SE}(M_n)\big) = P(|Z_n| \ge k) \approx 2\big(1 - \Phi(k)\big)$
 
-        > > $2\big(1 - \Phi(0.66)\big) \approx 51\%$
+        > > $2\big(1 - \Phi(0.65)\big) \approx 52\%$
 
         > > $2\big(1 - \Phi(2.75)\big) \approx 0.6\%$
-        """,
-        ]
+
+        ($n = 5$ is not large enough for CLT...)
+        """
     )
     return
 
@@ -318,7 +292,15 @@ def _(lk):
 def _(lk):
     # module: standard error
     # consequence: what the standard error measures
-    lk.prose(r"$\leadsto$ &nbsp; $\mathrm{SE}(\hat{\theta}_n)$ measures the typical error range (but only for unbiased estimators!)")
+    lk.prose(r"$\leadsto$ &nbsp; $\mathrm{SE}(\hat{\theta}_n)$ measures the typical error range for unbiased estimators.")
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: mean squared error
+    # section
+    lk.section("Mean squared error and consistency")
     return
 
 
@@ -340,9 +322,27 @@ def _(lk):
 
 
 @app.cell(hide_code=True)
+def _(lk):
+    # module: mean squared error
+    # theorem: MSE = SE^2 + Bias^2
+    lk.theorem(
+        r"""
+        For any estimator $\hat{\theta}_n$ of $\theta$,
+
+        $$
+        \mathrm{MSE}(\hat{\theta}_n) = \mathrm{SE}(\hat{\theta}_n)^2 + \mathrm{Bias}(\hat{\theta}_n)^2.
+        $$
+        """,
+        title="Bias-Variance Decomposition of MSE",
+        label="thm-mse",
+    )
+    return
+
+
+@app.cell(hide_code=True)
 def _(Figure, lk):
     # module: mean squared error
-    # consequence: MSE = SE^2 + Bias^2
+    # proof: MSE = SE^2 + Bias^2
     # the right triangle: theta, E[theta_n] to its right (|Bias|), theta_n above E[theta_n] (SE), and sqrt(MSE) from
     # theta to theta_n
     _fig = Figure(figsize=(3.4, 2.4))
@@ -363,18 +363,20 @@ def _(Figure, lk):
     _ax.text(1.4, -0.15, r"$|\mathrm{Bias}|$", color=lk.RED, fontsize=13, ha="center", va="top")
     _ax.text(2.95, 1.0, r"$\mathrm{SE}$", color=lk.RED, fontsize=13, ha="left", va="center")
     _ax.text(1.25, 1.15, r"$\sqrt{\mathrm{MSE}}$", color=lk.RED, fontsize=13, ha="right", va="bottom")
-    lk.prose(
-        r"""
-        $$
-        \begin{aligned}
-        \Longrightarrow \quad \mathrm{MSE}(\hat{\theta}_n) &= E\big[(\hat{\theta}_n - \theta)^2\big]\\
-        &= E[\hat{\theta}_n^2] - 2\theta E[\hat{\theta}_n] + \theta^2\\
-        &= \mathrm{Var}(\hat{\theta}_n) + E[\hat{\theta}_n]^2 - 2\theta E[\hat{\theta}_n] + \theta^2\\
-        &= \mathrm{Var}(\hat{\theta}_n) + \big(E[\hat{\theta}_n] - \theta\big)^2 = \mathrm{SE}(\hat{\theta}_n)^2 + \mathrm{Bias}(\hat{\theta}_n)^2
-        \end{aligned}
-        $$
-        """,
-        lk.figure(_fig),
+    lk.proof(
+        [
+            r"""
+            $$
+            \begin{aligned}
+            \mathrm{MSE}(\hat{\theta}_n) &= E\big[(\hat{\theta}_n - \theta)^2\big]\\
+            &= E[\hat{\theta}_n^2] - 2\theta E[\hat{\theta}_n] + \theta^2\\
+            &= \mathrm{Var}(\hat{\theta}_n) + E[\hat{\theta}_n]^2 - 2\theta E[\hat{\theta}_n] + \theta^2\\
+            &= \mathrm{Var}(\hat{\theta}_n) + \big(E[\hat{\theta}_n] - \theta\big)^2 = \mathrm{SE}(\hat{\theta}_n)^2 + \mathrm{Bias}(\hat{\theta}_n)^2.
+            \end{aligned}
+            $$
+            """,
+            lk.figure(_fig),
+        ]
     )
     return
 
@@ -383,12 +385,7 @@ def _(Figure, lk):
 def _(lk):
     # module: mean squared error
     # consequence: what the mean squared error measures
-    lk.prose(
-        lk.aside(
-            r"$\leadsto$ &nbsp; $\mathrm{MSE}(\hat{\theta}_n)$ measures the <span class='lk-mark'>expected squared error</span>",
-            r"= square of typical error range<br>(for any estimator!)",
-        )
-    )
+    lk.prose(r"$\leadsto$ &nbsp; $\mathrm{MSE}(\hat{\theta}_n)$ measures the **expected squared error**, i.e. the square of the typical error range for any estimator.")
     return
 
 
@@ -397,13 +394,11 @@ def _(lk):
     # module: mean squared error
     # remark: Pythagoras
     lk.remark(
-        [
-            r"$E\big[(\hat{\theta}_n - E[\hat{\theta}_n])(E[\hat{\theta}_n] - \theta)\big] = 0$",
-            lk.aside(
-                r"> $\Longrightarrow$ &nbsp; $E\big[(\hat{\theta}_n - \theta)^2\big] = E\big[(\hat{\theta}_n - E[\hat{\theta}_n])^2\big] + E\big[(E[\hat{\theta}_n] - \theta)^2\big]$",
-                "another Pythagoras!",
-            ),
-        ]
+        r"""
+        $E\big[(\hat{\theta}_n - E[\hat{\theta}_n])(E[\hat{\theta}_n] - \theta)\big] = 0$
+
+        > $\Longrightarrow$ &nbsp; $E\big[(\hat{\theta}_n - \theta)^2\big] = E\big[(\hat{\theta}_n - E[\hat{\theta}_n])^2\big] + E\big[(E[\hat{\theta}_n] - \theta)^2\big]$ &nbsp; (another Pythagoras!).
+        """
     )
     return
 
@@ -417,7 +412,7 @@ def _(lk):
         An estimator $\hat{\theta}_n$ for $\theta$ is **consistent** if
 
         $$
-        \forall \varepsilon > 0 \quad P\big(|\hat{\theta}_n - \theta| \ge \varepsilon\big) \longrightarrow 0 \quad \text{as } n \to +\infty.
+        \forall\,\varepsilon > 0, \qquad P\big(|\hat{\theta}_n - \theta| \ge \varepsilon\big) \longrightarrow 0 \;\text{ as }\; n \to +\infty.
         $$
         """,
         label="def-consistent",
@@ -429,7 +424,7 @@ def _(lk):
 def _(lk):
     # module: consistency
     # theorem: bias and SE to 0
-    lk.theorem(
+    lk.proposition(
         r"If $\mathrm{Bias}(\hat{\theta}_n) \to 0$ and $\mathrm{SE}(\hat{\theta}_n) \to 0$ as $n \to +\infty$, then $\hat{\theta}_n$ is consistent for $\theta$.",
         label="thm-consistent",
     )
@@ -445,12 +440,12 @@ def _(lk):
         $$
         \begin{aligned}
         \mathrm{MSE}(\hat{\theta}_n) = \int_{-\infty}^{\infty} (t - \theta)^2 f_{\hat{\theta}_n}(t) \, dt &\ge \int_{|t - \theta| \ge \varepsilon} (t - \theta)^2 f_{\hat{\theta}_n}(t) \, dt\\
-        &\ge \varepsilon^2 \int_{|t - \theta| \ge \varepsilon} f_{\hat{\theta}_n}(t) \, dt = \varepsilon^2 P\big(|\hat{\theta}_n - \theta| \ge \varepsilon\big)
+        &\ge \varepsilon^2 \int_{|t - \theta| \ge \varepsilon} f_{\hat{\theta}_n}(t) \, dt = \varepsilon^2 P\big(|\hat{\theta}_n - \theta| \ge \varepsilon\big),
         \end{aligned}
         $$
 
         $$
-        \Longrightarrow \quad P\big(|\hat{\theta}_n - \theta| \ge \varepsilon\big) \le \frac{\mathrm{SE}(\hat{\theta}_n)^2 + \mathrm{Bias}(\hat{\theta}_n)^2}{\varepsilon^2} \underset{n \to +\infty}{\longrightarrow} 0
+        \Longrightarrow \quad P\big(|\hat{\theta}_n - \theta| \ge \varepsilon\big) \le \frac{\mathrm{SE}(\hat{\theta}_n)^2 + \mathrm{Bias}(\hat{\theta}_n)^2}{\varepsilon^2} \underset{n \to +\infty}{\longrightarrow} 0.
         $$
         """,
         title=r"similar to the LLN, for $\hat{\theta}_n$ continuous",
@@ -466,6 +461,7 @@ def _(lk):
         r"""
         For any continuous function $g : \mathbb{R} \longrightarrow \mathbb{R}$, if $\hat{\theta}_n$ is a consistent estimator for $\theta$,<br>then $g(\hat{\theta}_n)$ is a consistent estimator for $g(\theta)$.
         """,
+        title="Continuous Mapping Theorem",
         label="thm-continuous",
     )
     return
@@ -477,10 +473,8 @@ def _(lk):
     # example: S_n
     lk.example(
         [
-            lk.aside(r"$S_n^2$ is a consistent estimator for $\sigma^2$", "by " + lk.ref("thm-consistent") + r", if $E[X^4] < \infty$"),
-            r"""
-        > $\Longrightarrow$ &nbsp; $\sqrt{S_n^2}$ is a consistent estimator for $\sigma$
-        """,
+            r"$S_n^2$ is a consistent estimator for $\sigma^2$.",
+            r"> $\Longrightarrow$ &nbsp; $\sqrt{S_n^2}$ is a consistent estimator for $\sigma$.",
         ]
     )
     return

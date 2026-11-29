@@ -6,7 +6,6 @@ app = marimo.App(width="medium", app_title="BS202 · Lecture 22 · Hypothesis te
 
 @app.cell(hide_code=True)
 async def _():
-    import math
     import sys
 
     import marimo as mo
@@ -20,7 +19,7 @@ async def _():
 
         await micropip.install(str(mo.notebook_location() / "public" / "lecturekit-0.1.0-py3-none-any.whl"), deps=False)
     import lecturekit as lk
-    return Figure, lk, math, np
+    return Figure, lk, np
 
 
 @app.cell(hide_code=True)
@@ -75,28 +74,15 @@ def _(lk):
     # module: recap
     # recap
     lk.recap(
-        r"""
-        Estimators and confidence intervals
-
-        $\leadsto$ &nbsp; <span class="lk-tab">how to make an informed guess about $\theta$?</span> $\hat\theta_n$
-
-        $\leadsto$ &nbsp; <span class="lk-tab">how to determine a plausible range for $\theta$?</span> $[L_n,U_n]$
-        """,
+        lk.rows(
+            [
+                (r"$\leadsto$", r"how to make an informed guess about $\theta$?", r"$\hat\theta_n$"),
+                (r"$\leadsto$", r"how to determine a plausible range for $\theta$?", r"$[L_n,U_n]$"),
+            ],
+        ),
+        r"Next: how plausible is a given value of $\theta$?",
         title="So far",
-    )
-    return
-
-
-@app.cell(hide_code=True)
-def _(lk):
-    # module: recap
-    # goals
-    lk.goals(
-        "Hypothesis testing",
-        r"""
-        $\leadsto$ &nbsp; how plausible is a given value of $\theta$?
-        """,
-        title="In this lecture",
+        topic="Estimators and confidence intervals",
     )
     return
 
@@ -105,7 +91,7 @@ def _(lk):
 def _(lk):
     # module: recap
     # references
-    lk.references("WMS 10.1–10.4, 10.10")
+    lk.references("WMS 10.1-10.4, 10.10")
     return
 
 
@@ -113,7 +99,7 @@ def _(lk):
 def _(lk):
     # module: hypotheses
     # section
-    lk.section("Hypothesis testing")
+    lk.section("Hypotheses and rejection regions")
     return
 
 
@@ -122,21 +108,18 @@ def _(lk):
     # module: hypotheses
     # definition: hypothesis
     lk.definition(
-        [
-            r"""
-            Given a population $X$, a **hypothesis** about $X$ is any statement $H$ about its parameters.
+        r"""
+        Given a population $X$, a **hypothesis** about $X$ is any statement $H$ about its parameters.
 
-            Usually, if $\theta$ is an unknown parameter and $\theta_0\in\mathbb R$ is a given value, we call
-            """,
-            lk.aside(
-                r"$$H_0=\text{“}\theta=\theta_0\text{”}\qquad\mk{\rlap{\text{the null-hypothesis}}\hphantom{\text{the alternative hypothesis}}},$$",
-                "the default claim",
-            ),
-            lk.aside(
-                r"$$H_1=\text{“}\theta\neq\theta_0\text{”}\qquad\mk{\text{the alternative hypothesis}}.$$",
-                "usually the negative claim",
-            ),
-        ],
+        Usually, if $\theta$ is an unknown parameter and $\theta_0\in\mathbb R$ is a given value, we call
+
+        $$
+        \begin{aligned}
+        H_0 &= \text{“}\theta=\theta_0\text{”}, && (\text{the null hypothesis})\\[6pt]
+        H_1 &= \text{“}\theta\neq\theta_0\text{”}. && (\text{the alternative hypothesis})
+        \end{aligned}
+        $$
+        """,
         label="def-hypothesis",
     )
     return
@@ -145,18 +128,31 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk):
     # module: hypotheses
+    # consequence: meaning of H_0 and H_1
+    lk.prose(r"$\leadsto$ &nbsp; Here $H_0$ is the default claim, and $H_1$ is the competing claim negating $H_0$.")
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: hypotheses
     # example: coin
     lk.example(
-        r"""
-        $X=$ result of one coin toss $\sim\mathrm{Binom}(1,p)$ &nbsp; $\Longrightarrow$ &nbsp; $S_X=\lbrace 0,1\rbrace$
+        [
+            r"""
+            $X=$ result of one coin toss $\sim\mathrm{Binom}(1,p)$ &nbsp; $\Longrightarrow$ &nbsp; $S_X=\lbrace 0,1\rbrace$
 
-        Is the coin fair?
-
-        > $\leadsto$ &nbsp; <span class="lk-tab" style="--lk-tab: 7.6em">$H_0=\text{“}p=1/2\text{”}$</span>$=$ “the coin is fair”
-
-        > <span class="lk-ghost">$\leadsto$ &nbsp;</span><span class="lk-tab" style="--lk-tab: 7.6em">$H_1=\text{“}p\neq1/2\text{”}$</span>$=$ “the coin is not fair”
-        """,
-        title="coin",
+            Is the coin fair?
+            """,
+            lk.rows(
+                [
+                    (r"$\leadsto$", r"$H_0=\text{“}p=1/2\text{”}$", r"$=$ “the coin is fair”"),
+                    ("", r"$H_1=\text{“}p\neq1/2\text{”}$", r"$=$ “the coin is not fair”"),
+                ],
+                indent=1,
+            ),
+        ],
+        title="Coin",
     )
     return
 
@@ -166,17 +162,12 @@ def _(lk):
     # module: hypothesis test
     # definition: hypothesis test
     lk.definition(
-        [
-            r"A **hypothesis test** of $H_0$ against $H_1$ consists of",
-            lk.aside(
-                r"- a <span class='lk-mark'>**test statistic**</span> $T=u(X_1,\dots,X_n)$",
-                r"to compare data with predictions<br>made under the assumption $H_0$ is true",
-            ),
-            lk.aside(
-                r"- a <span class='lk-mark'>**rejection region**</span> $R\subseteq\mathbb R$",
-                r"describing the values of $T$<br>that are unlikely under $H_0$",
-            ),
-        ],
+        r"""
+        A **hypothesis test** of $H_0$ against $H_1$ consists of:
+
+        - a **test statistic** $T=u(X_1,\dots,X_n)$, which compares data with predictions made under $H_0$,
+        - a **rejection region** $R\subseteq\mathbb R$, consisting of values of $T$ that are unlikely under $H_0$.
+        """,
         label="def-test",
     )
     return
@@ -187,25 +178,21 @@ def _(lk):
     # module: hypothesis test
     # consequence: reject or not
     lk.prose(
-        r"Given data $X_1=x_1,\dots,X_n=x_n$ (evidence)",
-        lk.aside(
-            r"> we <span class='lk-mark'>reject $H_0$</span><span class='lk-ghost'> do not</span> if &nbsp; $T=t=u(x_1,\dots,x_n)\in R$",
-            r"$T=t\in R$ is unlikely under $H_0$",
-        ),
         r"""
-        > > $\leadsto$ &nbsp; evidence against $H_0$
+        Given data $X_1=x_1,\dots,X_n=x_n$:
+
+        > we **reject $H_0$** if &nbsp; $t=u(x_1,\dots,x_n)\in R$
+
+        > > $\leadsto$ &nbsp; $t\in R$ is unlikely under $H_0$, giving evidence against $H_0$
 
         > or
-        """,
-        lk.aside(
-            r"> we <span class='lk-mark'>do not reject $H_0$</span> if &nbsp; $T=t=u(x_1,\dots,x_n)\notin R$",
-            r"$T=t\notin R$ is likely under $H_0$, but<br>$T=t\notin R$ might also be likely under $H_1=H_0^c$",
-        ),
-        r"""
-        > > $\leadsto$ &nbsp; evidence does not rule out $H_0$
+
+        > we **do not reject $H_0$** if &nbsp; $t=u(x_1,\dots,x_n)\notin R$
+
+        > > $\leadsto$ &nbsp; $t\notin R$ is consistent with $H_0$, though it may also be consistent with $H_1$: the evidence does not rule out $H_0$
 
         > > $\leadsto$ &nbsp; not the same as evidence in favor of $H_0$
-        """,
+        """
     )
     return
 
@@ -217,19 +204,26 @@ def _(lk):
     lk.example(
         [
             r"Criminal trial: &nbsp; $H_0=\text{“innocent”}$",
-            lk.aside(
-                r"<span class='lk-mark'>convicted</span> &nbsp; $\Longleftrightarrow$ &nbsp; sufficient evidence to reduce doubt beyond a reasonable level",
-                r"$=$ reject $H_0$",
+            lk.rows(
+                [
+                    (r"**convicted**", r"$\Longleftrightarrow$", r"sufficient evidence beyond reasonable doubt"),
+                    ("", r"$\leadsto$", r"$T\in R$, reject $H_0$"),
+                    (r"**acquitted**", r"$\Longleftrightarrow$", r"insufficient evidence"),
+                    ("", r"$\leadsto$", r"$T\notin R$, do not reject $H_0$"),
+                ],
+                indent=1,
             ),
-            r"<span class='lk-ghost'>convicted &nbsp; $\Longleftrightarrow$ &nbsp;</span>$\leadsto$ &nbsp; $T\in R$",
-            lk.aside(
-                r"<span class='lk-mark'>$\mathrlap{\text{acquitted}}\hphantom{\text{convicted}}$</span> &nbsp; $\Longleftrightarrow$ &nbsp; insufficient evidence",
-                r"$=$ do not reject $H_0$",
-            ),
-            r"<span class='lk-ghost'>convicted &nbsp; $\Longleftrightarrow$ &nbsp;</span>$\leadsto$ &nbsp; $T\notin R$",
         ],
-        title="presumption of innocence",
+        title="Presumption of Innocence",
     )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: errors and power
+    # section
+    lk.section("Errors and power")
     return
 
 
@@ -239,17 +233,34 @@ def _(lk):
     # definition: type I and type II errors
     lk.definition(
         [
-            r"""
-            A test can be wrong in two different ways.
-
-            - rejects $H_0$, but $H_0$ is true &nbsp; (**type I error**)
-            """,
-            lk.aside(r"> $\leadsto$ &nbsp; <span class='lk-mark'>convicted, but innocent</span>", "wrongful conviction"),
-            r"- does not reject $H_0$, but $H_0$ is false &nbsp; (**type II error**)",
-            lk.aside(r"> $\leadsto$ &nbsp; <span class='lk-mark'>acquitted, but guilty</span>", "wrongful acquittal"),
-            r"$\leadsto$ &nbsp; we would like our test to minimize the probability of both types of error!",
+            r"A test can err in two ways:",
+            lk.rows(
+                [
+                    (r"**type I error**", r"rejects $H_0$ when $H_0$ is true"),
+                    (r"**type II error**", r"does not reject $H_0$ when $H_0$ is false"),
+                ],
+                indent=1,
+            ),
+            r"$\leadsto$ &nbsp; we want a test that minimizes the probability of both types of error.",
         ],
         label="def-errors",
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: errors and power
+    # analogy: criminal trial errors
+    lk.prose(
+        r"In the criminal trial analogy:",
+        lk.rows(
+            [
+                (r"type I error", r"$\leadsto$", r"convicted, but innocent: wrongful conviction"),
+                (r"type II error", r"$\leadsto$", r"acquitted, but guilty: wrongful acquittal"),
+            ],
+            indent=1,
+        ),
     )
     return
 
@@ -279,20 +290,20 @@ def _(lk):
     # remark
     lk.remark(
         [
-            r"""
-            <span class="lk-tab" style="--lk-tab: 4.6em">If $\theta=\theta_0$</span>$\Longrightarrow$ &nbsp; $K(\theta_0)=P(\text{type I error})$
-
-            <span class="lk-tab" style="--lk-tab: 4.6em">If $\theta\neq\theta_0$</span>$\Longrightarrow$ &nbsp; $K(\theta)=1-P(\text{type II error};\theta)$
-
-            $\leadsto$ &nbsp; ideally, we would like our test to have &nbsp; $K(\theta)=\begin{cases}
-            0, & \theta=\theta_0,\\
-            1, & \theta\neq\theta_0
-            \end{cases}$
-            """,
-            lk.aside(
-                r"> $\leadsto$ &nbsp; not possible if $f_X(x;\theta)$ is <span class='lk-mark'>continuous in $\theta$</span>",
-                "usually the case!",
+            lk.rows(
+                [
+                    (r"If $\theta=\theta_0$", r"$\Longrightarrow$", r"$K(\theta_0)=P(\text{type I error})$"),
+                    (r"If $\theta\neq\theta_0$", r"$\Longrightarrow$", r"$K(\theta)=1-P(\text{type II error};\theta)$"),
+                ]
             ),
+            r"""
+            $\leadsto$ &nbsp; ideally, we would like &nbsp; $K(\theta)=\begin{cases}
+            0, & \theta=\theta_0,\\
+            1, & \theta\neq\theta_0.
+            \end{cases}$
+
+            > $\leadsto$ &nbsp; not possible if $f_X(x;\theta)$ is continuous in $\theta$, which is usually the case.
+            """,
         ]
     )
     return
@@ -303,27 +314,31 @@ def _(lk):
     # module: test design
     # lead-in: strategy for test design
     lk.prose(
-        "Strategy for test design:",
-        lk.aside(
-            r"> 1\. &nbsp; choose a test statistic $T=u(X_1,\dots,X_n)$",
-            r"usually an appropriate<br>estimator for the parameter",
-        ),
-        lk.aside(
-            r"> 2\. &nbsp; fix a <span class='lk-mark'>significance level</span> $\alpha$ for type I errors,",
-            "tolerance level",
-        ),
-        r"> <span class='lk-ghost'>2\.&nbsp;&nbsp;&nbsp;</span>and choose a rejection region $R\subseteq\mathbb R$ such that",
-        r"> > - $K(\theta_0)=P(T\in R;\theta=\theta_0)\le\alpha$",
-        lk.aside(
-            r"> > - $K(\theta)\hphantom{_0}=P(T\in R;\theta\neq\theta_0)$ is <span class='lk-mark'>the largest possible</span>",
-            "at least amongst<br>regions of certain type",
-        ),
+        r"""
+        Strategy for test design:
+
+        > 1\. &nbsp; choose a test statistic $T=u(X_1,\dots,X_n)$, usually an appropriate estimator for the parameter
+
+        > 2\. &nbsp; fix a **significance level** $\alpha$ as a tolerance for type I errors and choose a rejection region $R\subseteq\mathbb R$ such that
+
+        > > - $K(\theta_0)=P(T\in R;\theta=\theta_0)\le\alpha$
+
+        > > - $K(\theta)=P(T\in R;\theta)$ for $\theta\neq\theta_0$ is as large as possible, at least amongst regions of a chosen form
+        """
     )
     return
 
 
 @app.cell(hide_code=True)
-def _(delta_val, lk, math, power_sketch, z0_val):
+def _(lk):
+    # module: z-test
+    # section
+    lk.section("The z-test")
+    return
+
+
+@app.cell(hide_code=True)
+def _(delta_val, lk, power_sketch, z0_val):
     # module: z-test
     # example: z-test for mu
     _z0, _d = z0_val.value, delta_val.value
@@ -339,54 +354,46 @@ def _(delta_val, lk, math, power_sketch, z0_val):
             > $\Longrightarrow$ &nbsp; under $H_0$: &nbsp; $Z\sim\mathcal N(0,1)$
 
             > $\Longrightarrow$ &nbsp; under $H_1$: &nbsp; $Z\sim\mathcal N(\delta,1)$ &nbsp; with &nbsp; $\displaystyle\delta=\frac{\mu-\mu_0}{\sigma/\sqrt n}$
+
+            2\. &nbsp; fix $\alpha\in(0,1)$ and choose rejection regions &nbsp; $R=\underbrace{\lbrace |z|\ge z_0\rbrace}_{\mathclap{\footnotesize\text{symmetric around }z=0}}$
             """,
-            lk.aside(
-                r"2\. &nbsp; fix $\alpha\in(0,1)$, and regions &nbsp; $R=\underbrace{\lbrace |z|\ge z_0\rbrace}_{\mathclap{\footnotesize\text{symmetric around }z=0}}$",
-                "choice of type of<br>rejection region",
-            ),
             lk.gap(),
             r"""
-            - if $\mu=\mu_0$
-            """,
-            lk.aside(
-                r"""
-                $$
-                \begin{aligned}
-                K(\mu_0)&=P(|Z|\ge z_0;\mu=\mu_0)\\
-                &=1-\Phi(z_0)+\Phi(-z_0)=2(1-\Phi(z_0))\le\alpha\\
-                &\Longleftrightarrow\quad z_0\ge \mk{z_{1-\alpha/2}}.
-                \end{aligned}
-                $$
-                """,
-                r"$\Phi(z_{1-\alpha/2})=1-\alpha/2$",
-                at="last",
-            ),
-            lk.gap(),
-        r"- if $\mu\neq\mu_0$",
-        lk.aside(
-            r"""
+            - if $\mu=\mu_0$:
+
             $$
             \begin{aligned}
-            K(\mu)&=P(|Z|\ge z_0;\mu)\\
-            &=1-P(-z_0-\delta<Z-\delta<z_0-\delta;\mu)\\
-            &=1-\Phi(z_0-\delta)+\Phi(-z_0-\delta).
+            K(\mu_0) &= P(|Z|\ge z_0;\mu=\mu_0)\\
+            &= 1-\Phi(z_0)+\Phi(-z_0)=2(1-\Phi(z_0))\le\alpha\\
+            &\Longleftrightarrow\quad z_0\ge z_{1-\alpha/2},
+            \end{aligned}
+            $$
+
+            where $\Phi(z_{1-\alpha/2})=1-\alpha/2$.
+            """,
+            lk.gap(),
+            r"""
+            - if $\mu\neq\mu_0$, writing $\mu=\mu_0+\delta\sigma/\sqrt n$:
+
+            $$
+            \begin{aligned}
+            K(\mu) &= P(|Z|\ge z_0;\mu)\\
+            &= 1-P(-z_0-\delta<Z-\delta<z_0-\delta;\mu)\\
+            &= 1-\Phi(z_0-\delta)+\Phi(-z_0-\delta).
             \end{aligned}
             $$
             """,
-            r"$\mu=\mu_0+\delta\sigma/\sqrt n$",
-            at="middle",
-        ),
-        lk.interactive(
-            power_sketch(_z0, _d),
-            controls=[z0_val, delta_val],
-        ),
-        r"$\Longrightarrow$ &nbsp; $K(\mu)$ decreases with $z_0$",
-        lk.aside(
-            r"$\Longrightarrow$ &nbsp; $\displaystyle\left(Z=\frac{M_n-\mu_0}{\sigma/\sqrt n},\ R=\lbrace |z|\ge z_{1-\alpha/2}\rbrace\right)$<br>is the test with <span class='lk-mark'>largest power</span> at significance level $\alpha$",
-            "with symmetric rejection region",
-        ),
+            lk.interactive(
+                power_sketch(_z0, _d),
+                controls=[z0_val, delta_val],
+            ),
+            r"""
+            $\Longrightarrow$ &nbsp; $K(\mu)$ decreases with $z_0$
+
+            $\Longrightarrow$ &nbsp; $\displaystyle\left(Z=\frac{M_n-\mu_0}{\sigma/\sqrt n},\ R=\lbrace |z|\ge z_{1-\alpha/2}\rbrace\right)$ is the test with largest power at significance level $\alpha$ among symmetric rejection regions.
+            """,
         ],
-        title=r"$z$-test for $\mu$",
+        title=r"$z$-Test for $\mu$",
     )
     return
 
@@ -396,15 +403,13 @@ def _(lk):
     # module: z-test
     # remark: X not normal
     lk.remark(
-        [
-            r"""
-            If $X$ is not normal, $\mu=E[X]$ unknown and $\sigma^2=\mathrm{Var}(X)$ known
+        r"""
+        If $X$ is not normal, $\mu=E[X]$ unknown and $\sigma^2=\mathrm{Var}(X)$ known:
 
-            > $\Longrightarrow$ &nbsp; $\left(Z=\dfrac{M_n-\mu_0}{\sigma/\sqrt n},\ R=\lbrace |z|\ge z_{1-\alpha/2}\rbrace\right)$ tests $H_0=\text{“}\mu=\mu_0\text{”}$ against $H_1=\text{“}\mu\neq\mu_0\text{”}$<br><span class="lk-ghost">$\Longrightarrow$ &nbsp;</span>with significance level $\approx\alpha$, if $n$ is sufficiently large.
+        > $\Longrightarrow$ &nbsp; $\left(Z=\dfrac{M_n-\mu_0}{\sigma/\sqrt n},\ R=\lbrace |z|\ge z_{1-\alpha/2}\rbrace\right)$ tests $H_0=\text{“}\mu=\mu_0\text{”}$ against $H_1=\text{“}\mu\neq\mu_0\text{”}$ with significance level $\approx\alpha$, for sufficiently large $n$.
 
-            > $\leadsto$ &nbsp; $\sigma^2=\mathrm{Var}(X)$ unknown &nbsp; $\Longrightarrow$ &nbsp; $\displaystyle Z=\frac{M_n-\mu_0}{S_n/\sqrt n}$
-            """,
-        ]
+        > $\leadsto$ &nbsp; if $\sigma^2=\mathrm{Var}(X)$ is unknown &nbsp; $\Longrightarrow$ &nbsp; $\displaystyle Z=\frac{M_n-\mu_0}{S_n/\sqrt n}$.
+        """
     )
     return
 
@@ -425,7 +430,7 @@ def _(lk):
 
         > $\leadsto$ &nbsp; $2\notin R=\lbrace |z|\ge2.58\rbrace$ &nbsp; $\Longrightarrow$ &nbsp; we do not reject $H_0$ at $\alpha=1\%$
         """,
-        title="coin",
+        title="Coin",
     )
     return
 

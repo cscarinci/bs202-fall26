@@ -49,33 +49,16 @@ def _(lk):
     # recap
     lk.recap(
         r"""
-        Joint expectation &nbsp; $E[u(X, Y)]$
-
-        Covariance and correlation &nbsp; $\mathrm{Cov}(X, Y) = \sigma_{X,Y}$, &nbsp; $\rho_{X,Y} = \dfrac{\sigma_{X,Y}}{\sigma_X \sigma_Y}$
+        Joint expectation $E[u(X, Y)]$, covariance $\mathrm{Cov}(X, Y) = \sigma_{X,Y}$, and correlation $\rho_{X,Y} = \dfrac{\sigma_{X,Y}}{\sigma_X \sigma_Y}$.
         """,
-        lk.gap(),
-        lk.aside(r"$X, Y$ <span class='lk-mark'>independent</span> measurements on the same experiment", r"$f_{X,Y}(x, y) = f_X(x) \, f_Y(y)$"),
+        r"For $X, Y$ independent measurements on the same experiment, $f_{X,Y}(x, y) = f_X(x) \, f_Y(y)$:",
         r"""
         > $\Longrightarrow$ &nbsp; $E[u(X) v(Y)] = E[u(X)] \, E[v(Y)]$
 
         > $\Longrightarrow$ &nbsp; $\mathrm{Var}(aX + bY) = a^2 \mathrm{Var}(X) + b^2 \mathrm{Var}(Y)$
         """,
         title="Last time",
-    )
-    return
-
-
-@app.cell(hide_code=True)
-def _(lk):
-    # module: recap
-    # goals
-    lk.goals(
-        r"""
-        $n$ measurements of the same quantity across independent repetitions of an experiment
-
-        > $\leadsto$ &nbsp; random sample from a population
-        """,
-        title="In this lecture",
+        topic="Covariance and correlation",
     )
     return
 
@@ -92,7 +75,7 @@ def _(lk):
 def _(lk):
     # module: iid
     # section
-    lk.section("Random sample from a population")
+    lk.section("Iid random variables")
     return
 
 
@@ -133,9 +116,9 @@ def _(lk):
 def _(lk):
     # module: iid
     # theorem: sums and products
-    lk.theorem(
+    lk.proposition(
         r"""
-        Given $X_1, \dots, X_n : S \longrightarrow \mathbb{R}$ and $a_1, \dots, a_n \in \mathbb{R}$
+        Given $X_1, \dots, X_n : S \longrightarrow \mathbb{R}$ and $a_1, \dots, a_n \in \mathbb{R}$,
 
         > • &nbsp; $E[a_1 X_1 + \dots + a_n X_n] = a_1 E[X_1] + \dots + a_n E[X_n]$
 
@@ -159,7 +142,7 @@ def _(lk):
     lk.proof(
         r"""
         $$
-        E[e^{t(X_1 + \dots + X_n)}] = E[e^{tX_1} \cdots e^{tX_n}] = E[e^{tX_1}] \cdots E[e^{tX_n}]
+        E[e^{t(X_1 + \dots + X_n)}] = E[e^{tX_1} \cdots e^{tX_n}] = E[e^{tX_1}] \cdots E[e^{tX_n}].
         $$
         """,
         title="for mgf",
@@ -171,7 +154,11 @@ def _(lk):
 def _(lk):
     # module: iid
     # theorem: same mgf
-    lk.theorem([lk.aside(r"$X_1, \dots, X_n$ are identically distributed iff $m_{X_1}(t) = \dots = m_{X_n}(t)$ near $t = 0$", "(mgfs exist near 0)")], label="thm-same-mgf")
+    lk.theorem(
+        r"Assuming their mgfs exist near $t = 0$, $X_1, \dots, X_n$ are identically distributed iff $m_{X_1}(t) = \dots = m_{X_n}(t)$ near $t = 0$.",
+        title="Uniqueness of MGFs",
+        label="thm-same-mgf",
+    )
     return
 
 
@@ -238,15 +225,16 @@ def _(Figure, lk, math, np, w_n, w_run, w_sims):
             r"""
             Customers arrive independently following $\mathrm{Pois}(\lambda)$
 
-            > $Y_i$ = time of arrival of $i$th
-            """,
-            lk.aside(r"> $X_i$ = waiting time between $(i-1)$th and $i$th", r"with $X_1 = Y_1$"),
-            r"""
+            > $Y_i$ = arrival time of customer $i$; $X_i = Y_i - Y_{i-1}$ = waiting time between customer $i-1$ and customer $i$, with $Y_0 = 0$
+
             > > $\Longrightarrow$ &nbsp; $X_1, \dots, X_n \sim \mathrm{Exp}(\lambda)$ iid, &nbsp; $Y_i \sim \mathrm{Gamma}(i, \lambda)$ &nbsp; and &nbsp; $X_1 + \dots + X_n = Y_n$
 
-            > > $\Longrightarrow$ &nbsp; $m_{X_1 + \dots + X_n}(t) = (\text{mgf of } \mathrm{Exp}(\lambda))^n = \Big( \dfrac{\lambda}{\lambda - t} \Big)^n$
-
-            > > <span class="lk-ghost">$\Longrightarrow$ &nbsp; $m_{X_1 + \dots + X_n}(t)$ </span>$= \text{mgf of } \mathrm{Gamma}(n, \lambda) = m_{Y_n}(t)$
+            $$
+            \begin{aligned}
+            m_{X_1 + \dots + X_n}(t) &= \big(\text{mgf of } \mathrm{Exp}(\lambda)\big)^n = \left( \frac{\lambda}{\lambda - t} \right)^n\\[4pt]
+            &= \text{mgf of } \mathrm{Gamma}(n, \lambda) = m_{Y_n}(t).
+            \end{aligned}
+            $$
 
             $\therefore$ &nbsp; $X_1, \dots, X_n \sim \mathrm{Exp}(\lambda)$ iid &nbsp; $\Longrightarrow$ &nbsp; $X_1 + \dots + X_n \sim \mathrm{Gamma}(n, \lambda)$.
             """,
@@ -261,21 +249,26 @@ def _(Figure, lk, math, np, w_n, w_run, w_sims):
 def _(lk):
     # module: iid
     # theorem: similarly
-    lk.theorem(
-        [
-            "Similarly",
-            lk.aside(
-                r"> • &nbsp; $X_1, \dots, X_n \sim \mathrm{Binom}(1, p)$ iid &nbsp; $\Longrightarrow$ &nbsp; $X_1 + \dots + X_n \sim \mathrm{Binom}(n, p)$",
-                r"$\mathrm{Geom}(p)$ iid $\Longrightarrow$ sum $\sim \mathrm{NBinom}(n, p)$",
-            ),
-            r"""
-            > • &nbsp; $X_1, \dots, X_n \sim \mathrm{Pois}(\lambda)$ iid &nbsp; $\Longrightarrow$ &nbsp; $X_1 + \dots + X_n \sim \mathrm{Pois}(n\lambda)$
+    lk.corollary(
+        r"""
+        Similarly,
 
-            > • &nbsp; $X_1, \dots, X_n \sim \mathcal{N}(\mu, \sigma^2)$ iid &nbsp; $\Longrightarrow$ &nbsp; $X_1 + \dots + X_n \sim \mathcal{N}(n\mu, n\sigma^2)$
-            """,
-        ],
+        > • &nbsp; $X_1, \dots, X_n \sim \mathrm{Binom}(1, p)$ iid &nbsp; $\Longrightarrow$ &nbsp; $X_1 + \dots + X_n \sim \mathrm{Binom}(n, p)$
+
+        > • &nbsp; $X_1, \dots, X_n \sim \mathrm{Pois}(\lambda)$ iid &nbsp; $\Longrightarrow$ &nbsp; $X_1 + \dots + X_n \sim \mathrm{Pois}(n\lambda)$
+
+        > • &nbsp; $X_1, \dots, X_n \sim \mathcal{N}(\mu, \sigma^2)$ iid &nbsp; $\Longrightarrow$ &nbsp; $X_1 + \dots + X_n \sim \mathcal{N}(n\mu, n\sigma^2)$
+        """,
         label="thm-similarly",
     )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: iid
+    # remark: geometric sum
+    lk.remark(r"Likewise, if $X_1, \dots, X_n \sim \mathrm{Geom}(p)$ iid, then $X_1 + \dots + X_n \sim \mathrm{NBinom}(n, p)$.")
     return
 
 
@@ -285,11 +278,8 @@ def _(lk):
     # remark: different measurements
     lk.remark(
         [
-            lk.aside(
-                r"So far, $X_1, \dots, X_n$ are <span class='lk-mark'>different measurements</span> on a single random experiment $(S, \mathcal{E}, P)$.",
-                "identically distributed does not<br>mean same measurement",
-            ),
-            "Now we consider the same measurement on independent repetitions of the experiment.",
+            r"So far, $X_1, \dots, X_n$ are *different measurements* on a single random experiment $(S, \mathcal{E}, P)$; identically distributed does not mean the same measurement.",
+            r"Now we consider the same measurement on independent repetitions of the experiment.",
         ]
     )
     return
@@ -298,22 +288,25 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk):
     # module: random sample
+    # section
+    lk.section("Random samples")
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: random sample
     # definition: random sample
     lk.definition(
-        [
-            r"""
-            Given a random variable $X : S \longrightarrow \mathbb{R}$, a **random sample** from the population $X$<br>is a collection of random variables
+        r"""
+        Given a random variable $X : S \longrightarrow \mathbb{R}$, a **random sample** from the population $X$<br>is a collection of random variables
 
-            > $X_1, \dots, X_n : S^n \longrightarrow \mathbb{R}$
-            """,
-            lk.aside(
-                r"> > on $S^n = \underbrace{S \times \dots \times S}_{n \text{ repetitions}}$ &nbsp; with &nbsp; $\underbrace{X_i(o_1, \dots, o_n) = X(o_i)}_{\footnotesize \begin{array}{c} \text{measurement of } X \\ \text{on the } i\text{th repetition} \end{array}}$",
-                r"repetitions independent:<br>$P(A_1 \times \dots \times A_n)$<br>$= P(A_1) \cdots P(A_n)$",
-            ),
-            r"""
-            > > $\Longrightarrow$ &nbsp; $X_1, \dots, X_n \sim f_X$ iid!
-            """,
-        ],
+        > $X_1, \dots, X_n : S^n \longrightarrow \mathbb{R}$
+
+        > > on $S^n = \underbrace{S \times \dots \times S}_{\mathclap{n \text{ repetitions}}}$ &nbsp; with &nbsp; $\underbrace{X_i(o_1, \dots, o_n) = X(o_i)}_{\mathclap{\footnotesize \begin{array}{c} \text{measurement of } X \\ \text{on the } i\text{th repetition} \end{array}}}$
+
+        > > $\Longrightarrow$ &nbsp; $X_1, \dots, X_n \sim f_X$ iid!
+        """,
         label="def-random-sample",
     )
     return
@@ -322,21 +315,33 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk):
     # module: random sample
+    # remark: independent repetitions
+    lk.remark(r"The repetitions are independent, so the probability measure on $S^n$ satisfies $P(A_1 \times \dots \times A_n) = P(A_1) \cdots P(A_n)$.")
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: random sample
     # definition: statistic
     lk.definition(
-        [
-            r"""
-            A **statistic** about $X : S \longrightarrow \mathbb{R}$ is a function $u(X_1, \dots, X_n)$ of a random sample from $X$,<br>which summarizes information about the sample.
+        r"""
+        A **statistic** about $X : S \longrightarrow \mathbb{R}$ is a function $u(X_1, \dots, X_n)$ of a random sample from $X$,<br>which summarizes information about the sample.
 
-            > $\leadsto$ &nbsp; $T = u(X_1, \dots, X_n) : S^n \longrightarrow \mathbb{R}$ is also a random variable on $S^n$
-            """,
-            lk.aside(
-                r"> > $\leadsto$ &nbsp; $f_T : \mathbb{R} \longrightarrow \mathbb{R}$ is called a <span class='lk-mark'>**sampling distribution**</span>",
-                r"used to infer properties of a population $X$<br>from observed data $X_1 = x_1, \dots, X_n = x_n$",
-            ),
-        ],
+        > $\leadsto$ &nbsp; $T = u(X_1, \dots, X_n) : S^n \longrightarrow \mathbb{R}$ is also a random variable on $S^n$
+
+        > > $\leadsto$ &nbsp; $f_T : \mathbb{R} \longrightarrow \mathbb{R}$ is called a **sampling distribution**
+        """,
         label="def-statistic",
     )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: random sample
+    # consequence: purpose of statistics
+    lk.prose(r"$\leadsto$ &nbsp; Statistics and their sampling distributions are used to infer properties of a population $X$ from observed data $X_1 = x_1, \dots, X_n = x_n$.")
     return
 
 
@@ -348,13 +353,13 @@ def _(lk):
         r"""
         $$
         \begin{aligned}
-        M_n &= \frac{X_1 + \dots + X_n}{n} = \frac{1}{n} \sum_{i=1}^n X_i && \text{sample mean}\\[6pt]
-        S_n^2 &= \frac{1}{n - 1} \sum_{i=1}^n (X_i - M_n)^2 && \text{sample variance}\\[6pt]
-        G_n &= \frac{1}{n} \sum_{i=1}^n \left( \frac{X_i - M_n}{S_n} \right)^3 && \text{sample skewness}
+        M_n &= \frac{X_1 + \dots + X_n}{n} = \frac{1}{n} \sum_{i=1}^n X_i, && (\text{sample mean})\\[6pt]
+        S_n^2 &= \frac{1}{n - 1} \sum_{i=1}^n (X_i - M_n)^2, && (\text{sample variance, } n \ge 2)\\[6pt]
+        G_n &= \frac{1}{n} \sum_{i=1}^n \left( \frac{X_i - M_n}{S_n} \right)^3. && (\text{sample skewness, } n \ge 2,\ S_n > 0)
         \end{aligned}
         $$
         """,
-        title="special statistics",
+        title="Special Statistics",
         label="ex-statistics",
     )
     return
@@ -393,23 +398,30 @@ def _(Figure, lk, t_rv):
             Roll a fair die &nbsp; $S = \{1, 2, 3, 4, 5, 6\}$
 
             > $X : S \longrightarrow \mathbb{R}$, &nbsp; $X(k) = \begin{cases} 1, & k = 6,\\ 0, & k \neq 6 \end{cases}$
-            """,
-            lk.aside(r"> $\leadsto$ &nbsp; $P(\{k\}) = {\large\tfrac{1}{6}}$ &nbsp; $\forall k \in S$", "fair"),
-            r"""
-            > > $\Longrightarrow$ &nbsp; $f_X(x) = P(X = x) = \begin{cases} {\large\tfrac{1}{6}}, & x = 1,\\[4pt] {\large\tfrac{5}{6}}, & x = 0 \end{cases}$
 
-            > > <span class="lk-ghost">$\Longrightarrow$ &nbsp; $f_X(x) = P(X = x)$ </span>$= \dbinom{1}{x} \Big( \dfrac{1}{6} \Big)^x \Big( \dfrac{5}{6} \Big)^{1 - x} = \mathrm{Binom}(1, 1/6)(x)$
+            > $\leadsto$ &nbsp; since the die is fair, $P(\{k\}) = {\large\tfrac{1}{6}}$ &nbsp; $\forall k \in S$
+
+            $$
+            \begin{aligned}
+            f_X(x) = P(X = x) &= \begin{cases} {\large\tfrac{1}{6}}, & x = 1,\\[4pt] {\large\tfrac{5}{6}}, & x = 0 \end{cases}\\[4pt]
+            &= \binom{1}{x} \left( \frac{1}{6} \right)^x \left( \frac{5}{6} \right)^{1 - x} = \mathrm{Binom}(1, 1/6)(x).
+            \end{aligned}
+            $$
             """,
             lk.gap(),
             r"""
-            Roll a fair die twice (independently)
+            Roll a fair die twice independently
 
-            > $X_1, X_2 : S \times S \longrightarrow \mathbb{R}$, &nbsp; $X_1(k_1, k_2) = X(k_1) = \begin{cases} 1, & k_1 = 6,\\ 0, & k_1 \neq 6 \end{cases}$
+            > $X_1, X_2 : S \times S \longrightarrow \mathbb{R}$, &nbsp; with
 
-            > <span class="lk-ghost">$X_1, X_2 : S \times S \longrightarrow \mathbb{R}$, &nbsp; </span>$X_2(k_1, k_2) = X(k_2) = \begin{cases} 1, & k_2 = 6,\\ 0, & k_2 \neq 6 \end{cases}$
-            """,
-            lk.aside(r"> $\leadsto$ &nbsp; $P(\{(k_1, k_2)\}) = {\large\tfrac{1}{36}} = P(\{k_1\}) \, P(\{k_2\})$", "fair, independent"),
-            r"""
+            $$
+            X_1(k_1, k_2) = X(k_1) = \begin{cases} 1, & k_1 = 6,\\ 0, & k_1 \neq 6, \end{cases}
+            \qquad
+            X_2(k_1, k_2) = X(k_2) = \begin{cases} 1, & k_2 = 6,\\ 0, & k_2 \neq 6. \end{cases}
+            $$
+
+            > $\leadsto$ &nbsp; since the rolls are fair and independent, $P(\{(k_1, k_2)\}) = {\large\tfrac{1}{36}} = P(\{k_1\}) \, P(\{k_2\})$
+
             > > $\Longrightarrow$ &nbsp; $f_{X_1}(x) = P(X_1 = x) = \mathrm{Binom}(1, 1/6)(x)$
 
             > > $\Longrightarrow$ &nbsp; $f_{X_2}(x) = P(X_2 = x) = \mathrm{Binom}(1, 1/6)(x)$
@@ -434,26 +446,32 @@ def _(Figure, lk, t_rv):
 @app.cell(hide_code=True)
 def _(lk):
     # module: law of large numbers
+    # section
+    lk.section("Law of large numbers")
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: law of large numbers
     # theorem: mean and variance of M_n, LLN
     lk.theorem(
-        [
-            r"""
-            Given a random sample $X_1, \dots, X_n$ from a population $X$ with $E[X] = \mu$, $\mathrm{Var}(X) = \sigma^2$
+        r"""
+        Given a random sample $X_1, \dots, X_n$ from a population $X$ with $E[X] = \mu$, $\mathrm{Var}(X) = \sigma^2$,
 
-            $$
-            E[M_n] = \mu, \qquad \mathrm{Var}(M_n) = \frac{1}{n} \sigma^2.
-            $$
+        $$
+        E[M_n] = \mu, \qquad \mathrm{Var}(M_n) = \frac{1}{n} \sigma^2.
+        $$
 
-            Moreover, for any error threshold $\varepsilon > 0$,
-            """,
-            lk.aside(
-                r"$$P\big(|M_n - \mu| \ge \varepsilon\big) \le \frac{1}{n} \frac{\sigma^2}{\varepsilon^2} \longrightarrow 0 \quad \text{as } n \to \infty$$",
-                "law of large numbers",
-            ),
-            r"""
-            > $\leadsto$ &nbsp; the probability that the sample mean is far away from the population mean<br>goes to zero as we take large samples
-            """,
-        ],
+        Moreover, for any error threshold $\varepsilon > 0$,
+
+        $$
+        P\big(|M_n - \mu| \ge \varepsilon\big) \le \frac{1}{n} \frac{\sigma^2}{\varepsilon^2} \longrightarrow 0 \;\text{ as }\; n \to \infty.
+        $$
+
+        > $\leadsto$ &nbsp; the probability that the sample mean is far away from the population mean<br>goes to zero as we take large samples
+        """,
+        title="Law of Large Numbers",
         label="thm-lln",
     )
     return
@@ -468,33 +486,27 @@ def _(lk):
             r"""
             $$
             \begin{aligned}
-            E[M_n] &= E\big[ {\large\tfrac{1}{n}} (X_1 + \dots + X_n) \big] = \frac{1}{n} \, n\mu = \mu\\[4pt]
-            \mathrm{Var}(M_n) &= \mathrm{Var}\big( {\large\tfrac{1}{n}} (X_1 + \dots + X_n) \big) = \frac{1}{n^2} \, n\sigma^2 = \frac{1}{n} \sigma^2
+            E[M_n] &= E\big[ {\large\tfrac{1}{n}} (X_1 + \dots + X_n) \big] = \frac{1}{n} \, n\mu = \mu,\\[4pt]
+            \mathrm{Var}(M_n) &= \mathrm{Var}\big( {\large\tfrac{1}{n}} (X_1 + \dots + X_n) \big) = \frac{1}{n^2} \, n\sigma^2 = \frac{1}{n} \sigma^2.
             \end{aligned}
             $$
             """,
             lk.gap(),
-            lk.aside(
-                r"""
+            r"""
+            For continuous $M_n$ (replacing the integral by $\sum$ for discrete $M_n$):
+
             $$
             \begin{aligned}
             \frac{\sigma^2}{n} = \mathrm{Var}(M_n) &= \int_{-\infty}^{\infty} (m - \mu)^2 f_{M_n}(m) \, dm\\
             &\ge \int_{|m - \mu| \ge \varepsilon} (m - \mu)^2 f_{M_n}(m) \, dm\\
-            &\ge \int_{|m - \mu| \ge \varepsilon} \varepsilon^2 f_{M_n}(m) \, dm = \varepsilon^2 P(|M_n - \mu| \ge \varepsilon)
+            &\ge \int_{|m - \mu| \ge \varepsilon} \varepsilon^2 f_{M_n}(m) \, dm = \varepsilon^2 P(|M_n - \mu| \ge \varepsilon).
             \end{aligned}
             $$
+
+            $$
+            \therefore \quad P(|M_n - \mu| \ge \varepsilon) \le \frac{1}{n} \frac{\sigma^2}{\varepsilon^2} \qquad \forall \varepsilon > 0, \ \forall n \ge 1.
+            $$
             """,
-                [(1, r"$\sum$ for discrete $M_n$")],
-                rows=3,
-            ),
-            lk.aside(
-                r"""
-                $$
-                \therefore \quad P(|M_n - \mu| \ge \varepsilon) \le \frac{1}{n} \frac{\sigma^2}{\varepsilon^2} \qquad \forall \varepsilon > 0, \ \forall n \ge 1
-                $$
-                """,
-                "Chebyshev's inequality",
-            ),
         ],
         title="of LLN",
     )
@@ -538,7 +550,7 @@ def _(Figure, Fraction, l_n, lk, math):
     _mu = _p
     _pmf = [math.comb(_n, _k) * float(_p) ** _k * float(1 - _p) ** (_n - _k) for _k in range(_n + 1)]
     _far = [abs(Fraction(_k, _n) - _mu) >= _eps for _k in range(_n + 1)]
-    _fig = Figure(figsize=(5.0, 2.4), layout="constrained")
+    _fig = Figure(figsize=(5.6, 2.4), layout="constrained")
     _ax = _fig.subplots()
     _top = 1.25 * max(_pmf)
     for _x in (float(_mu - _eps), float(_mu + _eps)):
@@ -548,16 +560,26 @@ def _(Figure, Fraction, l_n, lk, math):
         _ax.plot([_k / _n, _k / _n], [0, _pmf[_k]], color=lk.RED if _far[_k] else lk.BLUE, lw=_lw, solid_capstyle="butt")
     _ax.text(0.97, 0.92 * _top, r"$|m - \mu| \geq \varepsilon$", color=lk.RED, fontsize=13, ha="right", va="top")
     _ax.text(0.97, 0.7 * _top, r"$\mu = 1/6, \ \varepsilon = 0.1$", fontsize=12, ha="right", va="top")
-    _ax.set_xlim(-0.03, 1.03)
+    _ax.set_xlim(-0.06, 1.03)
     _ax.set_ylim(0, _top)
-    _ax.set_xticks([float(_mu - _eps), float(_mu), float(_mu + _eps), 1], [r"$\mu - \varepsilon$", r"$\mu$", r"$\mu + \varepsilon$", "$1$"])
+    _ax.set_xticks([float(_mu - _eps), float(_mu), float(_mu + _eps), 1], [r"$\mu-\varepsilon$", r"$\mu$", r"$\mu+\varepsilon$", "$1$"])
+    _ticks = _ax.get_xticklabels()
+    _ticks[0].set_ha("right")
+    _ticks[2].set_ha("left")
     _ax.set_yticks([])
     _ax.set_xlabel("$m$")
     _ax.tick_params(labelsize=12)
     for _s in ("top", "right", "left"):
         _ax.spines[_s].set_visible(False)
     _ax.text(0.36, 0.62 * max(_pmf), r"$f_{M_n}$", color=lk.BLUE, fontsize=12, ha="left", va="center")
-    lk.prose(lk.interactive(_fig, controls=[l_n]))
+    lk.prose(
+        lk.interactive(
+            _fig,
+            controls=[l_n],
+            caption=r"Sample mean $M_n$ for the indicator of rolling a 6 ($\mu = 1/6$)",
+            label="fig-lln-six",
+        )
+    )
     return
 
 
@@ -605,14 +627,15 @@ def _(Figure, d_n, lk, np):
             > $E[X^2] = {\large\tfrac{1}{6}} (1 + 4 + 9 + 16 + 25 + 36) = {\large\tfrac{91}{6}}$
 
             > $\Longrightarrow$ &nbsp; $\mathrm{Var}(X) = E[X^2] - E[X]^2 = {\large\tfrac{35}{12}}$
+
+            > $\Longrightarrow$ &nbsp; $P\underbrace{\big(|M_n - 3.5| \ge 0.5\big)}_{\mathclap{M_n \le 3 \text{ or } M_n \ge 4}} \le {\large\tfrac{1}{n}} {\large\tfrac{35}{3}}$
+
+            > > for $n = 100$: &nbsp; $P \le 12\%$; &nbsp; for $n = 1000$: &nbsp; $P \le 1.2\%$
             """,
-            lk.aside(
-                r"> $\Longrightarrow$ &nbsp; $P\big(\underbrace{|M_n - 3.5| \ge 0.5}_{M_n \le 3 \text{ or } M_n \ge 4}\big) \le {\large\tfrac{1}{n}} {\large\tfrac{35}{3}}$",
-                r"$n = 100$: &nbsp; $P \le 12\%$<br>$n = 1000$: &nbsp; $P \le 1.2\%$",
-            ),
             lk.interactive(_fig, controls=[d_n]),
         ],
-        title="fair die",
+        title="Fair Die",
+        label="ex-fair-die",
     )
     return
 

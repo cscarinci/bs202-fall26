@@ -47,31 +47,16 @@ def _(lk):
     # module: recap
     # recap: Poisson and gamma models
     lk.recap(
-        lk.aside(
-            r"$X = \#($<span class='lk-mark'>occurrences</span> in fixed interval $[0, t])$",
-            r"constant average rate $\lambda$<br>independent for disjoint intervals",
-        ),
+        r"$X = \#(\text{occurrences in fixed interval } [0, t])$, with constant average rate $\lambda$ and independent counts on disjoint intervals:",
         r"""
-        > $S_X = \{0, 1, 2, \dots\}$
-
-        > $f_X(x) = e^{-\lambda t} \, \dfrac{(\lambda t)^x}{x!}$ &nbsp; $\leadsto$ &nbsp; $\displaystyle\sum_{x=0}^{\infty} e^{-\lambda t} \, \frac{(\lambda t)^x}{x!} = e^{-\lambda t} e^{\lambda t} = 1$
+        > $S_X = \{0, 1, 2, \dots\}$, &nbsp; $f_X(x) = \mathrm{Pois}(\lambda t)(x) = e^{-\lambda t} \, \dfrac{(\lambda t)^x}{x!}$.
         """,
         lk.gap(),
-        r"$Y$ = length of interval until $r$ occurrences",
-        lk.aside(
-            r"> $\mk{S_Y = (0, +\infty)}$",
-            "continuous (not countable)",
-        ),
+        r"$Y$ = length of interval until $r$ occurrences:",
+        r"> $S_Y = (0, +\infty)$, which is continuous and not countable.",
+        title="Last time",
         topic="Poisson and gamma models",
     )
-    return
-
-
-@app.cell(hide_code=True)
-def _(lk):
-    # module: recap
-    # goals
-    lk.goals("Random variables with continuous state spaces", title="In this lecture")
     return
 
 
@@ -96,67 +81,17 @@ def _(lk):
     # module: continuous random variables
     # recall: discrete random variables, pmf and cdf
     lk.recall(
-        [
-            r"""
-            $X : S \longrightarrow \mathbb{R}$ discrete random variable
+        r"""
+        $X : S \longrightarrow \mathbb{R}$ discrete random variable
 
-            > if $S_X = \mathrm{Im}(X)$ is countable
-            """,
-            lk.aside(
-                r"> $\leadsto$ &nbsp; $P_X(A) = P(X \in A) = \displaystyle\sum_{x \in A \cap S_X} \mk{f_X(x)}$",
-                r"$f_X(x)$ = pmf<br>= $P(X = x)$",
-            ),
-            lk.aside(
-                r"> $\leadsto$ &nbsp; $\mk{F_X(x)} = P(X \leq x) = \displaystyle\sum_{y \in (-\infty, x] \cap S_X} f_X(y)$",
-                r"$F_X(x)$ = cdf",
-            ),
-            lk.aside(
-                r"> > $\Longrightarrow$ &nbsp; $f_X(x) = F_X(x) - F_X(\mk{x^-})$",
-                r"$x^-$ = first element in $S_X$<br>smaller than $x$",
-            ),
-        ]
-    )
-    return
+        > if $S_X = \mathrm{Im}(X)$ is countable
 
+        > $\leadsto$ &nbsp; $P_X(A) = P(X \in A) = \displaystyle\sum_{x \in A \cap S_X} f_X(x)$, where $f_X(x) = P(X = x)$ is the pmf
 
-@app.cell(hide_code=True)
-def _(lk):
-    # module: continuous random variables
-    # definition: continuous random variable, through its cdf
-    lk.definition(
-        [
-            r"""
-            A random variable $X : S \longrightarrow \mathbb{R}$ is **continuous** if
+        > $\leadsto$ &nbsp; $F_X(x) = P(X \leq x) = \displaystyle\sum_{y \in (-\infty, x] \cap S_X} f_X(y)$ is the cdf
 
-            > • &nbsp; $S_X$ is uncountable
-            """,
-            lk.aside(
-                r"> • &nbsp; there exists $\mk{F_X} : \mathbb{R} \longrightarrow \mathbb{R}$ continuous such that",
-                r"$F_X$ = cdf",
-            ),
-            lk.aside(
-                r"$$ P(X \leq x) = \mk{F_X(x)}. $$",
-                r"does not follow from the<br>assumption on $S_X$ only!",
-            ),
-        ],
-        label="def-continuous-cdf",
-    )
-    return
-
-
-@app.cell(hide_code=True)
-def _(lk):
-    # module: continuous random variables
-    # corollary: no point carries probability
-    lk.corollary(
-        [
-            lk.aside(
-                r"$X$ continuous random variable &nbsp; $\Longrightarrow$ &nbsp; $\mk{P(X = x) = 0}$ $\ \forall \, x \in \mathbb{R}$",
-                "no notion of pmf",
-            ),
-            r"<span class='lk-ghost'>$X$ continuous random variable &nbsp; </span>$\Longrightarrow$ &nbsp; $P(a \leq X \leq b) = F_X(b) - F_X(a)$",
-        ],
-        label="cor-no-pmf",
+        > > $\Longrightarrow$ &nbsp; $f_X(x) = F_X(x) - F_X(x^-)$, where $F_X(x^-) = \lim_{u \to x^-} F_X(u)$.
+        """
     )
     return
 
@@ -167,24 +102,41 @@ def _(lk):
     # definition: continuous random variable, through its pdf
     lk.definition(
         [
-            lk.aside(
-                r"A random variable $X : S \longrightarrow \mathbb{R}$ is **continuous** if",
-                "from now on: continuous = has a pdf",
-            ),
-            r"> • &nbsp; $S_X$ is uncountable",
-            lk.aside(
-                r"> • &nbsp; there exists $\mk{f_X} : \mathbb{R} \longrightarrow \mathbb{R}$ integrable such that",
-                r"$f_X$ = pdf (probability density function)",
-            ),
+            r"A random variable $X : S \longrightarrow \mathbb{R}$ is **continuous** if $S_X$ is uncountable and there exists an integrable function $f_X : \mathbb{R} \longrightarrow \mathbb{R}$ (its **probability density function**, or **pdf**) such that",
             r"""
             $$
             P(a \leq X \leq b) = \int_a^b f_X(x) \, dx = F_X(b) - F_X(a).
             $$
             """,
         ],
-        label="def-continuous-pdf",
+        label="def-continuous-cdf",
     )
     return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: continuous random variables
+    # corollary: continuous cdf and no point carries probability
+    lk.corollary(
+        [
+            r"For a continuous random variable $X$:",
+            r"> $\Longrightarrow$ &nbsp; its cdf $F_X(x) = \displaystyle\int_{-\infty}^x f_X(t) \, dt$ is continuous on $\mathbb{R}$,",
+            r"> $\Longrightarrow$ &nbsp; $P(X = x) = 0$ for all $x \in \mathbb{R}$,",
+            r"> $\Longrightarrow$ &nbsp; $P(a \leq X \leq b) = P(a < X < b) = F_X(b) - F_X(a)$.",
+        ],
+        label="cor-no-pmf",
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: continuous random variables
+    # consequence: no notion of pmf
+    lk.prose(r"$\leadsto$ &nbsp; because $P(X = x) = 0$ for every $x$, there is no notion of a pmf for a continuous random variable.")
+    return
+
 
 
 @app.cell(hide_code=True)
@@ -195,19 +147,19 @@ def _(lk):
         r"""
         $\leadsto$ &nbsp; $F_X : \mathbb{R} \longrightarrow \mathbb{R}$ must satisfy
 
-        > • &nbsp; $F_X(x_1) \leq F_X(x_2) \quad \forall \, x_1 \leq x_2$
+        > • &nbsp; $F_X(x_1) \leq F_X(x_2) \quad \forall \, x_1 \leq x_2$,
 
-        > • &nbsp; $\displaystyle\lim_{x \to -\infty} F_X(x) = 0$, &nbsp; $\displaystyle\lim_{x \to +\infty} F_X(x) = 1$
+        > • &nbsp; $\displaystyle\lim_{x \to -\infty} F_X(x) = 0$, &nbsp; $\displaystyle\lim_{x \to +\infty} F_X(x) = 1$.
 
         $\leadsto$ &nbsp; $f_X$ must satisfy
 
-        > • &nbsp; $f_X(x) \geq 0 \quad \forall \, x \in \mathbb{R}$
+        > • &nbsp; $f_X(x) \geq 0 \quad \forall \, x \in \mathbb{R}$,
 
-        > • &nbsp; $\displaystyle\int_{-\infty}^{+\infty} f_X(x) \, dx = 1$
+        > • &nbsp; $\displaystyle\int_{-\infty}^{+\infty} f_X(x) \, dx = 1$.
 
-        Given $F_X$ &nbsp; $\Longrightarrow$ &nbsp; $f_X(x) = \dfrac{d}{dx} F_X(x)$
+        Given $F_X$ &nbsp; $\Longrightarrow$ &nbsp; $f_X(x) = \dfrac{d}{dx} F_X(x)$.
 
-        Given $f_X$ &nbsp; $\Longrightarrow$ &nbsp; $F_X(x) = \displaystyle\int_{-\infty}^{x} f_X(u) \, du$
+        Given $f_X$ &nbsp; $\Longrightarrow$ &nbsp; $F_X(x) = \displaystyle\int_{-\infty}^{x} f_X(u) \, du$.
         """
     )
     return
@@ -224,12 +176,12 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk):
     # module: gamma distribution
-    # example: the gamma random variable of a Poisson process is continuous
-    lk.example(
+    # proposition: the gamma random variable of a Poisson process is continuous
+    lk.proposition(
         r"""
-        Given $X$ a Poisson random variable with average rate $\lambda$ over an interval $[0, t]$, the corresponding Gamma random variable $Y$ with average rate $\lambda$ and occurrence target $r$ is a continuous random variable!
+        Given a Poisson model with average rate $\lambda$, let $X \sim \mathrm{Pois}(\lambda t)$ be the number of occurrences on $[0, t]$. Then the waiting time $Y$ until $r$ occurrences is a continuous random variable.
         """,
-        label="ex-gamma-continuous",
+        label="prop-gamma-continuous",
     )
     return
 
@@ -240,17 +192,15 @@ def _(lk):
     # proof: the pdf of the gamma random variable
     lk.proof(
         [
-            lk.aside(
-                r"Note that $\mk{P(X \geq r) = P(Y \leq t)}$",
-                r"at least $r$ occurrences by length $t$<br>= at most length $t$ until $r$ occurrences",
-            ),
+            r"Note that $P(X \geq r) = P(Y \leq t)$:",
+            r"> $\leadsto$ &nbsp; at least $r$ occurrences by length $t$ = at most length $t$ until $r$ occurrences.",
             r"""
             $$
             \begin{aligned}
-            &\Longrightarrow \quad \sum_{x=r}^{\infty} e^{-\lambda t} \, \frac{(\lambda t)^x}{x!} = P(Y \leq t) = F_Y(t)\\[4pt]
-            &\Longrightarrow \quad f_Y(t) = \frac{d}{dt} \left( \sum_{x=r}^{\infty} e^{-\lambda t} \, \frac{(\lambda t)^x}{x!} \right) = \sum_{x=r}^{\infty} \lambda e^{-\lambda t} \left( -\frac{(\lambda t)^x}{x!} + \frac{(\lambda t)^{x-1}}{(x-1)!} \right)\\[4pt]
-            &\phantom{\Longrightarrow \quad f_Y(t)} = \lambda e^{-\lambda t} \left[ \sum_{x=r}^{\infty} \frac{(\lambda t)^{x-1}}{(x-1)!} - \sum_{x=r}^{\infty} \frac{(\lambda t)^x}{x!} \right]\\[4pt]
-            &\phantom{\Longrightarrow \quad f_Y(t)} = \lambda e^{-\lambda t} \, \frac{(\lambda t)^{r-1}}{(r-1)!} = \underbrace{\frac{\lambda^r t^{r-1}}{(r-1)!} \, e^{-\lambda t}}_{\mathrm{Gamma}(r, \lambda)(t)}.\\[22pt]
+            \Longrightarrow \quad F_Y(t) &= P(Y \leq t) = \sum_{x=r}^{\infty} e^{-\lambda t} \, \frac{(\lambda t)^x}{x!}, \qquad t > 0,\\[4pt]
+            \Longrightarrow \quad f_Y(t) &= \frac{d}{dt} \left( \sum_{x=r}^{\infty} e^{-\lambda t} \, \frac{(\lambda t)^x}{x!} \right) = \sum_{x=r}^{\infty} \lambda e^{-\lambda t} \left( -\frac{(\lambda t)^x}{x!} + \frac{(\lambda t)^{x-1}}{(x-1)!} \right)\\[4pt]
+            &= \lambda e^{-\lambda t} \left[ \sum_{x=r}^{\infty} \frac{(\lambda t)^{x-1}}{(x-1)!} - \sum_{x=r}^{\infty} \frac{(\lambda t)^x}{x!} \right]\\[4pt]
+            &= \lambda e^{-\lambda t} \, \frac{(\lambda t)^{r-1}}{(r-1)!} = \underbrace{\frac{\lambda^r t^{r-1}}{(r-1)!} \, e^{-\lambda t}}_{\mathrm{Gamma}(r, \lambda)(t)}, \qquad t > 0.
             \end{aligned}
             $$
             """,
@@ -265,11 +215,9 @@ def _(lk):
     # remark: the same derivation for the negative binomial and negative hypergeometric distributions
     lk.remark(
         [
-            r"Similarly, we can derive $NB(r, p)$ from $B(n, p)$ and $NHG(N, K, r)$ from $HG(N, K, n)$.",
-            lk.aside(
-                r"$$ P(X_n \geq r) = P(Y_r \leq n) $$",
-                r"at least $r$ Hs in $n$ flips<br>= at most $n$ flips until $r$ Hs",
-            ),
+            r"Similarly, we can derive $\mathrm{NBinom}(r, p)$ from $\mathrm{Binom}(n, p)$ and $\mathrm{NHG}(N, K, r)$ from $\mathrm{HG}(N, K, n)$ via",
+            r"$$ P(X_n \geq r) = P(Y_r \leq n) $$",
+            r"> $\leadsto$ &nbsp; at least $r$ $H$s in $n$ flips = at most $n$ flips until $r$ $H$s.",
         ]
     )
     return
@@ -325,8 +273,8 @@ def _(Figure, g_a, g_b, g_lam, g_r, lk, math, np):
     for _axx in (_ax, _cx):
         for _s in ("top", "right"):
             _axx.spines[_s].set_visible(False)
-        _axx.xaxis.set_major_formatter(lambda v, _p: f"{v:g}")
-        _axx.yaxis.set_major_formatter(lambda v, _p: f"{v:g}")
+        _axx.xaxis.set_major_formatter(lambda v, _p: f"${v:g}$")
+        _axx.yaxis.set_major_formatter(lambda v, _p: f"${v:g}$")
 
     lk.module(
         lk.definition(
@@ -361,22 +309,20 @@ def _(lk):
     lk.example(
         [
             r"""
-            Hyeonpung has 2 car accidents per month
+            Hyeonpung has 2 car accidents per month.
 
-            > $P(\text{1 car accident in less than } \underbrace{\text{10 days}}_{1/3 \text{ months}}) = \ ?\rule[-1.4em]{0pt}{0pt}$
+            > $P(\text{at least 1 accident in less than } \underbrace{\text{10 days}}_{\mathclap{1/3 \text{ months}}}) = \ ?\rule[-1.4em]{0pt}{0pt}$
 
-            > > $\leadsto$ &nbsp; $Y$ = time until 1 accident
+            > > $\leadsto$ &nbsp; $Y$ = time until the first accident
+
+            > > > $\Longrightarrow$ &nbsp; $f_Y(y) = \lambda e^{-\lambda y}$, the **exponential distribution** $\mathrm{Exp}(\lambda) = \mathrm{Gamma}(1, \lambda)$.
             """,
-            lk.aside(
-                r"> > > $\Longrightarrow$ &nbsp; $\mk{f_Y(y) = \lambda e^{-\lambda y}}$",
-                r"$\mathrm{Gamma}(1, \lambda) = \mathrm{Exp}(\lambda)$<br>(exponential distribution)",
-            ),
             r"""
             $$
             \begin{aligned}
             \underbrace{P(Y \leq 1/3)}_{F_Y(1/3)} &= \int_{0}^{1/3} \lambda e^{-\lambda y} \, dy\\[4pt]
             &= -e^{-\lambda y} \Big|_{0}^{1/3} = 1 - e^{-\lambda / 3}\\[4pt]
-            &= 1 - e^{-2/3} \approx 48.7\%
+            &= 1 - e^{-2/3} \approx 48.7\%.
             \end{aligned}
             $$
             """,
@@ -384,12 +330,11 @@ def _(lk):
             r"""
             $$
             \begin{aligned}
-            P\left( \begin{array}{c} \text{1 car accident in the 10 days after} \\ \text{20 days without accidents} \end{array} \right) &= \ ?\\[4pt]
-            &= P(Y \leq 1 \mid Y > 2/3)\\[4pt]
+            P\left( \begin{array}{c} \text{at least 1 accident in the 10 days after} \\ \text{20 days without accidents} \end{array} \right) &= P(Y \leq 1 \mid Y > 2/3)\\[4pt]
             &= \frac{P(2/3 < Y \leq 1)}{P(2/3 < Y)} = \frac{F_Y(1) - F_Y(2/3)}{1 - F_Y(2/3)}\\[4pt]
             &= \frac{(1 - e^{-\lambda}) - (1 - e^{-2\lambda/3})}{1 - (1 - e^{-2\lambda/3})}\\[4pt]
             &= \frac{e^{-2\lambda/3} - e^{-\lambda}}{e^{-2\lambda/3}} = 1 - e^{-\lambda/3}\\[4pt]
-            &= 1 - e^{-2/3} \approx 48.7\%
+            &= 1 - e^{-2/3} \approx 48.7\%.
             \end{aligned}
             $$
             """,
@@ -444,22 +389,14 @@ def _(Figure, lk, m_lam, m_s, m_t, np):
     for _sp in ("top", "right"):
         _ax.spines[_sp].set_visible(False)
 
-    lk.theorem(
+    lk.proposition(
         [
-            lk.aside(
-                r"The <span class='lk-mark'>exponential distribution</span> has no memory!",
-                r"gamma with $r = 1$",
-            ),
-            lk.aside(
-                r"> If $\mk{Y \sim \mathrm{Exp}(\lambda)}$, then",
-                r"$Y$ has $f_Y(y) = \mathrm{Exp}(\lambda)(y)$",
-            ),
-            lk.aside(
-                r"$$ P(Y \leq s + t \mid Y > s) = \mk{P(Y \leq t)}. $$",
-                r"the remaining waiting time does not depend<br>on how long we have already waited",
-            ),
+            r"The exponential distribution $\mathrm{Exp}(\lambda) = \mathrm{Gamma}(1, \lambda)$ has no memory:",
+            r"> If $Y \sim \mathrm{Exp}(\lambda)$, then",
+            r"$$ P(Y \leq s + t \mid Y > s) = P(Y \leq t). $$",
             lk.interactive(_fig, controls=[m_lam, m_s, m_t]),
         ],
+        title="Memoryless Property",
         label="thm-memoryless",
     )
     return
@@ -468,19 +405,28 @@ def _(Figure, lk, m_lam, m_s, m_t, np):
 @app.cell(hide_code=True)
 def _(lk):
     # module: exponential distribution
+    # consequence: interpretation of memorylessness
+    lk.prose(r"$\leadsto$ &nbsp; the remaining waiting time does not depend on how long we have already waited.")
+    return
+
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: exponential distribution
     # example: LED lightbulbs
     lk.example(
         [
-            lk.aside(
-                r"LED lightbulbs have failure rate of $\lambda = 0.2$ per year following an <span class='lk-mark'>exponential model</span>",
-                "approximately",
-            ),
+            r"LED lightbulbs approximately follow an exponential model with failure rate $\lambda = 0.2$ per year.",
             r"""
-            > $\Longrightarrow$ &nbsp; the probability of a failure in the next 3 months is independent of how long ago you bought the lightbulb!
+            > $\Longrightarrow$ &nbsp; the probability of a failure in the next 3 months is independent of how long ago you bought the lightbulb:
 
-            > > $P(Y \leq s + 1/4 \mid Y > s) = P(Y \leq 1/4)$
-
-            > > <span class='lk-ghost'>$P(Y \leq s + 1/4 \mid Y > s)$ </span>$= 1 - e^{-\lambda / 4} \approx 0.05$
+            $$
+            \begin{aligned}
+            P(Y \leq s + 1/4 \mid Y > s) &= P(Y \leq 1/4)\\[4pt]
+            &= 1 - e^{-\lambda / 4} \approx 0.05.
+            \end{aligned}
+            $$
             """,
         ],
         label="ex-lightbulbs",
@@ -496,7 +442,7 @@ def _(lk):
         r"""
         The negative binomial distribution with target $r = 1$ is also memoryless!
 
-        > $NB(1, p) = \mathrm{Geom}(p)$ is called the **geometric distribution**
+        > $\mathrm{NBinom}(1, p) = \mathrm{Geom}(p)$ is called the **geometric distribution**.
         """
     )
     return

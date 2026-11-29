@@ -44,29 +44,12 @@ def _(lk):
     # module: recap
     # recap
     lk.recap(
-        lk.aside(
-            r"$m_X(t) = E[e^{tX}]$, &nbsp; $\mk{K_X(t)} = \ln(m_X(t))$",
-            r"$K_X(t)$ = cumulant generating function",
-        ),
+        r"$m_X(t) = E[e^{tX}]$ and the cumulant generating function $K_X(t) = \ln(m_X(t))$:",
         r"""
-        > $\Longrightarrow$ &nbsp; $\begin{cases} E[X^k] = \dfrac{d^k}{dt^k} \Big|_{t=0} m_X(t)\\[10pt] E[(X - \mu_X)^k] = \dfrac{d^k}{dt^k} \Big|_{t=0} K_X(t) \quad (\text{for } k = 2, 3) \end{cases}$
+        > $\Longrightarrow$ &nbsp; $\left\{\begin{aligned} E[X^k] &= \dfrac{d^k}{dt^k} \Big|_{t=0} m_X(t),\\[10pt] E[(X - \mu_X)^k] &= \dfrac{d^k}{dt^k} \Big|_{t=0} K_X(t), \quad k = 2, 3. \end{aligned}\right.$
         """,
+        title="Last time",
         topic="Moments and the mgf",
-    )
-    return
-
-
-@app.cell(hide_code=True)
-def _(lk):
-    # module: recap
-    # goals
-    lk.goals(
-        r"""
-        Families of continuous random variables
-
-        $\leadsto$ &nbsp; uniform, beta, normal
-        """,
-        title="In this lecture",
     )
     return
 
@@ -93,10 +76,10 @@ def _(lk):
     # definition: uniform model
     lk.definition(
         r"""
-        A **uniform model** is a random experiment that
+        A **uniform model** on $(a, b)$ is a random experiment that
 
         1. consists of a single occurrence along $(a, b)$
-        2. the probability of any subinterval is proportional to its length (all equally likely)
+        2. assigns probability to any subinterval proportional to its length, so equal-length subintervals are equally likely
         3. measures the position of the occurrence
         """,
         label="def-uniform-model",
@@ -112,11 +95,11 @@ def _(lk):
         r"""
         $\leadsto$ &nbsp; a bakery is open from 9AM to 9PM, assuming sales are equally likely at any time
 
-        > $Y$ = time until sale &nbsp; $\leadsto$ &nbsp; $S_Y = (9, 21)$
+        > $Y$ = time of sale &nbsp; $\leadsto$ &nbsp; $S_Y = (9, 21)$
 
-        > > $\Longrightarrow$ &nbsp; $P(Y \leq y) = {\large\tfrac{y - 9}{21 - 9}} = {\large\tfrac{y - 9}{12}}$
+        > > $\Longrightarrow$ &nbsp; $P(Y \leq y) = {\large\tfrac{y - 9}{21 - 9}} = {\large\tfrac{y - 9}{12}}$, &nbsp; $y \in (9, 21)$
 
-        > > $\Longrightarrow$ &nbsp; $f_Y(y) = {\large\tfrac{1}{12}}$, $y \in (9, 21)$
+        > > $\Longrightarrow$ &nbsp; $f_Y(y) = {\large\tfrac{1}{12}}$, &nbsp; $y \in (9, 21)$
         """
     )
     return
@@ -128,15 +111,12 @@ def _(lk):
     # definition: uniform distribution
     lk.definition(
         [
-            r"A random variable $Y$ has **uniform distribution** over $[a, b]$ if its pdf is",
-            lk.aside(
-                r"""
-                $$
-                \mk{f_Y(y)} = \begin{cases} \dfrac{1}{b - a}, & y \in (a, b),\\[8pt] 0, & y \notin (a, b). \end{cases}
-                $$
-                """,
-                r"$= \mathrm{Unif}(a, b)(y)$",
-            ),
+            r"A random variable $Y$ has a **uniform distribution** on $(a, b)$ if its pdf is",
+            r"""
+            $$
+            f_Y(y) = \mathrm{Unif}(a, b)(y) = \begin{cases} \dfrac{1}{b - a}, & y \in (a, b),\\[8pt] 0, & y \notin (a, b). \end{cases}
+            $$
+            """,
         ],
         label="def-uniform",
     )
@@ -166,10 +146,10 @@ def _(Figure, lk):
     _ax.text(1, -0.14, "$a$", ha="center", va="top", fontsize=13)
     _ax.text(3, -0.14, "$b$", ha="center", va="top", fontsize=13)
     _ax.text(4.2, -0.14, "$y$", ha="center", va="top", fontsize=13)
-    lk.theorem(
+    lk.proposition(
         [
             r"""
-            Given $Y \sim \mathrm{Unif}(a, b)$
+            Given $Y \sim \mathrm{Unif}(a, b)$,
 
             $$
             E[Y] = \frac{a + b}{2}, \qquad \mathrm{Var}(Y) = \frac{(b - a)^2}{12}, \qquad \mathrm{Skew}(Y) = 0.
@@ -189,9 +169,10 @@ def _(lk):
     lk.proof(
         r"""
         $$
-        E[Y] = \int_a^b y \, \frac{1}{b - a} \, dy = \frac{y^2 / 2}{b - a} \, \Big|_a^b = \frac{1}{2} \, \frac{b^2 - a^2}{b - a} = \frac{a + b}{2}
+        E[Y] = \int_a^b y \, \frac{1}{b - a} \, dy = \frac{y^2 / 2}{b - a} \, \Big|_a^b = \frac{1}{2} \, \frac{b^2 - a^2}{b - a} = \frac{a + b}{2}.
         $$
-        """
+        """,
+        title="for the mean",
     )
     return
 
@@ -213,7 +194,7 @@ def _(lk):
         A **beta model** is a random experiment that
 
         1. consists of a fixed number $n$ of occurrences along a unit interval $(0, 1)$
-        2. each occurrence being independent and following a uniform model on $(0, 1)$
+        2. has each occurrence independent and following a uniform model on $(0, 1)$
         3. measures the position $Y$ of the $r$th occurrence
         """,
         label="def-beta-model",
@@ -228,30 +209,29 @@ def _(lk):
     lk.prose(
         r"""
         $\leadsto$ &nbsp; a bakery sells 10 cakes in one shift
-        """,
-        lk.aside(
-            r"> $Y$ = <span class='lk-mark'>time</span> until sale of the 3rd cake (assuming sales are equally likely at any time)",
-            "in shifts",
-        ),
-        r"""
+
+        > $Y$ = time in shifts until sale of the 3rd cake, assuming sales are equally likely at any time
+
         > > $\Longrightarrow$ &nbsp; $S_Y = (0, 1)$
         """,
         lk.gap(),
         r"""
         $f_Y(y) = \ ?$
-        """,
-        lk.aside(
-            r"> Let $X = \#(\text{cakes sold in } \mk{y} \text{ shifts})$",
-            r"$y \in (0, 1)$",
-        ),
-        r"""
-        > > (2) &nbsp; $\Longrightarrow$ &nbsp; each sale happens in $(0, y)$ with probability $y$
 
-        > > <span class='lk-ghost'>(2) &nbsp; </span>$\Longrightarrow$ &nbsp; $X \sim \mathrm{Binom}(10, y)$
+        > Let $X = \#(\text{cakes sold in } y \text{ shifts})$, for $y \in (0, 1)$
 
-        > > <span class='lk-ghost'>(2) &nbsp; </span>$\Longrightarrow$ &nbsp; $\displaystyle P(Y \leq y) = P(X \geq 3) = \sum_{x=3}^{10} \binom{10}{x} y^x (1 - y)^{10 - x}$
+        > > By (2), each sale happens in $(0, y)$ with probability $y$, so $X \sim \mathrm{Binom}(10, y)$ and
 
-        > > <span style='white-space: nowrap'><span class='lk-ghost'>(2)&nbsp;&nbsp;&nbsp;</span>$\displaystyle\begin{aligned} \Longrightarrow\enspace f_Y(y) &= \frac{d}{dy} \left[ \sum_{x=3}^{10} \binom{10}{x} y^x (1 - y)^{10 - x} \right]\\[4pt] &= \sum_{x=3}^{10} \underbrace{\binom{10}{x} x}_{10 \binom{9}{x - 1}} y^{x - 1} (1 - y)^{10 - x} - \sum_{x=3}^{9} \underbrace{\binom{10}{x} (10 - x)}_{10 \binom{9}{x}, \ x \neq 10} y^x (1 - y)^{9 - x}\\[4pt] &= 10 \left[ \sum_{x=3}^{10} \binom{9}{x - 1} y^{x - 1} (1 - y)^{10 - x} - \sum_{x=3}^{9} \binom{9}{x} y^x (1 - y)^{9 - x} \right]\\[4pt] &= 10 \left[ \sum_{\tilde{x}=2}^{9} \binom{9}{\tilde{x}} y^{\tilde{x}} (1 - y)^{9 - \tilde{x}} - \sum_{x=3}^{9} \binom{9}{x} y^x (1 - y)^{9 - x} \right]\\[4pt] &= 10 \binom{9}{2} y^2 (1 - y)^7 = n \binom{n - 1}{r - 1} y^{r - 1} (1 - y)^{n - r}, \quad y \in (0, 1) \end{aligned}$</span>
+        $$
+        \begin{aligned}
+        P(Y \leq y) &= P(X \geq 3) = \sum_{x=3}^{10} \binom{10}{x} y^x (1 - y)^{10 - x},\\[8pt]
+        f_Y(y) &= \frac{d}{dy} \left[ \sum_{x=3}^{10} \binom{10}{x} y^x (1 - y)^{10 - x} \right]\\[4pt]
+        &= \sum_{x=3}^{10} \underbrace{\binom{10}{x} x}_{10 \binom{9}{x - 1}} y^{x - 1} (1 - y)^{10 - x} - \sum_{x=3}^{9} \underbrace{\binom{10}{x} (10 - x)}_{10 \binom{9}{x}, \ x \neq 10} y^x (1 - y)^{9 - x}\\[4pt]
+        &= 10 \left[ \sum_{x=3}^{10} \binom{9}{x - 1} y^{x - 1} (1 - y)^{10 - x} - \sum_{x=3}^{9} \binom{9}{x} y^x (1 - y)^{9 - x} \right]\\[4pt]
+        &= 10 \left[ \sum_{\tilde{x}=2}^{9} \binom{9}{\tilde{x}} y^{\tilde{x}} (1 - y)^{9 - \tilde{x}} - \sum_{x=3}^{9} \binom{9}{x} y^x (1 - y)^{9 - x} \right]\\[4pt]
+        &= 10 \binom{9}{2} y^2 (1 - y)^7 = n \binom{n - 1}{r - 1} y^{r - 1} (1 - y)^{n - r}, \quad y \in (0, 1).
+        \end{aligned}
+        $$
         """,
     )
     return
@@ -262,11 +242,12 @@ def _(lk):
     # module: beta
     # remark: r and n - r + 1
     lk.remark(
-        r"""
-        <span class="lk-tab" style="--lk-tab: 4.6em">$r$</span>= target occurrence counting from the start
-
-        <span class="lk-tab" style="--lk-tab: 4.6em">$n - r + 1$</span>= target occurrence counting from the end
-        """
+        lk.rows(
+            [
+                (r"$r$", "=", "target occurrence counting from the start"),
+                (r"$n - r + 1$", "=", "target occurrence counting from the end"),
+            ]
+        )
     )
     return
 
@@ -332,18 +313,13 @@ def _(b_n, b_r, b_y, beta_scene, lk):
     lk.module(
         lk.definition(
             [
-                lk.aside(
-                    r"A random variable $Y$ has a **beta distribution** with parameters $\mk{\alpha}$ and $\mk{\beta}$ if its pdf is",
-                    r"$\alpha = r$, counting from start<br>$\beta = n - r + 1$, counting from end",
-                ),
-                lk.aside(
-                    r"""
-                    $$
-                    \mk{f_Y(y)} = \frac{(\alpha + \beta - 1)!}{(\alpha - 1)! \, (\beta - 1)!} \, y^{\alpha - 1} (1 - y)^{\beta - 1}, \quad y \in (0, 1), \quad \alpha, \beta > 0.
-                    $$
-                    """,
-                    r"$= \mathrm{Beta}(\alpha, \beta)(y)$<br>$(k - 1)! = \Gamma(k)$ for non-integer $k$ (L11)",
-                ),
+                r"A random variable $Y$ has a **beta distribution** with parameters $\alpha, \beta > 0$ if its pdf is",
+                r"""
+                $$
+                f_Y(y) = \mathrm{Beta}(\alpha, \beta)(y) = \begin{cases} \dfrac{\Gamma(\alpha + \beta)}{\Gamma(\alpha) \, \Gamma(\beta)} \, y^{\alpha - 1} (1 - y)^{\beta - 1}, & y \in (0, 1),\\[10pt] 0, & \text{otherwise.} \end{cases}
+                $$
+                """,
+                r"In the beta model, $\alpha = r$ and $\beta = n - r + 1$.",
             ],
             label="def-beta",
         ),
@@ -358,27 +334,26 @@ def _(lk):
     # example: the bakery, first cake within 2 hours
     lk.example(
         [
-            lk.aside(
-                r"Bakery sells 10 cakes in <span class='lk-mark'>12 hours</span>",
-                "one shift",
-            ),
             r"""
+            A bakery sells 10 cakes in one 12-hour shift.
+
             > $P(\text{sells 1st cake within 2 hours from opening}) = \ ?$
             """,
             lk.gap(),
-            lk.aside(
-                r"$Y$ = <span class='lk-mark'>time</span> until sale of 1st cake $\sim \mathrm{Beta}(1, 10)$",
-                r"measured in shifts",
-            ),
             r"""
-            > $\Longrightarrow$ &nbsp; $f_Y(y) = {\large\tfrac{10!}{0! \, 9!}} \, y^0 (1 - y)^9 = 10 (1 - y)^9$
+            Let $Y$ be the time until sale of the 1st cake, measured in shifts, so $Y \sim \mathrm{Beta}(1, 10)$:
+
+            > $\Longrightarrow$ &nbsp; $f_Y(y) = {\large\tfrac{10!}{0! \, 9!}} \, y^0 (1 - y)^9 = 10 (1 - y)^9$.
+
+            $$
+            \begin{aligned}
+            P(Y \leq 1/6) &= \int_0^{1/6} 10 (1 - y)^9 \, dy = -(1 - y)^{10} \, \Big|_0^{1/6} && (\text{2 h} = 1/6\text{ shift})\\[4pt]
+            &= 1 - (1 - 1/6)^{10} \approx 0.84,\\[8pt]
+            P(Y \leq 1/12) &\approx 0.58, && (\text{1 h})\\[4pt]
+            P(Y \leq 1/24) &\approx 0.35. && (\text{30 min})
+            \end{aligned}
+            $$
             """,
-            lk.aside(
-                r"> $\displaystyle\begin{alignedat}{2} \Longrightarrow\kern0.85em & P(Y \leq \mk{1/6}) && {}= \int_0^{1/6} 10 (1 - y)^9 \, dy = -(1 - y)^{10} \, \Big|_0^{1/6}\\[4pt] & && {}= 1 - (1 - 1/6)^{10} \approx 0.84\\[8pt] & P(Y \leq 1/12) && {}\approx 0.58\\[4pt] & P(Y \leq 1/24) && {}\approx 0.35 \end{alignedat}$",
-                r"1 shift = 12 hours<br>1/6 shifts = 2 hours",
-                rows=4,
-                at=1,
-            ),
         ],
         label="ex-bakery",
     )
@@ -393,7 +368,7 @@ def _(lk):
         r"""
         If $\tilde{Y}$ is the location of the $r$th point out of $n$ in $(a, b)$
 
-        > $\Longrightarrow$ &nbsp; $f_{\tilde{Y}}(\tilde{y}) = {\large\tfrac{1}{b - a}} \, \mathrm{Beta}(r, n - r + 1) \left( {\large\tfrac{\tilde{y} - a}{b - a}} \right)$
+        > $\Longrightarrow$ &nbsp; $f_{\tilde{Y}}(\tilde{y}) = {\large\tfrac{1}{b - a}} \, \mathrm{Beta}(r, n - r + 1) \left( {\large\tfrac{\tilde{y} - a}{b - a}} \right)$.
         """
     )
     return
@@ -403,17 +378,14 @@ def _(lk):
 def _(lk):
     # module: beta
     # theorem: mean, variance and skewness of the beta distribution
-    lk.theorem(
+    lk.proposition(
         [
-            lk.aside(
-                r"Given $Y \sim \mathrm{Beta}(\alpha, \beta)$",
-                r"$\alpha = r$, $\beta = n - r + 1$",
-            ),
+            r"Given $Y \sim \mathrm{Beta}(\alpha, \beta)$, writing $\alpha = r$ and $\beta = n - r + 1$:",
             r"""
             $$
             \begin{aligned}
-            E[Y] &= \frac{\alpha}{\alpha + \beta} = \frac{r}{n + 1}\\[12pt]
-            \mathrm{Var}(Y) &= \frac{\alpha \beta}{(\alpha + \beta)^2 (\alpha + \beta + 1)} = \frac{r (n - r + 1)}{(n + 1)^2 (n + 2)}\\[12pt]
+            E[Y] &= \frac{\alpha}{\alpha + \beta} = \frac{r}{n + 1},\\[12pt]
+            \mathrm{Var}(Y) &= \frac{\alpha \beta}{(\alpha + \beta)^2 (\alpha + \beta + 1)} = \frac{r (n - r + 1)}{(n + 1)^2 (n + 2)},\\[12pt]
             \mathrm{Skew}(Y) &= \frac{2 (\beta - \alpha) \sqrt{\alpha + \beta + 1}}{(\alpha + \beta + 2) \sqrt{\alpha \beta}} = \frac{2 (n + 1 - 2r) \sqrt{n + 2}}{(n + 3) \sqrt{r (n - r + 1)}}.
             \end{aligned}
             $$
@@ -450,9 +422,9 @@ def _(lk):
         r"""
         A **normal model** is a random experiment that
 
-        1. consists of a large number $n \to \infty$ of occurrences along a large interval of radius $\ell \to \infty$,<br>with fixed center $\mu$ and a fixed ratio $\ell^2 / n = \sigma^2$
-        2. the location of each occurrence being independent and following a uniform distribution on $(\mu - \ell, \mu + \ell)$
-        3. measures the location $X$ of the middle occurrence $m = {\large\tfrac{n + 1}{2}}$ (we can assume $n$ is odd)<br>in the limit $n \to \infty$ (with $\ell^2 / n = \sigma^2$)
+        1. consists of a large number $n \to \infty$ of occurrences along a large interval of radius $\ell \to \infty$, with fixed center $\mu$ and fixed ratio $\ell^2 / n = \sigma^2$
+        2. has each occurrence independent and uniform on $(\mu - \ell, \mu + \ell)$
+        3. measures the location $X$ of the middle occurrence $m = {\large\tfrac{n + 1}{2}}$, with $n$ odd, in the limit $n \to \infty$ at fixed $\ell^2 / n = \sigma^2$
         """,
         label="def-gaussian-model",
     )
@@ -496,7 +468,7 @@ def _(Figure, g_m, lk, math, np):
         \Longrightarrow \quad f_X(x) &= \lim_{\substack{m \to \infty\\ \ell^2 / n = \sigma^2}} \frac{1}{2\ell} \, \mathrm{Beta}(m, m) \left( \frac{1}{2} + \frac{x - \mu}{2\ell} \right)\\[4pt]
         &= \lim_{\substack{m \to \infty\\ \ell^2 / n = \sigma^2}} \frac{1}{2\ell} \, \frac{(2m - 1)!}{(m - 1)! \, (m - 1)!} \left( \frac{1}{2} + \frac{x - \mu}{2\ell} \right)^{m - 1} \left( \frac{1}{2} - \frac{x - \mu}{2\ell} \right)^{m - 1}\\[4pt]
         &= \lim_{\substack{m \to \infty\\ \ell^2 / n = \sigma^2}} \underbrace{\frac{1}{2\ell} \, m \binom{2m - 1}{m - 1} \frac{1}{4^{m - 1}}}_{\textstyle \longrightarrow {\large\tfrac{1}{\sqrt{2\pi\sigma^2}}}} \, \underbrace{\left( 1 - \frac{(x - \mu)^2}{\ell^2} \right)^{m - 1}}_{\textstyle \longrightarrow \exp\left( -\frac{(x - \mu)^2}{2\sigma^2} \right)}\\[4pt]
-        &= \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left( -\frac{(x - \mu)^2}{2\sigma^2} \right)
+        &= \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left( -\frac{(x - \mu)^2}{2\sigma^2} \right).
         \end{aligned}
         $$
         """,
@@ -511,15 +483,12 @@ def _(lk):
     # definition: normal distribution
     lk.definition(
         [
-            r"A random variable $X$ has **normal distribution** with mean $\mu$ and variance $\sigma^2$ if its pdf is",
-            lk.aside(
-                r"""
-                $$
-                \mk{f_X(x)} = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left( -\frac{(x - \mu)^2}{2\sigma^2} \right), \quad x \in (-\infty, +\infty).
-                $$
-                """,
-                r"$= \mathcal{N}(\mu, \sigma^2)(x)$",
-            ),
+            r"A random variable $X$ has a **Gaussian (normal) distribution** with mean $\mu \in \mathbb{R}$ and variance $\sigma^2$, where $\sigma > 0$, if its pdf is",
+            r"""
+            $$
+            f_X(x) = \mathcal{N}(\mu, \sigma^2)(x) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left( -\frac{(x - \mu)^2}{2\sigma^2} \right), \quad x \in (-\infty, +\infty).
+            $$
+            """,
         ],
         label="def-gaussian",
     )
@@ -530,12 +499,12 @@ def _(lk):
 def _(lk):
     # module: normal
     # theorem: mean, variance and skewness of the normal distribution
-    lk.theorem(
+    lk.proposition(
         r"""
-        $X \sim \mathcal{N}(\mu, \sigma^2)$
+        Given $X \sim \mathcal{N}(\mu, \sigma^2)$,
 
         $$
-        E[X] = \mu, \qquad \mathrm{Var}(X) = \sigma^2, \qquad \mathrm{Skew}(X) = 0
+        E[X] = \mu, \qquad \mathrm{Var}(X) = \sigma^2, \qquad \mathrm{Skew}(X) = 0.
         $$
         """,
         label="thm-gaussian-moments",

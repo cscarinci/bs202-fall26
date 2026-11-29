@@ -72,45 +72,29 @@ def _(lk):
     # module: recap
     # recap
     lk.recap(
+        r"$X_1,\dots,X_n\sim f_X$ iid with unknown parameter $\theta$, and estimator $\hat\theta_n=u(X_1,\dots,X_n)$:",
         r"""
-        Estimators, bias, SE, and MSE
-
-        $X_1,\dots,X_n\sim f_X$ iid with unknown parameter $\theta$
-
-        $\hat\theta_n=u(X_1,\dots,X_n)$ estimator for $\theta$
+        $$
+        \begin{aligned}
+        \mathrm{Bias}(\hat\theta_n) &= E[\hat\theta_n-\theta], && (\text{expected error})\\[6pt]
+        \mathrm{SE}(\hat\theta_n) &= \sqrt{\mathrm{Var}(\hat\theta_n)}, && (\text{typical error range for unbiased estimators})\\[6pt]
+        \mathrm{MSE}(\hat\theta_n) &= E\big[(\hat\theta_n-\theta)^2\big]=\mathrm{Bias}(\hat\theta_n)^2+\mathrm{SE}(\hat\theta_n)^2. && (\text{square of typical error range for any estimator})
+        \end{aligned}
+        $$
         """,
-        lk.aside(r"> $\leadsto$ &nbsp; $\mathrm{Bias}(\hat\theta_n)=E[\hat\theta_n-\theta]$", "expected error"),
-        lk.aside(r"> $\leadsto$ &nbsp; $\mathrm{SE}(\hat\theta_n)=\sqrt{\mathrm{Var}(\hat\theta_n)}$", "typical error range<br>for unbiased estimators"),
-        lk.aside(r"> $\leadsto$ &nbsp; $\mathrm{MSE}(\hat\theta_n)=E\big[(\hat\theta_n-\theta)^2\big]$", "square of typical error<br>range for any estimator"),
         r"""
-        > <span class="lk-ghost">$\leadsto$ &nbsp; $\mathrm{MSE}(\hat\theta_n)$</span>$=\mathrm{Bias}(\hat\theta_n)^2+\mathrm{SE}(\hat\theta_n)^2$
+        If $\mathrm{Bias}(\hat\theta_n)\to 0$ and $\mathrm{SE}(\hat\theta_n)\to 0$ as $n\to\infty$ $\big(\!\Longleftrightarrow\ \mathrm{MSE}(\hat\theta_n)\to 0\big)$, then
 
-        If $\mathrm{Bias}(\hat\theta_n)\to0$, $\mathrm{SE}(\hat\theta_n)\to0$ for $n\to\infty$ $\big(\!\Longleftrightarrow\ \mathrm{MSE}(\hat\theta_n)\to0\text{ for }n\to\infty\big)$, then
+        $$
+        P\big(|\hat\theta_n-\theta|\ge\varepsilon\big)\longrightarrow 0 \;\text{ as }\; n\to\infty \qquad \forall\,\varepsilon>0.
+        $$
 
-        > $P\big(|\hat\theta_n-\theta|\ge\varepsilon\big)\longrightarrow0$ &nbsp; as $n\to\infty$ &nbsp; $\forall\varepsilon>0$
+        > $\leadsto$ &nbsp; $\hat\theta_n$ has arbitrarily large probability of being arbitrarily close to $\theta$ for sufficiently large sample size $n$
 
-        > > $\leadsto$ &nbsp; $\hat\theta_n$ has arbitrarily large probability of being arbitrarily close to $\theta$<br><span class="lk-ghost">$\leadsto$ &nbsp;</span>for sufficiently large sample size $n$
+        > $\leadsto$ &nbsp; $\hat\theta_n$ is a **consistent estimator** for $\theta$ (a good estimator!)
         """,
-        lk.aside(
-            r"> $\leadsto$ &nbsp; $\hat\theta_n$ is a <span class='lk-mark'>consistent estimator</span> for $\theta$",
-            "a good estimator!",
-        ),
         title="Last time",
-    )
-    return
-
-
-@app.cell(hide_code=True)
-def _(lk):
-    # module: recap
-    # goals
-    lk.goals(
-        r"""
-        For fixed $n$, how close and with what probability?
-
-        > $\leadsto$ &nbsp; confidence intervals for $\theta$
-        """,
-        title="In this lecture",
+        topic="Estimators, bias, SE, and MSE",
     )
     return
 
@@ -119,90 +103,85 @@ def _(lk):
 def _(lk):
     # module: recap
     # references
-    lk.references("WMS 8.5–8.7")
+    lk.references("WMS 8.5-8.7")
     return
 
 
 @app.cell(hide_code=True)
 def _(lk):
-    # module: confidence intervals
+    # module: exact ci
     # section
-    lk.section("Confidence intervals")
+    lk.section("Confidence intervals for a normal mean")
     return
 
 
 @app.cell(hide_code=True)
 def _(interval, lk, m4):
-    # module: confidence intervals
+    # module: exact ci
     # example: midterm scores, the interval around mu and the interval around M_4
+    _lo, _hi = m4.value - 19.6, m4.value + 19.6
+    _hit = "yes" if _lo <= 50 <= _hi else "no"
     lk.example(
         [
             r"""
-            Midterm scores $X\sim\mathcal N(\mu,20^2)$, $\mu$ unknown
+            Midterm scores $X\sim\mathcal N(\mu,20^2)$, $\mu$ unknown.
 
-            > $\leadsto$ &nbsp; given 4 scores $X_1=30$, $X_2=54$, $X_3=62$, $X_4=78$ &nbsp; $\Longrightarrow$ &nbsp; $M_4=56$
+            > Given 4 scores $X_1=30$, $X_2=54$, $X_3=62$, $X_4=78$ &nbsp; $\Longrightarrow$ &nbsp; $M_4=56$.
 
-            > $\leadsto$ &nbsp; how close is $M_4$ to $\mu$? with what probability?
+            > How close is $M_4$ to $\mu$, and with what probability?
 
-            $M_4=\dfrac{X_1+X_2+X_3+X_4}{4}\sim\mathcal N\Big(\mu,\underbrace{\dfrac{20^2}{4}}_{\footnotesize 10^2=\mathrm{SE}(M_4)^2}\Big)$
-            """,
-            lk.aside(
-                r"> $\Longrightarrow$ &nbsp; $Z_4=\dfrac{M_4-\mu}{\mathrm{SE}(M_4)}\sim\mathcal N(0,1)$",
-                r"since $X$ is normal",
-            ),
-            r"""
-            > $\Longrightarrow$ &nbsp; $P\big(|M_4-\mu|\le \overbrace{\underbrace{z\,\mathrm{SE}(M_4)}_{\footnotesize\text{error threshold}}}^{\footnotesize\varepsilon}\big)=P(|Z_4|\le z)=\underbrace{\Phi(z)-\Phi(-z)}_{\footnotesize\text{confidence level}}=1-\alpha$
+            $M_4=\dfrac{X_1+X_2+X_3+X_4}{4}\sim\mathcal N\Big(\mu,\underbrace{\dfrac{20^2}{4}}_{\mathclap{\footnotesize 10^2=\mathrm{SE}(M_4)^2}}\Big)$
 
-            > $\Longrightarrow$ &nbsp; $M_4$ is within $\varepsilon=z\,\mathrm{SE}(M_4)$ from $\mu$ with probability $1-\alpha=\underbrace{\Phi(z)-\Phi(-z)}_{\footnotesize 2\Phi(z)-1}$
+            > $\Longrightarrow$ &nbsp; since $X$ is normal, $Z_4=\dfrac{M_4-\mu}{\mathrm{SE}(M_4)}\sim\mathcal N(0,1)$
+
+            For any $z > 0$, setting the **error threshold** $\varepsilon = z\,\mathrm{SE}(M_4)$ and **confidence level** $1-\alpha = \Phi(z) - \Phi(-z) = 2\Phi(z) - 1$:
 
             $$
-            \Longrightarrow\quad\underbrace{1-\alpha}_{\footnotesize\text{found}}\text{ chance of }M_4\in\big[\mu-\underbrace{\varepsilon}_{\footnotesize\text{given}},\,\mu+\underbrace{\varepsilon}_{\footnotesize\text{given}}\big]
+            \begin{aligned}
+            1-\alpha = P(|Z_4|\le z)
+            &= P\big(|M_4-\mu|\le\varepsilon\big) \\
+            &= P\big(M_4\in[\mu-\varepsilon,\,\mu+\varepsilon]\big) \\
+            &= P\big(\mu\in[M_4-\varepsilon,\,M_4+\varepsilon]\big).
+            \end{aligned}
             $$
 
-            <span class="lk-turn">$\leftrightsquigarrow$</span>
+            **Given $\varepsilon = 20$**, so $z = 2$:
 
-            $$
-            \big[M_4-\underbrace{\varepsilon}_{\footnotesize\text{found}},\,M_4+\underbrace{\varepsilon}_{\footnotesize\text{found}}\big]\ni\mu\text{ with confidence level }\underbrace{1-\alpha}_{\footnotesize\text{given}}.
-            $$
+            > $\Longrightarrow$ &nbsp; $1-\alpha = 2\Phi(2)-1 \approx 95.4\%$ chance that $M_4\in[\mu-20,\,\mu+20]$.
 
-            $\varepsilon=20$ &nbsp; $\Longrightarrow$ &nbsp; $1-\alpha=2\Phi(z)-1=2\Phi(2)-1\approx95.4\%$
-
-            <span class="lk-ghost">$\varepsilon=20$ &nbsp;</span>$\Longrightarrow$ &nbsp; $95.4\%$ chance of $M_4\in[\mu-20,\mu+20]$
-
-            <span class="lk-ghost">$\varepsilon=20$ &nbsp; $\Longrightarrow$ &nbsp;</span>$\leadsto$ &nbsp; $M_4=56$ … is it close?
-
-            <span class="lk-ghost">$\varepsilon=20$ &nbsp; $\Longrightarrow$ &nbsp;</span>$\leadsto$ &nbsp; doesn't help us locate $\mu$ …
+            > $\leadsto$ &nbsp; Observing $M_4=56$ alone doesn't locate $\mu$ from $[\mu-20,\mu+20]$.
             """,
             lk.figure(interval("mu"), caption=r"$P\big(M_4\in[\mu-\varepsilon,\mu+\varepsilon]\big)=1-\alpha$"),
             lk.gap(),
             r"""
-            $1-\alpha=95\%$ &nbsp; $\Longrightarrow$ &nbsp; $\varepsilon=\Phi^{-1}(1-\alpha/2)\,\mathrm{SE}(M_4)=10\,\Phi^{-1}(0.975)\approx19.6$
+            **Given $1-\alpha = 95\%$:**
 
-            <span class="lk-ghost">$1-\alpha=95\%$ &nbsp;</span>$\Longrightarrow$ &nbsp; $[M_4-19.6,M_4+19.6]\ni\mu$ with $95\%$ confidence
+            > $\Longrightarrow$ &nbsp; $\varepsilon = \Phi^{-1}(1-\alpha/2)\,\mathrm{SE}(M_4) = 10\,\Phi^{-1}(0.975) \approx 19.6$.
 
-            <span class="lk-ghost">$1-\alpha=95\%$ &nbsp; $\Longrightarrow$ &nbsp;</span>$\leadsto$ &nbsp; $M_4=56$ &nbsp; $\Longrightarrow$ &nbsp; $[36.4,75.6]\ni\mu$ at $95\%$ confidence level
+            > $\Longrightarrow$ &nbsp; $P\big(\mu\in[M_4-19.6,\,M_4+19.6]\big) = 95\%$.
 
-            <span class="lk-ghost">$1-\alpha=95\%$ &nbsp; $\Longrightarrow$ &nbsp;</span>$\leadsto$ &nbsp; gives us a range expected to contain $\mu$ at a desired level
+            > $\leadsto$ &nbsp; With $M_4 = 56$, $[36.4,\,75.6]$ is a $95\%$ confidence interval for $\mu$.
             """,
             lk.interactive(
                 interval("M4", m4=m4.value),
                 controls=[m4],
-                caption=r"$P\big([M_4-\varepsilon,M_4+\varepsilon]\ni\mu\big)=1-\alpha$",
+                readout=lk.table([(r"$[M_4-19.6,\,M_4+19.6]$", rf"$[{_lo:.1f},\,{_hi:.1f}]$"), (r"contains $\mu=50$?", _hit)]),
+                caption=r"$P\big(\mu\in[M_4-\varepsilon,M_4+\varepsilon]\big)=1-\alpha$",
             ),
-        ]
+        ],
+        label="ex-midterm-ci",
     )
     return
 
 
 @app.cell(hide_code=True)
 def _(lk):
-    # module: confidence intervals
+    # module: exact ci
     # remark: different data, different interval
     lk.remark(
         r"""
-        For different sample data $X_i=x_i$ we have different sample mean $M_4=m_4$
-
-        > $\Longrightarrow$ &nbsp; different interval $[m_4-\varepsilon,m_4+\varepsilon]$ at same confidence level $1-\alpha$
+        Different sample data $X_i=x_i$ give a different sample mean $M_4=m_4$,
+        and hence a different realized interval $[m_4-\varepsilon,m_4+\varepsilon]$ at the same confidence level $1-\alpha$.
         """
     )
     return
@@ -210,14 +189,15 @@ def _(lk):
 
 @app.cell(hide_code=True)
 def _(lk):
-    # module: confidence intervals
+    # module: exact ci
     # definition: confidence interval
     lk.definition(
         r"""
-        Given $X_1,\dots,X_n\sim f_X$ iid with unknown parameter $\theta$,<br>a **confidence interval** for $\theta$ at level $1-\alpha$ is a pair of statistics
+        Given $X_1,\dots,X_n\sim f_X$ iid with unknown parameter $\theta$,
+        a **confidence interval** for $\theta$ at level $1-\alpha$ is a pair of statistics
 
         $$
-        L_n=\ell(X_1,\dots,X_n),\quad U_n=u(X_1,\dots,X_n),
+        L_n=\ell(X_1,\dots,X_n),\quad U_n=u(X_1,\dots,X_n)
         $$
 
         such that
@@ -233,37 +213,45 @@ def _(lk):
 
 @app.cell(hide_code=True)
 def _(lk):
-    # module: confidence intervals
+    # module: exact ci
     # example: midterm scores, L_4 and U_4
     lk.example(
         r"""
-        $X_1,\dots,X_4\sim\mathcal N(\mu,20^2)$
+        For $X_1,\dots,X_4\sim\mathcal N(\mu,20^2)$:
 
-        > $\Longrightarrow$ &nbsp; $L_4=M_4-z\,\mathrm{SE}(M_4)$, &nbsp; $U_4=M_4+z\,\overbrace{\mathrm{SE}(M_4)}^{\footnotesize\sigma/\sqrt n=20/2=10}$
+        $$
+        L_4=M_4-z_{1-\alpha/2}\,\mathrm{SE}(M_4),\qquad U_4=M_4+z_{1-\alpha/2}\,\overbrace{\mathrm{SE}(M_4)}^{\footnotesize\sigma/\sqrt n=10},
+        $$
 
-        > > where $\Phi(z)=1-\alpha/2$ &nbsp; $\leadsto$ &nbsp; $z=z_{1-\alpha/2}$
-        """
+        where $z_{1-\alpha/2}=\Phi^{-1}(1-\alpha/2)$.
+        """,
+        label="ex-midterm-lu",
     )
     return
 
 
 @app.cell(hide_code=True)
 def _(lk):
-    # module: confidence intervals
+    # module: large-sample ci
+    # section
+    lk.section("Large-sample confidence intervals")
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: large-sample ci
     # remark: known sigma, and the CLT
     lk.remark(
         r"""
-        For $X_1,\dots,X_n\sim\mathcal N(\mu,\sigma^2)$ iid, with known $\sigma^2>0$,<br>we can find the error threshold $\varepsilon=z_{1-\alpha/2}\,\mathrm{SE}(M_n)$ since
+        For $X_1,\dots,X_n\sim\mathcal N(\mu,\sigma^2)$ iid with known $\sigma^2>0$,
+        the exact margin is $\varepsilon=z_{1-\alpha/2}\,\mathrm{SE}(M_n)$ since
 
         $$
         Z_n=\frac{M_n-\mu}{\sigma/\sqrt n}=\frac{M_n-\mu}{\mathrm{SE}(M_n)}\sim\mathcal N(0,1).
         $$
 
-        In general, for non-normal $X$, we need the CLT!
-
-        $$
-        Z_n\longrightarrow Z\sim\mathcal N(0,1),\quad\text{for }n\to\infty
-        $$
+        For non-normal $X$, the CLT gives $P(Z_n\le z)\longrightarrow\Phi(z)$ as $n\to\infty$.
         """
     )
     return
@@ -271,20 +259,12 @@ def _(lk):
 
 @app.cell(hide_code=True)
 def _(lk):
-    # module: confidence intervals
+    # module: large-sample ci
     # remark: unknown sigma
     lk.remark(
         [
-            r"""
-            $\varepsilon=z\,\mathrm{SE}(M_n)=z\,\sigma/\sqrt n$ depends explicitly on $\sigma$.
-
-            If $\sigma$ is unknown, we cannot get $\varepsilon$ from
-            """,
-            lk.aside(
-                r"$$P\big(|M_n-\mu|\le\varepsilon\big)=1-\alpha.$$",
-                r"even for $X\sim\mathcal N(\mu,\sigma^2)$",
-            ),
-            r"In this case, we must use $\underbrace{S_n^2}_{\footnotesize\text{consistent for }\sigma^2}$ instead of $\sigma^2$.",
+            r"When $\sigma$ is unknown, the margin $\varepsilon=z_{1-\alpha/2}\,\sigma/\sqrt n$ cannot be computed directly, even for $X\sim\mathcal N(\mu,\sigma^2)$.",
+            r"For large $n$, we replace $\sigma^2$ by the consistent estimator $S_n^2$.",
         ]
     )
     return
@@ -292,22 +272,23 @@ def _(lk):
 
 @app.cell(hide_code=True)
 def _(lk):
-    # module: confidence intervals
+    # module: large-sample ci
     # theorem: large-sample confidence interval for the mean
     lk.theorem(
         r"""
-        For any population $X$ with $E[X]=\mu$, $\mathrm{Var}(X)=\sigma^2>0$, both unknown, for large $n$,
+        For any population $X$ with $E[X]=\mu$ and $\mathrm{Var}(X)=\sigma^2>0$, both unknown,
 
         $$
         \left[M_n-z_{1-\alpha/2}\frac{S_n}{\sqrt n},\ M_n+z_{1-\alpha/2}\frac{S_n}{\sqrt n}\right]
         $$
 
-        is an approximate confidence interval for $\mu$ at level $1-\alpha$
+        is an approximate confidence interval for $\mu$ at level $1-\alpha$ for sufficiently large $n$:
 
         $$
-        P\left(M_n-z_{1-\alpha/2}\frac{S_n}{\sqrt n}\le\mu\le M_n+z_{1-\alpha/2}\frac{S_n}{\sqrt n}\right)\longrightarrow1-\alpha,\quad\text{for }n\to\infty.
+        P\left(M_n-z_{1-\alpha/2}\frac{S_n}{\sqrt n}\le\mu\le M_n+z_{1-\alpha/2}\frac{S_n}{\sqrt n}\right)\longrightarrow 1-\alpha \;\text{ as }\; n\to\infty.
         $$
         """,
+        title="Large-Sample Confidence Interval",
         label="thm-large-sample",
     )
     return
@@ -319,44 +300,38 @@ def _(lk):
     # example: poll, the confidence interval for p
     lk.example(
         [
-        r"""
-        $X=\begin{cases}
-        1, & \text{if supports A},\\
-        0, & \text{otherwise}
-        \end{cases}$
-        """,
-        lk.aside(
-            r"> $X_1,\dots,X_n\sim\mathrm{Binom}(1,p)$ iid with $\underbrace{\mu=\mk{p},\ \sigma^2=p(1-p)}_{\footnotesize\text{both unknown}}$",
-            [(1.1, r"$p$ = fraction of all voters who support A")],
-            rows=2,
-        ),
-        r"""
-        > $\hat p=M_n$ &nbsp; (fraction of polled voters who support A)
+            r"""
+            Let $p$ be the fraction of all voters who support A, and define
 
-        > $\hat p(1-\hat p)=\hat\sigma_n^2=\dfrac{n-1}{n}\,S_n^2$ &nbsp; (biased sample variance)
+            $$
+            X=\begin{cases}
+            1, & \text{if supports A},\\
+            0, & \text{otherwise}.
+            \end{cases}
+            $$
 
-        > > $\Longrightarrow$ &nbsp; $\left[\hat p-z_{1-\alpha/2}\sqrt{\dfrac{\hat p(1-\hat p)}{n-1}},\ \hat p+z_{1-\alpha/2}\sqrt{\dfrac{\hat p(1-\hat p)}{n-1}}\right]\ni p$ &nbsp; at level $\approx1-\alpha$
+            > $X_1,\dots,X_n\sim\mathrm{Binom}(1,p)$ iid with $\mu=p$ and $\sigma^2=p(1-p)$, both unknown.
 
-        $n=1000$, with $540$ supporters
+            > $\hat p=M_n$ is the fraction of polled voters who support A.
 
-        > $\Longrightarrow$ &nbsp; $\hat p=0.54$, &nbsp; $\sqrt{\dfrac{\hat p(1-\hat p)}{n-1}}\approx0.0158$
+            > $\hat p(1-\hat p)=\hat\sigma_n^2=\dfrac{n-1}{n}\,S_n^2$ is the biased sample variance.
 
-        > > <span class="lk-tab" style="--lk-tab: 7em">$1-\alpha=95\%$</span>$\Longrightarrow$ &nbsp; <span class="lk-tab" style="--lk-tab: 7em">$z_{1-\alpha/2}\approx1.96$</span>$\Longrightarrow$ &nbsp; $\varepsilon\approx1.96\times0.0158\approx0.031$
+            $$
+            \Longrightarrow\quad \left[\hat p-z_{1-\alpha/2}\sqrt{\frac{\hat p(1-\hat p)}{n-1}},\ \hat p+z_{1-\alpha/2}\sqrt{\frac{\hat p(1-\hat p)}{n-1}}\right].
+            $$
 
-        > > <span class="lk-tab" style="--lk-tab: 7em">$1-\alpha=99\%$</span>$\Longrightarrow$ &nbsp; <span class="lk-tab" style="--lk-tab: 7em">$z_{1-\alpha/2}\approx2.58$</span>$\Longrightarrow$ &nbsp; $\varepsilon\approx2.58\times0.0158\approx0.04$
-
-        > > <span class="lk-tab" style="--lk-tab: 7em"></span>$\Longrightarrow$ &nbsp; <span class="lk-tab" style="--lk-tab: 14.5em">$[0.54-0.031,\,0.54+0.031]\ni p$</span>at level $0.95$
-
-        > > <span class="lk-tab" style="--lk-tab: 7em"></span><span class="lk-ghost">$\Longrightarrow$ &nbsp;</span><span class="lk-tab" style="--lk-tab: 14.5em">$[0.54-0.04,\,0.54+0.04]\ni p$</span>at level $0.99$
-
-        > $\leadsto$ &nbsp; we estimate $p$ to be $54\%$
-
-        > > <span class="lk-tab" style="--lk-tab: 9.3em">with margin of error</span><span class="lk-tab" style="--lk-tab: 3.7em">$\pm3.1\%$</span>at $95\%$ confidence
-
-        > > <span class="lk-tab" style="--lk-tab: 9.3em"></span><span class="lk-tab" style="--lk-tab: 3.7em">$\pm4\%$</span>at $99\%$ confidence
-        """,
+            With $n=1000$ and $540$ supporters: &nbsp; $\hat p=0.54$, &nbsp; $\sqrt{\dfrac{\hat p(1-\hat p)}{n-1}}\approx 0.0158$.
+            """,
+            lk.rows(
+                [
+                    (r"$1-\alpha=95\%$", r"$\Longrightarrow$", r"$z_{1-\alpha/2}\approx 1.96$", r"$\Longrightarrow$", r"$\varepsilon\approx 0.031$, &nbsp; $[0.54\pm 0.031]$"),
+                    (r"$1-\alpha=99\%$", r"$\Longrightarrow$", r"$z_{1-\alpha/2}\approx 2.58$", r"$\Longrightarrow$", r"$\varepsilon\approx 0.041$, &nbsp; $[0.54\pm 0.041]$"),
+                ],
+                indent=1,
+            ),
         ],
-        title="poll",
+        title="Poll",
+        label="ex-poll-ci",
     )
     return
 
@@ -365,12 +340,7 @@ def _(lk):
 def _(lk):
     # module: poll
     # consequence: confidence against error
-    lk.prose(
-        lk.aside(
-            r"At same $n$: more confidence &nbsp; $\Longleftrightarrow$ &nbsp; more error",
-            r"$z_{1-\alpha/2}$ grows with $1-\alpha$",
-        )
-    )
+    lk.prose(r"At fixed $n$: higher confidence &nbsp; $\Longleftrightarrow$ &nbsp; wider margin of error, since $z_{1-\alpha/2}$ grows with $1-\alpha$.")
     return
 
 
@@ -379,24 +349,36 @@ def _(lk):
     # module: poll
     # example: how many voters
     lk.example(
-        r"""
-        How many voters are needed for given margin $\varepsilon$ and confidence level $1-\alpha$?
+        [
+            r"""
+            How many voters are needed for a given margin $\varepsilon$ and confidence level $1-\alpha$?
 
-        $\hat p=$ fraction of polled voters in support of A
+            Since $0\le\hat p\le 1$, we have $\hat p(1-\hat p)\le\underbrace{1/4}_{\mathclap{\footnotesize\text{worst case}}}$, so
 
-        > $\Longrightarrow$ &nbsp; $0\le\hat p\le1$ &nbsp; $\Longrightarrow$ &nbsp; $\hat p(1-\hat p)\le\underbrace{1/4}_{\footnotesize\text{worst case scenario}}$
-
-        > $\Longrightarrow$ &nbsp; $z_{1-\alpha/2}\sqrt{\dfrac{\hat p(1-\hat p)}{n-1}}\le z_{1-\alpha/2}\,\dfrac12\,\dfrac1{\sqrt{n-1}}\le\varepsilon$
-
-        > $\Longleftarrow$ &nbsp; $n-1\ge\left(\dfrac{z_{1-\alpha/2}}{2\varepsilon}\right)^2$
-
-        > > $\leadsto$ &nbsp; <span class="lk-tab" style="--lk-tab: 10.6em">$\varepsilon=3.1\%$, $1-\alpha=95\%$</span>$\Longrightarrow$ &nbsp; $n-1\ge\left(\dfrac{1.96}{2\times0.031}\right)^2\approx999.4$
-
-        > > $\leadsto$ &nbsp; <span class="lk-tab" style="--lk-tab: 10.6em">$\varepsilon=1.55\%$, $1-\alpha=95\%$</span>$\Longrightarrow$ &nbsp; $n-1\ge\left(\dfrac{1.96}{2\times0.0155}\right)^2\approx3997.5$
-
-        $\therefore$ &nbsp; to halve the margin at the same confidence level, we need 4 times more voters!
-        """
+            $$
+            z_{1-\alpha/2}\sqrt{\frac{\hat p(1-\hat p)}{n-1}}\le \frac{z_{1-\alpha/2}}{2\sqrt{n-1}}\le\varepsilon
+            \quad\Longleftarrow\quad n-1\ge\left(\frac{z_{1-\alpha/2}}{2\varepsilon}\right)^2.
+            $$
+            """,
+            lk.rows(
+                [
+                    (r"$\varepsilon=3.1\%$, $1-\alpha=95\%$", r"$\Longrightarrow$", r"$n-1\ge\left(\dfrac{1.96}{2\times 0.031}\right)^2\approx 999.4$", r"$\Longrightarrow$", r"$n\ge 1001$"),
+                    (r"$\varepsilon=1.55\%$, $1-\alpha=95\%$", r"$\Longrightarrow$", r"$n-1\ge\left(\dfrac{1.96}{2\times 0.0155}\right)^2\approx 3997.5$", r"$\Longrightarrow$", r"$n\ge 3999$"),
+                ],
+                indent=1,
+            ),
+            r"$\therefore$ &nbsp; To halve the margin at the same confidence level, we need 4 times as many voters.",
+        ],
+        label="ex-poll-size",
     )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: other estimators
+    # section
+    lk.section("Confidence intervals from general estimators")
     return
 
 
@@ -416,9 +398,9 @@ def _(lk):
 
         For other statistics $\hat\theta_n$, we need
 
-        > a) &nbsp; some asymptotic behavior as $n\to\infty$
+        > a) &nbsp; some asymptotic behavior as $n\to\infty$,
 
-        > b) &nbsp; some knowledge about bias and standard error
+        > b) &nbsp; some knowledge about bias and standard error.
         """
     )
     return
@@ -429,21 +411,13 @@ def _(lk):
     # module: other estimators
     # definition: asymptotically normal
     lk.definition(
-        [
-            lk.aside(
-                r"$\hat\theta_n$ is called **asymptotically <span class='lk-mark'>normal</span>** if $\forall z\in\mathbb R$",
-                "or another distribution",
-            ),
-            lk.aside(
-                r"""
-                $$
-                P\Bigg(\underbrace{\frac{\hat\theta_n-E[\hat\theta_n]}{\mathrm{SE}(\hat\theta_n)}}_{\footnotesize\text{standard score of }\hat\theta_n}<z\Bigg)\longrightarrow\mk{\Phi(z)}\quad\text{as }n\to\infty.
-                $$
-                """,
-                [(1.55, "or the other corresponding cdf")],
-                rows=3,
-            ),
-        ],
+        r"""
+        An estimator $\hat\theta_n$ is **asymptotically normal** if, for all $z\in\mathbb R$,
+
+        $$
+        P\Bigg(\underbrace{\frac{\hat\theta_n-E[\hat\theta_n]}{\mathrm{SE}(\hat\theta_n)}}_{\mathclap{\footnotesize\text{standard score of }\hat\theta_n}}\le z\Bigg)\longrightarrow\Phi(z) \;\text{ as }\; n\to\infty.
+        $$
+        """,
         label="def-asymptotically-normal",
     )
     return
@@ -454,9 +428,7 @@ def _(lk):
     # module: other estimators
     # consequence: other asymptotic behaviors
     lk.prose(
-        r"""
-        $\leadsto$ &nbsp; other asymptotic behaviors give rise to different relations between<br>margins of error $\varepsilon=z\,\mathrm{SE}(\hat\theta_n)$ and confidence levels $1-\alpha=\Phi(z)-\Phi(-z)$
-        """
+        r"$\leadsto$ &nbsp; other asymptotic behaviors give rise to different relations between margins of error $\varepsilon=z\,\mathrm{SE}(\hat\theta_n)$ and confidence levels $1-\alpha=\Phi(z)-\Phi(-z)$."
     )
     return
 
@@ -465,19 +437,15 @@ def _(lk):
 def _(lk):
     # module: other estimators
     # theorem: confidence interval from an asymptotically normal estimator
-    lk.theorem(
+    lk.proposition(
         r"""
-        If $\hat\theta_n$ is asymptotically normal, and the standard error and bias are known
+        If $\hat\theta_n$ is asymptotically normal with known $\mathrm{SE}(\hat\theta_n)=A_n$ and $\mathrm{Bias}(\hat\theta_n)=B_n$, then
 
         $$
-        \mathrm{SE}(\hat\theta_n)=A_n\quad\text{and}\quad\mathrm{Bias}(\hat\theta_n)=B_n,
+        \left[\hat\theta_n-B_n-z_{1-\alpha/2}A_n,\ \hat\theta_n-B_n+z_{1-\alpha/2}A_n\right]
         $$
 
-        $$
-        \Longrightarrow\quad\left[\hat\theta_n-B_n-z_{1-\alpha/2}A_n,\ \hat\theta_n-B_n+z_{1-\alpha/2}A_n\right],
-        $$
-
-        is an approximate confidence interval for $\theta$ at level $1-\alpha$ for sufficiently large $n$
+        is an approximate confidence interval for $\theta$ at level $1-\alpha$ for sufficiently large $n$.
         """,
         label="thm-asymptotic-ci",
     )
@@ -489,13 +457,7 @@ def _(lk):
     # module: other estimators
     # remark: unknown SE and bias
     lk.remark(
-        [
-            r"If $\mathrm{SE}(\hat\theta_n)$ and $\mathrm{Bias}(\hat\theta_n)$ are unknown,",
-            lk.aside(
-                r"we <span class='lk-mark'>must find appropriate estimators</span> for $A_n$ and $B_n$",
-                "these are not guaranteed to exist …",
-            ),
-        ]
+        r"If $\mathrm{SE}(\hat\theta_n)=A_n$ and $\mathrm{Bias}(\hat\theta_n)=B_n$ are unknown, we need appropriate estimators for $A_n$ and $B_n$, which are not guaranteed to exist in general."
     )
     return
 

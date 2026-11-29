@@ -47,31 +47,11 @@ def _(lk):
     # module: recap
     # recap
     lk.recap(
-        r"$X : S \longrightarrow \mathbb{R}$, $S_X = \mathrm{Im}(X)$ uncountable",
-        lk.aside(
-            r"> $\leadsto$ &nbsp; $\mk{F_X(x)} = P(X \leq x)$ continuous",
-            r"$F_X(x)$ = cdf",
-        ),
-        lk.aside(
-            r"> $\leadsto$ &nbsp; $\mk{f_X(x)} = \dfrac{d}{dx} F_X(x)$",
-            r"$f_X(x)$ = pdf, where the derivative is<br>well-defined (usually, piecewise continuous)",
-        ),
+        r"$X : S \longrightarrow \mathbb{R}$, $S_X = \mathrm{Im}(X)$ uncountable:",
+        r"> $\leadsto$ &nbsp; $F_X(x) = P(X \leq x)$ continuous (cdf)",
+        r"> $\leadsto$ &nbsp; $f_X(x) = \dfrac{d}{dx} F_X(x)$ (pdf, where the derivative is well-defined; usually piecewise continuous)",
+        title="Last time",
         topic="Continuous random variables",
-    )
-    return
-
-
-@app.cell(hide_code=True)
-def _(lk):
-    # module: recap
-    # goals
-    lk.goals(
-        r"""
-        Expectations for continuous random variables
-
-        Moment generating functions
-        """,
-        title="In this lecture",
     )
     return
 
@@ -86,14 +66,6 @@ def _(lk):
 
 @app.cell(hide_code=True)
 def _(lk):
-    # module: recap
-    # remark: the pdf is not a probability
-    lk.remark(r"For continuous random variables $f_X(x) \neq \underbrace{P(X = x)}_{= \, 0 \ \forall \, x}$")
-    return
-
-
-@app.cell(hide_code=True)
-def _(lk):
     # module: expectations
     # section
     lk.section("Expectations for continuous random variables")
@@ -103,18 +75,23 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk):
     # module: expectations
+    # remark: the pdf is not a probability
+    lk.remark(r"For continuous random variables, $f_X(x) \neq \underbrace{P(X = x)}_{= \, 0 \ \forall \, x}$.")
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: expectations
     # definition: expectation value of u(X)
     lk.definition(
         [
-            r"Given $X : S \longrightarrow \mathbb{R}$ continuous random variable and $u : \mathbb{R} \longrightarrow \mathbb{R}$",
-            lk.aside(
-                r"""
-                $$
-                \mk{E[u(X)]} = \int_{-\infty}^{+\infty} u(x) \, f_X(x) \, dx = \underbrace{\int_{S_X}}_{f_X(x) = 0 \ \forall \, x \notin S_X} u(x) \, f_X(x) \, dx.
-                $$
-                """,
-                r"$E[u(X)]$ = expectation value of $u(X)$",
-            ),
+            r"Given a continuous random variable $X : S \longrightarrow \mathbb{R}$ and a function $u : \mathbb{R} \longrightarrow \mathbb{R}$, the **expectation value** of $u(X)$ is",
+            r"""
+            $$
+            E[u(X)] = \int_{-\infty}^{+\infty} u(x) \, f_X(x) \, dx = \underbrace{\int_{S_X}}_{\mathclap{f_X(x) = 0 \ \forall \, x \notin S_X}} u(x) \, f_X(x) \, dx.
+            $$
+            """,
         ],
         label="def-expectation",
     )
@@ -125,7 +102,7 @@ def _(lk):
 def _(lk):
     # module: expectations
     # recall: discrete case
-    lk.recall(r"For discrete random variables $E[u(X)] = \displaystyle\sum_{x \in S_X} u(x) \, f_X(x)$")
+    lk.recall(r"For discrete random variables, $E[u(X)] = \displaystyle\sum_{x \in S_X} u(x) \, f_X(x)$.")
     return
 
 
@@ -135,15 +112,16 @@ def _(lk):
     # theorem: linearity of expectation
     lk.theorem(
         r"""
-        Given $u : \mathbb{R} \longrightarrow \mathbb{R}$, $v : \mathbb{R} \longrightarrow \mathbb{R}$, $a, b, c \in \mathbb{R}$
+        Given $u : \mathbb{R} \longrightarrow \mathbb{R}$, $v : \mathbb{R} \longrightarrow \mathbb{R}$, $a, b, c \in \mathbb{R}$,
 
         $$
         \begin{aligned}
-        E[a \, u(X) + b \, v(X)] &= a \, E[u(X)] + b \, E[v(X)]\\[4pt]
+        E[a \, u(X) + b \, v(X)] &= a \, E[u(X)] + b \, E[v(X)],\\[4pt]
         E[c] &= c.
         \end{aligned}
         $$
         """,
+        title="Linearity of Expectation",
         label="thm-linearity",
     )
     return
@@ -155,14 +133,14 @@ def _(lk):
     # definition: mean, variance, skewness, moments
     lk.definition(
         r"""
-        For $X : S \longrightarrow \mathbb{R}$ continuous random variable
+        For a continuous random variable $X : S \longrightarrow \mathbb{R}$,
 
         $$
         \begin{aligned}
-        E[X] &= \mu_X = \int_{-\infty}^{\infty} x \, f_X(x) \, dx && \text{is the \textbf{mean} of } X\\[6pt]
-        E[(X - \mu_X)^2] &= \mathrm{Var}(X) = \sigma_X^2 && \text{is the \textbf{variance} of } X\\[2pt]
-        &= \int_{-\infty}^{\infty} (x - \mu_X)^2 \, f_X(x) \, dx\\[6pt]
-        E\left[ \left( \frac{X - \mu_X}{\sigma_X} \right)^3 \right] &= \mathrm{Skew}(X) = \gamma_X && \text{is the \textbf{skewness} of } X\\[2pt]
+        E[X] &= \mu_X = \int_{-\infty}^{\infty} x \, f_X(x) \, dx && \text{is the \textbf{mean} of } X,\\[6pt]
+        E[(X - \mu_X)^2] &= \mathrm{Var}(X) = \sigma_X^2 && \text{is the \textbf{variance} of } X,\\[2pt]
+        &= \int_{-\infty}^{\infty} (x - \mu_X)^2 \, f_X(x) \, dx,\\[6pt]
+        E\left[ \left( \frac{X - \mu_X}{\sigma_X} \right)^3 \right] &= \mathrm{Skew}(X) = \gamma_X && \text{is the \textbf{skewness} of } X,\\[2pt]
         &= \int_{-\infty}^{\infty} \left( \frac{x - \mu_X}{\sigma_X} \right)^3 f_X(x) \, dx.
         \end{aligned}
         $$
@@ -171,8 +149,8 @@ def _(lk):
 
         $$
         \begin{aligned}
-        E[X^k] &= \hat{\mu}_{X,k} && \text{is the } k\text{th \textbf{moment} of } X\\[4pt]
-        E[(X - \mu_X)^k] &= \mu_{X,k} && \text{is the } k\text{th \textbf{central moment} of } X
+        E[X^k] &= \hat{\mu}_{X,k} && \text{is the } k\text{th \textbf{moment} of } X,\\[4pt]
+        E[(X - \mu_X)^k] &= \mu_{X,k} && \text{is the } k\text{th \textbf{central moment} of } X.
         \end{aligned}
         $$
         """,
@@ -220,12 +198,9 @@ def _(Figure, gp_r, lk, math, np):
     _ax.set_xlabel("$x$")
     _ax.yaxis.set_major_formatter(lambda _v, _p: f"${_v:g}$")
     _ax.xaxis.set_major_formatter(lambda _v, _p: f"${_v:g}$")
-    lk.theorem(
+    lk.proposition(
         [
-            lk.aside(
-                r"Let $X \mathrel{\mk{\sim}} \mathrm{Gamma}(r, \lambda)$, then",
-                r"$\sim$ = be a random variable with pdf",
-            ),
+            r"Let $X \sim \mathrm{Gamma}(r, \lambda)$; then",
             r"""
             $$
             E[X] = r / \lambda, \qquad \mathrm{Var}(X) = r / \lambda^2, \qquad \mathrm{Skew}(X) = 2 / \sqrt{r}.
@@ -238,25 +213,40 @@ def _(Figure, gp_r, lk, math, np):
     return
 
 
+
 @app.cell(hide_code=True)
 def _(lk):
     # module: expectations
     # proof: mean and variance of Gamma(r, lambda)
     lk.proof(
         [
-            lk.aside(
-                r"$\displaystyle\begin{aligned} \text{1.} \quad \int_{-\infty}^{\infty} f_X(x) \, dx &= \int_0^{\infty} \frac{\lambda^r x^{r - 1}}{(r - 1)!} \, e^{-\lambda x} \, dx \overset{?}{=} 1\\[4pt] &= \frac{1}{(r - 1)!} \underbrace{\int_0^{\infty} (\lambda x)^{r - 1} e^{-\lambda x} \, d(\lambda x)}_{\begin{array}{l} \scriptstyle -e^{-\lambda x} (\lambda x)^{r - 1} \big|_0^{\infty} + \int_0^{\infty} (r - 1) (\lambda x)^{r - 2} e^{-\lambda x} \, d(\lambda x)\\[2pt] \scriptstyle = (r - 1) \int_0^{\infty} (\lambda x)^{r - 2} e^{-\lambda x} \, d(\lambda x) \end{array}}\\[34pt] &= \frac{1}{(r - 2)!} \int_0^{\infty} \lambda^{r - 1} x^{r - 2} e^{-\lambda x} \, dx\\[4pt] &= \frac{1}{(r - 3)!} \int_0^{\infty} \lambda^{r - 2} x^{r - 3} e^{-\lambda x} \, dx\\[-2pt] &\ \ \vdots\\[-2pt] &= \frac{1}{0!} \int_0^{\infty} \lambda^1 x^0 e^{-\lambda x} \, dx = -e^{-\lambda x} \Big|_0^{\infty} = 0 - (-1) = 1 \end{aligned}$",
-                r"$u = (\lambda x)^{r - 1}$, $dv = e^{-\lambda x} \, d(\lambda x)$",
-                rows=7,
-                at=2,
-            ),
-            lk.aside(
-                r"> $\leadsto$ &nbsp; $\displaystyle\boxed{\mk{\int_0^{\infty} x^{r - 1} e^{-x} \, dx} = (r - 1)!}$",
-                r"$\Gamma(r)$ can be defined for any $r > 0$<br>$\leadsto$ factorials for positive numbers!",
-            ),
-            r"$\displaystyle\begin{aligned} \text{2.} \quad E[X] &= \int_0^{\infty} x \, \frac{\lambda^r x^{r - 1}}{(r - 1)!} \, e^{-\lambda x} \, dx = \frac{1}{(r - 1)!} \, \frac{1}{\lambda} \int_0^{\infty} (\lambda x)^r e^{-\lambda x} \, d(\lambda x)\\[4pt] &= \frac{1}{(r - 1)!} \, \frac{1}{\lambda} \, \Gamma(r + 1) = \frac{r!}{(r - 1)!} \, \frac{1}{\lambda} = r / \lambda \end{aligned}$",
+            r"""
+            $$
+            \begin{aligned}
+            \text{1.} \quad \int_{-\infty}^{\infty} f_X(x) \, dx &= \int_0^{\infty} \frac{\lambda^r x^{r - 1}}{(r - 1)!} \, e^{-\lambda x} \, dx \overset{?}{=} 1\\[4pt]
+            &= \frac{1}{(r - 1)!} \underbrace{\int_0^{\infty} (\lambda x)^{r - 1} e^{-\lambda x} \, d(\lambda x)}_{\begin{array}{l} \scriptstyle -e^{-\lambda x} (\lambda x)^{r - 1} \big|_0^{\infty} + \int_0^{\infty} (r - 1) (\lambda x)^{r - 2} e^{-\lambda x} \, d(\lambda x)\\[2pt] \scriptstyle = (r - 1) \int_0^{\infty} (\lambda x)^{r - 2} e^{-\lambda x} \, d(\lambda x) \end{array}}\\[34pt]
+            &= \frac{1}{(r - 2)!} \int_0^{\infty} \lambda^{r - 1} x^{r - 2} e^{-\lambda x} \, dx\\[4pt]
+            &= \frac{1}{(r - 3)!} \int_0^{\infty} \lambda^{r - 2} x^{r - 3} e^{-\lambda x} \, dx\\[-2pt]
+            &\ \ \vdots\\[-2pt]
+            &= \frac{1}{0!} \int_0^{\infty} \lambda^1 x^0 e^{-\lambda x} \, dx = -e^{-\lambda x} \Big|_0^{\infty} = 0 - (-1) = 1.
+            \end{aligned}
+            $$
+            """,
+            r"> $\leadsto$ &nbsp; $\displaystyle\boxed{\Gamma(r) = \int_0^{\infty} u^{r - 1} e^{-u} \, du} = (r - 1)!$",
             lk.gap(),
-            r"$\displaystyle \text{3.} \quad \mathrm{Var}(X) = \underbrace{E[X^2]}_{\frac{1}{(r - 1)!} \frac{1}{\lambda^2} \Gamma(r + 2)} - E[X]^2 = \frac{r (r + 1)}{\lambda^2} - \frac{r^2}{\lambda^2} = \frac{r}{\lambda^2}$",
+            r"""
+            $$
+            \begin{aligned}
+            \text{2.} \quad E[X] &= \int_0^{\infty} x \, \frac{\lambda^r x^{r - 1}}{(r - 1)!} \, e^{-\lambda x} \, dx = \frac{1}{(r - 1)!} \, \frac{1}{\lambda} \int_0^{\infty} (\lambda x)^r e^{-\lambda x} \, d(\lambda x)\\[4pt]
+            &= \frac{1}{(r - 1)!} \, \frac{1}{\lambda} \, \Gamma(r + 1) = \frac{r!}{(r - 1)!} \, \frac{1}{\lambda} = r / \lambda.
+            \end{aligned}
+            $$
+            """,
+            r"""
+            $$
+            \text{3.} \quad \mathrm{Var}(X) = \underbrace{E[X^2]}_{\mathclap{\frac{1}{(r - 1)!} \frac{1}{\lambda^2} \Gamma(r + 2)}} - E[X]^2 = \frac{r (r + 1)}{\lambda^2} - \frac{r^2}{\lambda^2} = \frac{r}{\lambda^2}.
+            $$
+            """,
         ],
         title="for mean and variance",
     )
@@ -272,7 +262,7 @@ def _(Figure, lk, math, np):
     _r = np.linspace(0.04, 5.05, 500)
     _ax.plot(_r, [math.gamma(_v) for _v in _r], color=lk.BLUE, lw=1.4)
     _ax.plot(range(1, 6), [math.factorial(_n - 1) for _n in range(1, 6)], "o", color="black", ms=4, zorder=4)
-    _ax.text(2.4, 15.5, r"$\Gamma(r) = \int_0^\infty x^{r-1} e^{-x}\, dx$", color=lk.BLUE, fontsize=13, ha="center", va="center")
+    _ax.text(2.4, 15.5, r"$\Gamma(r) = \int_0^\infty u^{r-1} e^{-u}\, du$", color=lk.BLUE, fontsize=13, ha="center", va="center")
     _ax.text(3.88, 7.6, r"$\Gamma(n) = (n - 1)!$", fontsize=12, ha="right", va="center")
     _ax.set_xlim(0, 5.3)
     _ax.set_ylim(0, 26)
@@ -299,15 +289,13 @@ def _(lk):
     # definition: moment generating function
     lk.definition(
         [
-            r"For a random variable $X$ (continuous or discrete) the **moment generating function** is the function of a real variable $t$, defined via",
-            lk.aside(
-                r"""
-                $$
-                m_X(t) = \mk{E[e^{tX}]}.
-                $$
-                """,
-                "expectation of exponential of $t$ times $X$",
-            ),
+            r"For a continuous or discrete random variable $X$, the **moment generating function** is the function of $t \in \mathbb{R}$ defined by",
+            r"""
+            $$
+            m_X(t) = E[e^{tX}],
+            $$
+            """,
+            r"the expectation of the exponential of $t$ times $X$.",
         ],
         label="def-mgf",
     )
@@ -321,12 +309,12 @@ def _(lk):
     lk.example(
         [
             r"""
-            $X \sim \mathrm{Binom}(n, p)$
+            $X \sim \mathrm{Binom}(n, p)$, with $q = 1 - p$
 
             $$
             \begin{aligned}
             m_X(t) &= \sum_{x=0}^{n} e^{tx} \binom{n}{x} p^x q^{n - x}\\[4pt]
-            &= \sum_{x=0}^{n} \binom{n}{x} (pe^t)^x q^{n - x} = (q + pe^t)^n
+            &= \sum_{x=0}^{n} \binom{n}{x} (pe^t)^x q^{n - x} = (q + pe^t)^n.
             \end{aligned}
             $$
             """,
@@ -337,7 +325,7 @@ def _(lk):
             $$
             \begin{aligned}
             m_X(t) &= \sum_{x=0}^{\infty} e^{tx} e^{-\lambda} \frac{\lambda^x}{x!}\\[4pt]
-            &= \sum_{x=0}^{\infty} e^{-\lambda} \frac{(\lambda e^t)^x}{x!} = e^{-\lambda} e^{\lambda e^t} = e^{\lambda (e^t - 1)}
+            &= \sum_{x=0}^{\infty} e^{-\lambda} \frac{(\lambda e^t)^x}{x!} = e^{-\lambda} e^{\lambda e^t} = e^{\lambda (e^t - 1)}.
             \end{aligned}
             $$
             """,
@@ -348,7 +336,7 @@ def _(lk):
             $$
             \begin{aligned}
             m_X(t) &= \int_0^{\infty} e^{tx} \frac{\lambda^r x^{r - 1}}{(r - 1)!} e^{-\lambda x} \, dx\\[4pt]
-            &= \int_0^{\infty} \frac{\lambda^r x^{r - 1}}{(r - 1)!} e^{-(\lambda - t) x} \, dx = \frac{\lambda^r}{(\lambda - t)^r}, \quad \text{for } t < \lambda
+            &= \int_0^{\infty} \frac{\lambda^r x^{r - 1}}{(r - 1)!} e^{-(\lambda - t) x} \, dx = \frac{\lambda^r}{(\lambda - t)^r}, \quad \text{for } t < \lambda.
             \end{aligned}
             $$
             """,
@@ -364,7 +352,7 @@ def _(lk):
     # theorem: moments from the mgf, cumulants from K_X = ln m_X
     lk.theorem(
         r"""
-        Given a random variable $X$ with mgf $m_X(t)$, then
+        Given a random variable $X$ with mgf $m_X(t)$,
 
         $$
         E[X^k] = \hat{\mu}_{X,k} = \frac{d^k}{dt^k} \Big|_{t=0} m_X(t).
@@ -372,10 +360,11 @@ def _(lk):
 
         Also, writing $K_X(t) = \ln(m_X(t))$, we have
 
-        > $K_X(0) = 0$, &nbsp; $K_X'(0) = E[X]$, &nbsp; $K_X''(0) = \mathrm{Var}(X)$
+        > $K_X(0) = 0$, &nbsp; $K_X'(0) = E[X]$, &nbsp; $K_X''(0) = \mathrm{Var}(X)$,
 
-        > and $K_X'''(0) = E[(X - \mu_X)^3]$ &nbsp; $\Longrightarrow$ &nbsp; $\mathrm{Skew}(X) = \dfrac{K_X'''(0)}{(K_X''(0))^{3/2}}$
+        > and $K_X'''(0) = E[(X - \mu_X)^3]$ &nbsp; $\Longrightarrow$ &nbsp; $\mathrm{Skew}(X) = \dfrac{K_X'''(0)}{(K_X''(0))^{3/2}}$.
         """,
+        title="Moments from the MGF",
         label="thm-mgf-moments",
     )
     return
@@ -392,8 +381,8 @@ def _(lk):
         $$
         \begin{aligned}
         &\begin{aligned}
-        \frac{d}{dt} m_X(t) &= \frac{d}{dt} E[e^{tX}] = E\left[ \frac{d}{dt} e^{tX} \right] = E[e^{tX} X]\\[4pt]
-        \frac{d^2}{dt^2} m_X(t) &= E[e^{tX} X^2] \quad \cdots \quad \frac{d^k}{dt^k} m_X(t) = E[e^{tX} X^k]
+        \frac{d}{dt} m_X(t) &= \frac{d}{dt} E[e^{tX}] = E\left[ \frac{d}{dt} e^{tX} \right] = E[e^{tX} X],\\[4pt]
+        \frac{d^2}{dt^2} m_X(t) &= E[e^{tX} X^2] \quad \cdots \quad \frac{d^k}{dt^k} m_X(t) = E[e^{tX} X^k],
         \end{aligned}\\[6pt]
         &\Longrightarrow\quad m_X^{(k)}(0) = E[X^k].
         \end{aligned}
@@ -403,8 +392,8 @@ def _(lk):
 
         $$
         \begin{aligned}
-        \frac{d}{dt} K_X(t) &= \frac{1}{m_X(t)} \, m_X'(t) && \Longrightarrow \quad K_X'(0) = \frac{E[X]}{E[1]}\\[6pt]
-        \frac{d^2}{dt^2} K_X(t) &= \frac{1}{(m_X(t))^2} \left[ m_X(t) \, m_X''(t) - (m_X'(t))^2 \right] && \Longrightarrow \quad K_X''(0) = E[X^2] - (E[X])^2\\[6pt]
+        \frac{d}{dt} K_X(t) &= \frac{1}{m_X(t)} \, m_X'(t) && \Longrightarrow \quad K_X'(0) = \frac{E[X]}{E[1]},\\[6pt]
+        \frac{d^2}{dt^2} K_X(t) &= \frac{1}{(m_X(t))^2} \left[ m_X(t) \, m_X''(t) - (m_X'(t))^2 \right] && \Longrightarrow \quad K_X''(0) = E[X^2] - (E[X])^2,\\[6pt]
         \frac{d^3}{dt^3} K_X(t) &= \cdots
         \end{aligned}
         $$
@@ -417,12 +406,7 @@ def _(lk):
 def _(lk):
     # module: mgf
     # remark: the 4th cumulant
-    lk.remark(
-        lk.aside(
-            r"$\mk{K_X^{(4)}(0)} = E[(X - \mu_X)^4] - 3 E[(X - \mu_X)^2]^2$ (4th cumulant)",
-            "not the 4th central moment",
-        )
-    )
+    lk.remark(r"$K_X^{(4)}(0) = E[(X - \mu_X)^4] - 3 E[(X - \mu_X)^2]^2$ is the 4th cumulant, not the 4th central moment.")
     return
 
 
@@ -480,16 +464,16 @@ def _(Figure, lk, mg_bn, mg_bp, mg_dist, mg_gl, mg_gr, mg_pl, np):
     lk.example(
         [
             r"""
-            $X \sim \mathrm{Binom}(n, p)$ &nbsp; $\leadsto$ &nbsp; $m_X(t) = (q + pe^t)^n$, &nbsp; $K_X(t) = \ln(m_X(t)) = n \ln(q + pe^t)$
+            $X \sim \mathrm{Binom}(n, p)$, with $q = 1 - p$ &nbsp; $\leadsto$ &nbsp; $m_X(t) = (q + pe^t)^n$, &nbsp; $K_X(t) = \ln(m_X(t)) = n \ln(q + pe^t)$
 
             $$
             \begin{aligned}
             K_X'(t) &= \frac{n}{q + pe^t} \, pe^t\\[2pt]
-            &\qquad \leadsto \quad \mu_X = K_X'(0) = \frac{n}{q + p} \, p = np\\[8pt]
+            &\leadsto \quad \mu_X = K_X'(0) = \frac{n}{q + p} \, p = np,\\[8pt]
             K_X''(t) &= \frac{n}{(q + pe^t)^2} \left( pe^t (q + pe^t) - (pe^t)^2 \right) = \frac{npqe^t}{(q + pe^t)^2}\\[2pt]
-            &\qquad \leadsto \quad \sigma_X^2 = K_X''(0) = npq\\[8pt]
+            &\leadsto \quad \sigma_X^2 = K_X''(0) = npq,\\[8pt]
             K_X'''(t) &= \frac{n}{(q + pe^t)^3} \left( pqe^t (q + pe^t) - 2pqe^t \cdot pe^t \right) = \frac{n}{(q + pe^t)^3} \left( pqe^t (q - pe^t) \right)\\[2pt]
-            &\qquad \leadsto \quad \gamma_X = \frac{K'''(0)}{\sigma_X^3} = \frac{npq (q - p)}{(npq)^{3/2}} = \frac{q - p}{\sqrt{npq}}.
+            &\leadsto \quad \gamma_X = \frac{K_X'''(0)}{\sigma_X^3} = \frac{npq (q - p)}{(npq)^{3/2}} = \frac{q - p}{\sqrt{npq}}.
             \end{aligned}
             $$
             """,

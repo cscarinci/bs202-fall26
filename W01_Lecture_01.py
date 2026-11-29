@@ -88,6 +88,22 @@ def _(lk, mo):
 @app.cell(hide_code=True)
 def _(lk):
     # module: basics
+    # references
+    lk.references("WMS 2.1-2.4")
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: basics
+    # section
+    lk.section("Random experiments and events")
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: basics
     # motivation
     lk.prose(r"$\leadsto$ &nbsp; mathematical language used to describe unpredictable phenomena")
     return
@@ -96,24 +112,13 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk):
     # module: basics
-    # references
-    lk.references("WMS 2.1–2.4")
-    return
-
-
-@app.cell(hide_code=True)
-def _(lk):
-    # module: basics
     # definition: random experiment
     lk.definition(
-        [
-            r"A **random experiment** is a *repeatable process*",
-            lk.aside(r"whose <span class='lk-mark'>*outcomes cannot be predicted with certainty*</span>", "on any individual trial of the experiment"),
-            lk.aside(r"but whose <span class='lk-mark'>*set of possible outcomes is specified in advance*</span>.", "all that can happen is known"),
-        ],
+        r"A **random experiment** is a *repeatable process* whose *outcomes cannot be predicted with certainty*, but whose *set of possible outcomes is specified in advance*.",
         label="def-random-experiment",
     )
     return
+
 
 
 @app.cell(hide_code=True)
@@ -130,16 +135,25 @@ def _(lk):
     # definition: sample space, events, event space
     lk.definition(
         [
-            r"The **sample space** is the set of all possible outcomes &nbsp; $\leadsto$ &nbsp; denoted by $S$",
-            r"An **event** is a subset of outcomes satisfying some interesting property &nbsp; $\leadsto$ &nbsp; $A \subseteq S$",
-            lk.aside(
-                r"> when we deal with probability (to be defined soon) we should not focus on individual outcomes… rather, we focus on <span class='lk-mark'>properties that we wish to see</span>",
-                r"if the outcome of the experiment has a given property,<br>we say “the property has occurred”<br>$\leadsto$ hence the term “event”!",
-            ),
-            r"The **event space** is the collection of all relevant events &nbsp; $\leadsto$ &nbsp; denoted $\mathcal{E}$",
+            r"The **sample space** is the set of all possible outcomes &nbsp; $\leadsto$ &nbsp; denoted by $S$.",
+            r"An **event** is a subset of outcomes satisfying some interesting property &nbsp; $\leadsto$ &nbsp; $A \subseteq S$.",
+            r"The **event space** is the collection of all relevant events &nbsp; $\leadsto$ &nbsp; denoted $\mathcal{E}$.",
         ],
-        title="sample space and events",
+        title="Sample Space and Events",
         label="def-sample-space",
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: basics
+    # remark: why subsets are called events
+    lk.remark(
+        [
+            r"When we deal with probability, we do not focus on individual outcomes; rather, we focus on *properties that we wish to see*.",
+            r"If the outcome has a given property, we say “the property has occurred” $\leadsto$ hence the term “event”!",
+        ]
     )
     return
 
@@ -155,15 +169,12 @@ def _(dice, lk):
             r"- pre-determined set of outcomes",
             r"> $\Longrightarrow$ &nbsp; rolling a die is a random experiment!",
             lk.gap(),
-            rf"$S = \{{$ {dice(range(1, 7))} $\}}$ &nbsp; (sample space)",
-            rf"$A = \{{$ {dice((2, 4, 6))} $\}}$ &nbsp; (event “even faces”)",
-            lk.aside(rf"$B = \{{$ {dice((2,))} $\}}$ &nbsp; (event “face = two”)", "simple event<br>set with one element ≠ the element itself"),
-            lk.aside(
-                rf"$\mathcal{{E}} = \big\{{ \emptyset, \{{$ {dice((1,))} $\}}, \{{$ {dice((2,))} $\}} = B, \dots, \{{$ {dice((2, 4, 6))} $\}} = A, \dots, \{{$ {dice((1,))}$, \dots,$ {dice((6,))} $\}} \big\}}$",
-                "all subsets of outcomes",
-            ),
+            rf"Sample space: &nbsp; $S = \{{$ {dice(range(1, 7))} $\}}$",
+            rf"Event “even faces”: &nbsp; $A = \{{$ {dice((2, 4, 6))} $\}}$",
+            rf"Event “face = two”: &nbsp; $B = \{{$ {dice((2,))} $\}}$ &nbsp; (**simple event**, a one-element subset of $S$)",
+            rf"Event space (all subsets of outcomes): &nbsp; $\mathcal{{E}} = \big\{{ \emptyset,\,$ <span class='nw'>$\{{$ {dice((1,))} $\}}$,</span> <span class='nw'>$\{{$ {dice((2,))} $\}} = B,$</span> $\dots,$ <span class='nw'>$\{{$ {dice((2, 4, 6))} $\}} = A,$</span> $\dots,$ <span class='nw'>$\{{$ {dice((1,))}$, \dots,$ {dice((6,))} $\}}$</span> $\big\}}$",
         ],
-        title="rolling one die",
+        title="Rolling One Die",
         label="ex-one-die",
     )
     return
@@ -173,7 +184,7 @@ def _(dice, lk):
 def _(lk):
     # module: algebra of events
     # section
-    lk.section("Algebra of events (basic operations of set theory)")
+    lk.section("Algebra of events")
     return
 
 
@@ -183,14 +194,14 @@ def _(lk):
     # definition: union, intersection, complement
     lk.definition(
         [
-            r"Given $A, B \subseteq S$",
+            r"Given $A, B \subseteq S$:",
             r"""
             $$
-            \begin{aligned}
-            &\bullet \ \ A \cup B = \text{outcomes in } A \ \textit{or} \text{ in } B && (\text{union})\\
-            &\bullet \ \ A \cap B = \text{outcomes in } A \ \textit{and} \text{ in } B \qquad && (\text{intersection})\\
-            &\bullet \ \ A^c = \text{outcomes } \textit{not} \text{ in } A && (\text{complement})
-            \end{aligned}
+            \begin{array}{lll}
+            \bullet \quad A \cup B & = \text{outcomes in } A \ \textit{or} \text{ in } B, & \quad (\text{union})\\[4pt]
+            \bullet \quad A \cap B & = \text{outcomes in } A \ \textit{and} \text{ in } B, & \quad (\text{intersection})\\[4pt]
+            \bullet \quad A^c & = \text{outcomes } \textit{not} \text{ in } A. & \quad (\text{complement})
+            \end{array}
             $$
             """,
         ],
@@ -204,8 +215,8 @@ def _(lk):
     # module: algebra of events
     # consequences: disjoint and exhaustive events
     lk.prose(
-        lk.aside(r"$\leadsto$ &nbsp; $A$ and $B$ are **disjoint** (mutually exclusive) when $A \cap B = \mk{\emptyset}$", r"$\emptyset$ = empty set"),
-        r"$\leadsto$ &nbsp; $A$ and $B$ are **exhaustive** (cover all outcomes) when $A \cup B = S$",
+        r"$\leadsto$ &nbsp; $A$ and $B$ are **disjoint**, or **mutually exclusive**, when $A \cap B = \emptyset$.",
+        r"$\leadsto$ &nbsp; $A$ and $B$ are **exhaustive** when $A \cup B = S$.",
     )
     return
 
@@ -218,14 +229,14 @@ def _(lk):
         r"""
         $$
         \begin{aligned}
-        &\begin{cases} A \cup B = B \cup A \\ A \cap B = B \cap A \end{cases} && (\text{commutativity})\\[6pt]
-        &\begin{cases} (A \cup B) \cup C = A \cup (B \cup C) \\ (A \cap B) \cap C = A \cap (B \cap C) \end{cases} && (\text{associativity})\\[6pt]
-        &\begin{cases} A \cap (B \cup C) = (A \cap B) \cup (A \cap C) \\ A \cup (B \cap C) = (A \cup B) \cap (A \cup C) \end{cases} \qquad && (\text{distributivity})\\[6pt]
-        &\begin{cases} (A \cup B)^c = A^c \cap B^c \\ (A \cap B)^c = A^c \cup B^c \end{cases} && (\text{De Morgan's laws})
+        &\left\{\begin{aligned} A \cup B &= B \cup A, \\ A \cap B &= B \cap A, \end{aligned}\right. && (\text{commutativity})\\[8pt]
+        &\left\{\begin{aligned} (A \cup B) \cup C &= A \cup (B \cup C), \\ (A \cap B) \cap C &= A \cap (B \cap C), \end{aligned}\right. && (\text{associativity})\\[8pt]
+        &\left\{\begin{aligned} A \cap (B \cup C) &= (A \cap B) \cup (A \cap C), \\ A \cup (B \cap C) &= (A \cup B) \cap (A \cup C), \end{aligned}\right. \qquad && (\text{distributivity})\\[8pt]
+        &\left\{\begin{aligned} (A \cup B)^c &= A^c \cap B^c, \\ (A \cap B)^c &= A^c \cup B^c. \end{aligned}\right. && (\text{De Morgan's laws})
         \end{aligned}
         $$
         """,
-        title="laws of set theory",
+        title="Laws of Set Theory",
         label="thm-set-laws",
     )
     return
@@ -303,7 +314,9 @@ def _(blank, dice, face, lk, math, np, total):
     _ax.text(3.5, -0.85, "1st die", fontsize=12, ha="center", va="top")
     _ax.text(-0.85, 3.5, "2nd die", fontsize=12, ha="right", va="center", rotation=90)
     _inA = [(_i, _t - _i) for _i in range(max(1, _t - 6), min(6, _t - 1) + 1)]
-    for _p in [(_i, _j) for _i, _j in _inA if _k in (_i, _j)]:
+    _inB = [(_i, _j) for _i in range(1, 7) for _j in range(1, 7) if _k in (_i, _j)]
+    _inAB = [(_i, _j) for _i, _j in _inA if _k in (_i, _j)]
+    for _p in _inAB:
         _ax.fill(_p[0] + 0.3 * np.cos(np.linspace(0, 2 * np.pi, 60)), _p[1] + 0.3 * np.sin(np.linspace(0, 2 * np.pi, 60)), color=lk.LIGHT, lw=0)
     for _i in range(1, 7):
         for _j in range(1, 7):
@@ -317,14 +330,22 @@ def _(blank, dice, face, lk, math, np, total):
     _ax.text(6.75, _k, "$B$", color=lk.RED, fontsize=13, ha="center", va="center")
     _ax.text(7.1, 7.1, "$S$", fontsize=13, ha="center", va="center")
 
+    _readout = lk.table(
+        [
+            (rf"$A$ (sum $= {_t}$)", rf"$\#A = {len(_inA)}$"),
+            (rf"$B$ (face $= {_k}$)", rf"$\#B = {len(_inB)}$"),
+            (r"$A \cap B$", rf"$\#(A \cap B) = {len(_inAB)}$"),
+        ]
+    )
+
     lk.example(
         [
             rf"$S = \{{$ {dice(range(1, 7))} $\}} \times \{{$ {dice(range(1, 7))} $\}}$",
             r"$A = \{\text{faces add to } 7\}, \quad B = \{\text{at least one face is } 5\}$",
             rf"$A \cap B = \{{ ($ {dice((2,))}$,$ {dice((5,))} $), ($ {dice((5,))}$,$ {dice((2,))} $) \}}$",
-            lk.interactive(_fig, controls=[total, face]),
+            lk.interactive(_fig, controls=[total, face], readout=_readout),
         ],
-        title="rolling two dice",
+        title="Rolling Two Dice",
         label="ex-two-dice",
     )
     return
@@ -345,20 +366,14 @@ def _(lk):
     lk.definition(
         [
             r"We define probability as a measure of events relative to the sample space.",
-            r"Precisely: given $(S, \mathcal{E})$, a **probability measure** is $P : \mathcal{E} \longrightarrow \mathbb{R}$ &nbsp; such that",
+            r"Precisely: given $(S, \mathcal{E})$, a **probability measure** is $P : \mathcal{E} \longrightarrow \mathbb{R}$ such that",
             r"""
-            $$
-            \begin{aligned}
-            &\bullet \ \ P(S) = 1\\
-            &\bullet \ \ P(A) \geq 0, \quad \text{for every event } A \in \mathcal{E}\\
-            &\bullet \ \ P(A_1 \cup A_2 \cup \cdots) = P(A_1) + P(A_2) + \cdots
-            \end{aligned}
-            $$
+            > • &nbsp; $P(S) = 1$,
+
+            > • &nbsp; $P(A) \geq 0$ &nbsp; for every event $A \in \mathcal{E}$,
+
+            > • &nbsp; $P(A_1 \cup A_2 \cup \cdots) = P(A_1) + P(A_2) + \cdots$ &nbsp; for every countable sequence of **pairwise disjoint** events $A_1, A_2, \dots$ ($A_i \cap A_j = \emptyset$ for all $i \neq j$).
             """,
-            lk.aside(
-                r"> > for every countable sequence of <span class='lk-mark'>pairwise disjoint</span> events $A_1, A_2, \dots$",
-                r"pairwise disjoint: $A_i \cap A_j = \emptyset \ \ \forall\, i \neq j$",
-            ),
         ],
         label="def-probability-measure",
     )
@@ -378,7 +393,7 @@ def _(blank, lk, np):
     _ax.text(3.2, 0.12, "$S$", fontsize=13, ha="center", va="center")
     lk.prose(
         lk.figure(_fig),
-        r"$$ P(A_1 \cup A_2 \cup A_3) = P(A_1) + P(A_2) + P(A_3) $$",
+        r"$$ P(A_1 \cup A_2 \cup A_3) = P(A_1) + P(A_2) + P(A_3). $$",
         r"$\leadsto$ &nbsp; probability is an additive notion of size of events relative to the full sample space",
         r"$\leadsto$ &nbsp; interpreted as the relative frequency of an event in infinite independent trials",
     )
@@ -390,7 +405,7 @@ def _(lk):
     # module: axioms
     # definition: probability space
     lk.definition(
-        lk.aside(r"We call a triple $(S, \mathcal{E}, P)$ a <span class='lk-mark'>**probability space**</span>.", "abstract model of a random experiment"),
+        r"We call a triple $(S, \mathcal{E}, P)$ a **probability space**.",
         label="def-probability-space",
     )
     return
@@ -400,7 +415,10 @@ def _(lk):
 def _(lk):
     # module: axioms
     # remark
-    lk.prose(r"$\leadsto$ &nbsp; first goal of probability theory is to study properties and examples of such spaces!")
+    lk.prose(
+        r"$\leadsto$ &nbsp; a probability space is the abstract model of a random experiment.",
+        r"$\leadsto$ &nbsp; first goal of probability theory is to study properties and examples of such spaces!",
+    )
     return
 
 
@@ -425,20 +443,20 @@ def _(lk):
             r"fair die: &nbsp; $P(\{i\}) = \dfrac{1}{6} \quad \forall\, i = 1, \dots, 6$",
             r"""
             $$
-            \begin{aligned}
-            \Longrightarrow \quad & P(\{i, j\}) = P(\{i\}) + P(\{j\}) = \frac{2}{6} && \forall\, i \neq j\\[4pt]
-            \Longrightarrow \quad & P(\{i, j, k\}) = \frac{3}{6} && \forall\, i, j, k \text{ distinct}\\
-            & \ \ \vdots
-            \end{aligned}
+            \begin{alignedat}{2}
+            \Longrightarrow \quad & P(\{i, j\}) &&= P(\{i\}) + P(\{j\}) = \frac{2}{6}, \qquad \forall\, i \neq j,\\[4pt]
+            \Longrightarrow \quad & P(\{i, j, k\}) &&= \frac{3}{6}, \qquad \forall\, i, j, k \text{ distinct},\\
+            & && \ \ \vdots
+            \end{alignedat}
             $$
             """,
             r"> in particular: &nbsp; $P(\{\text{even faces}\}) = \dfrac{3}{6}$",
             lk.gap(),
-            r"not fair die (one example): &nbsp; $P(\{6\}) = 1$, &nbsp; $P(\{i\}) = 0$ for $i \neq 6$",
+            r"unfair die: &nbsp; $P(\{6\}) = 1$, &nbsp; $P(\{i\}) = 0$ for $i \neq 6$",
             r"$$ \Longrightarrow \quad P(\{i, j\}) = \begin{cases} 0, & i \neq 6 \text{ and } j \neq 6, \\ 1, & i = 6 \text{ or } j = 6. \end{cases} $$",
             r"> $P(\{\text{even faces}\}) = 1$",
         ],
-        title="rolling one die",
+        title="Rolling One Die",
         label="ex-die-measures",
     )
     return
@@ -452,9 +470,8 @@ def _(Figure, die_preset, lk, np):
     pmf = _w / _w.sum()
     _fig = Figure(figsize=(3.4, 2.4), layout="constrained")
     _ax = _fig.subplots()
-    if pmf is not None:
-        _ax.vlines(range(1, 7), 0, pmf, color=lk.BLUE, lw=1.4)
-        _ax.plot(range(1, 7), pmf, "o", color=lk.BLUE, ms=5, clip_on=False, zorder=4)
+    _ax.vlines(range(1, 7), 0, pmf, color=lk.BLUE, lw=1.4)
+    _ax.plot(range(1, 7), pmf, "o", color=lk.BLUE, ms=5, clip_on=False, zorder=4)
     _ax.set_xticks(range(1, 7), [f"${k}$" for k in range(1, 7)])
     _ax.set_xlim(0.4, 6.6)
     _ax.set_ylim(0, 1.05)
@@ -471,20 +488,20 @@ def _(Figure, die_preset, lk, np):
 
 
 @app.cell(hide_code=True)
-def _(Figure, lk, n_rolls, np, pmf, reroll):
+def _(Figure, die_preset, lk, n_rolls, np, pmf, reroll):
     # module: axioms
     # illustration: relative frequency of even faces in repeated rolls of the die above
     _rng = np.random.default_rng(202 + reroll.value)
     _n = n_rolls.value
+    _preset = "fair" if die_preset.value == (1, 1, 1, 1, 1, 1) else "not fair"
     _fig = Figure(figsize=(lk.FULL, 2.6), layout="constrained")
     _ax = _fig.subplots()
-    if pmf is not None:
-        _p = float(pmf[1::2].sum())
-        _even = _rng.choice(np.arange(1, 7), size=_n, p=pmf) % 2 == 0
-        _freq = np.cumsum(_even) / np.arange(1, _n + 1)
-        _ax.plot(np.arange(1, _n + 1), _freq, color=lk.BLUE, lw=1.4, zorder=4)
-        _ax.axhline(_p, color=lk.RED, lw=1.0, zorder=3)
-        _ax.text(1.01, _p, r"$P(\{\mathrm{even\ faces}\})$", transform=_ax.get_yaxis_transform(), color=lk.RED, fontsize=13, ha="left", va="center")
+    _p = float(pmf[1::2].sum())
+    _even = _rng.choice(np.arange(1, 7), size=_n, p=pmf) % 2 == 0
+    _freq = np.cumsum(_even) / np.arange(1, _n + 1)
+    _ax.plot(np.arange(1, _n + 1), _freq, color=lk.BLUE, lw=1.4, zorder=4)
+    _ax.axhline(_p, color=lk.RED, lw=1.0, zorder=3)
+    _ax.text(1.01, _p, r"$P(\{\mathrm{even\ faces}\})$", transform=_ax.get_yaxis_transform(), color=lk.RED, fontsize=13, ha="left", va="center")
     _ax.set_ylim(-0.05, 1.05)
     _ax.set_xlim(1, _n)
     _ax.set_yticks([0, 0.5, 1], ["$0$", "$0.5$", "$1$"])
@@ -492,7 +509,7 @@ def _(Figure, lk, n_rolls, np, pmf, reroll):
     _ax.set_ylabel("relative frequency\nof even faces")
     for _s in ("top", "right"):
         _ax.spines[_s].set_visible(False)
-    lk.prose(lk.interactive(_fig, controls=[n_rolls, reroll]))
+    lk.prose(lk.interactive(_fig, controls=[n_rolls, reroll], caption=f"Repeated rolls of the {_preset} die selected above."))
     return
 
 

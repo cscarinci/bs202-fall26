@@ -84,38 +84,11 @@ def _(lk):
     # module: recap
     # recap
     lk.recap(
-        r"""
-        Probabilistic models
-
-        $\leadsto$ &nbsp; one measurement on a random experiment
-
-        $\leadsto$ &nbsp; single random variable $X : S \longrightarrow \mathbb{R}$
-        """,
-        lk.aside(
-            r"$$ P(X \in \mk{A}) = \sum_{x \in S_X \cap A} f_X(x) \quad \text{or} \quad \int_{S_X \cap A} f_X(x) \, dx $$",
-            r"$A \subseteq \mathbb{R}$",
-        ),
-        r"$$ E[u(X)] = \sum_{x \in S_X} u(x) \, f_X(x) \quad \text{or} \quad \int_{S_X} u(x) \, f_X(x) \, dx $$",
-        title="So far",
-    )
-    return
-
-
-@app.cell(hide_code=True)
-def _(lk):
-    # module: recap
-    # goals
-    lk.goals(
-        r"""
-        Multiple measurements on the same experiment
-
-        $\leadsto$ &nbsp; joint behavior
-
-        $\leadsto$ &nbsp; mutual dependence
-
-        $\leadsto$ &nbsp; conditional expectations
-        """,
-        title="In this lecture",
+        r"One measurement on a random experiment: a single random variable $X : S \longrightarrow \mathbb{R}$.",
+        r"$$ P(X \in A) = \sum_{x \in S_X \cap A} f_X(x) \quad \text{or} \quad \int_{S_X \cap A} f_X(x) \, dx, \qquad A \subseteq \mathbb{R}. $$",
+        r"$$ E[u(X)] = \sum_{x \in S_X} u(x) \, f_X(x) \quad \text{or} \quad \int_{S_X} u(x) \, f_X(x) \, dx. $$",
+        title="Last time",
+        topic="Single random variables",
     )
     return
 
@@ -124,7 +97,7 @@ def _(lk):
 def _(lk):
     # module: recap
     # references
-    lk.references("WMS 5.2–5.4, 5.11")
+    lk.references("WMS 5.2-5.4, 5.11")
     return
 
 
@@ -143,10 +116,7 @@ def _(lk):
     lk.definition(
         [
             r"Let $X, Y : S \longrightarrow \mathbb{R}$ be random variables on the same $(S, \mathcal{E}, P)$.",
-            lk.aside(
-                r"The **joint distribution** of the pair $\mk{(X, Y) : S \longrightarrow \mathbb{R}^2}$ is the assignment of probabilities",
-                "a vector valued random variable",
-            ),
+            r"The **joint distribution** of the vector-valued random variable $(X, Y) : S \longrightarrow \mathbb{R}^2$ is the assignment of probabilities",
             r"""
             $$
             P_{X,Y}(A) = P((X, Y) \in A), \quad \text{for } A \subseteq \mathbb{R}^2.
@@ -155,23 +125,11 @@ def _(lk):
             The **state space** of $(X, Y)$ is $S_{X,Y} = \mathrm{Im}(X, Y) \subseteq \mathbb{R}^2$.
             """,
             lk.gap(),
-            r"$\leadsto$ &nbsp; we call $(X, Y)$ **discrete** if $S_{X,Y}$ is countable",
-            lk.aside(
-                r"> $\Longrightarrow$ &nbsp; $\displaystyle P_{X,Y}(A) = \sum_{(x, y) \in S_{X,Y} \cap A} \mk{f_{X,Y}(x, y)}$",
-                r"$f_{X,Y}(x, y)$ = joint pmf of $(X, Y)$",
-            ),
-            r"$\leadsto$ &nbsp; we call $(X, Y)$ **continuous** if $S_{X,Y}$ is uncountable *and* there exists $f_{X,Y} : \mathbb{R}^2 \longrightarrow \mathbb{R}$ with",
-            lk.aside(
-                r"> <span class='lk-ghost'>$\Longrightarrow$ &nbsp; </span>$\displaystyle P_{X,Y}(A) = \iint_{S_{X,Y} \cap A} \mk{f_{X,Y}(x, y)} \, dx \, dy$",
-                r"$f_{X,Y}(x, y)$ = joint pdf of $(X, Y)$<br>(integrable function)",
-            ),
-            r"""
-            $\leadsto$ &nbsp; in both cases $f_{X,Y}(x, y) \geq 0$
-
-            > <span class='lk-ghost'>in both cases </span>$f_{X,Y}(x, y) = 0$ for $(x, y) \notin S_{X,Y}$
-
-            > <span class='lk-ghost'>in both cases </span><span style="display: inline-block; width: 0; position: relative"><span style="position: absolute; right: 0.35em; bottom: -0.25em; white-space: nowrap">and</span></span>$P_{X,Y}(S_{X,Y}) = 1$
-            """,
+            r"$\leadsto$ &nbsp; we call $(X, Y)$ **discrete** if $S_{X,Y}$ is countable, with **joint pmf** $f_{X,Y}(x, y)$:",
+            r"> $\Longrightarrow$ &nbsp; $\displaystyle P_{X,Y}(A) = \sum_{(x, y) \in S_{X,Y} \cap A} f_{X,Y}(x, y)$.",
+            r"$\leadsto$ &nbsp; we call $(X, Y)$ **continuous** if $S_{X,Y}$ is uncountable *and* there exists an integrable function $f_{X,Y} : \mathbb{R}^2 \longrightarrow \mathbb{R}$, the **joint pdf**, with",
+            r"> $\displaystyle P_{X,Y}(A) = \iint_{S_{X,Y} \cap A} f_{X,Y}(x, y) \, dx \, dy$.",
+            r"In both cases, $f_{X,Y} \ge 0$, $f_{X,Y} = 0$ outside $S_{X,Y}$, and $P_{X,Y}(S_{X,Y}) = 1$.",
         ],
         label="def-joint",
     )
@@ -240,11 +198,13 @@ def _(Figure, dice_counts, j_x, j_y, lk, margins):
             | $3$ | $0$ | $2/16$ | $0$ | $0$ | $2/16$ |
             | $2$ | $1/16$ | $0$ | $0$ | $0$ | $1/16$ |
             | $f_X(x)$ | $1/16$ | $3/16$ | $5/16$ | $7/16$ | $1$ |
-
-            <span class="lk-tab" style="--lk-tab: 21em">$\leadsto$ &nbsp; $P(X = 1, Y \leq 4) = {\large\tfrac{1}{16}} + 0 + 0 = {\large\tfrac{1}{16}}$</span>$P(Y = 5) = {\large\tfrac{4}{16}}$
-
-            <span class="lk-tab" style="--lk-tab: 21em">$\leadsto$ &nbsp; $P(X > 2, Y \leq 5) = {\large\tfrac{6}{16}}$</span>$P(X = 2) = {\large\tfrac{3}{16}}$
             """,
+            lk.rows(
+                [
+                    (r"$\leadsto$ &nbsp; $P(X = 1, Y \leq 4) = {\large\tfrac{1}{16}} + 0 + 0 = {\large\tfrac{1}{16}}$", r"$P(Y = 5) = {\large\tfrac{4}{16}}$"),
+                    (r"$\leadsto$ &nbsp; $P(X > 2, Y \leq 5) = {\large\tfrac{6}{16}}$", r"$P(X = 2) = {\large\tfrac{3}{16}}$"),
+                ]
+            ),
             lk.interactive(
                 _fig,
                 controls=[j_x, j_y],
@@ -267,21 +227,17 @@ def _(lk):
 def _(lk):
     # module: marginal
     # theorem: marginals from the joint
-    lk.theorem(
+    lk.proposition(
         [
-            r"The pmfs/pdfs of $X$ and $Y$ alone can be recovered from the joint pmf/pdf of $(X, Y)$ via",
-            lk.aside(
-                r"""
-                $$
-                \begin{aligned}
-                \mk{f_X(x)} &= \sum_y f_{X,Y}(x, y) \quad \text{or} \quad \int_{-\infty}^{\infty} f_{X,Y}(x, y) \, dy\\[4pt]
-                \mk{f_Y(y)} &= \sum_x f_{X,Y}(x, y) \quad \text{or} \quad \int_{-\infty}^{\infty} f_{X,Y}(x, y) \, dx.
-                \end{aligned}
-                $$
-                """,
-                [(1.5, r"$f_X$, $f_Y$ = marginal distributions")],
-                rows=2,
-            ),
+            r"The **marginal distributions** $f_X$ and $f_Y$ (the pmfs/pdfs of $X$ and $Y$ alone) can be recovered from the joint pmf/pdf of $(X, Y)$ via",
+            r"""
+            $$
+            \begin{aligned}
+            f_X(x) &= \sum_y f_{X,Y}(x, y) \quad \text{or} \quad \int_{-\infty}^{\infty} f_{X,Y}(x, y) \, dy,\\[4pt]
+            f_Y(y) &= \sum_x f_{X,Y}(x, y) \quad \text{or} \quad \int_{-\infty}^{\infty} f_{X,Y}(x, y) \, dx.
+            \end{aligned}
+            $$
+            """,
         ],
         label="thm-marginals",
     )
@@ -340,10 +296,7 @@ def _(Figure, dice_counts, lk, m_prod):
         _ax.tick_params(labelsize=12)
     lk.remark(
         [
-            lk.aside(
-                r"Joint distribution determines marginals, but marginals <span class='lk-mark'>*do not* determine</span> the joint!",
-                "distinct joint distributions can<br>define the same marginals!",
-            ),
+            r"The joint distribution determines the marginals, but the marginals *do not* determine the joint: distinct joint distributions can have the same marginals.",
             lk.interactive(_fig, controls=[m_prod]),
         ]
     )
@@ -364,11 +317,9 @@ def _(lk):
     # definition: conditional pmf/pdf
     lk.definition(
         [
-            r"For $x \in S_X$, with $f_X(x) > 0$, we define the **conditional pmf/pdf** of $Y$ given $X = x$ as",
-            lk.aside(
-                r"$$ f_{Y|X}(\mk{y} \mid \mk{x}) = \frac{f_{X,Y}(x, y)}{f_X(x)}. $$",
-                r"$x$ = given value of $X$<br>$y$ = possible values of $Y$",
-            ),
+            r"For a given value $x \in S_X$ with $f_X(x) > 0$, we define the **conditional pmf/pdf** of $Y$ given $X = x$ as",
+            r"$$ f_{Y|X}(y \mid x) = \frac{f_{X,Y}(x, y)}{f_X(x)}, $$",
+            r"viewed as a function of the possible values $y$ of $Y$.",
         ],
         label="def-conditional",
     )
@@ -386,11 +337,11 @@ def _(lk):
         > $$
         > \begin{aligned}
         > f_{Y|X}(y \mid x) &= P(Y = y \mid X = x)\\[2pt]
-        > &= \frac{P(X = x \text{ and } Y = y)}{P(X = x)} = \frac{f_{X,Y}(x, y)}{f_X(x)}
+        > &= \frac{P(X = x \text{ and } Y = y)}{P(X = x)} = \frac{f_{X,Y}(x, y)}{f_X(x)}.
         > \end{aligned}
         > $$
 
-        $\leadsto$ &nbsp; also in the continuous case the conditional pdf gives probabilities of $Y$ given knowledge of $X = x$
+        $\leadsto$ &nbsp; also in the continuous case the conditional pdf gives probabilities of $Y$ given knowledge of $X = x$.
         """
     )
     return
@@ -423,86 +374,31 @@ def _(Figure, Fraction, c_x, dice_counts, lk):
     _ax.tick_params(labelsize=12)
     lk.example(
         [
-            r"$X$ = largest face $= 3$, &nbsp; $Y$ = sum of faces $= y$",
-            lk.aside(
-                r"""
-                | $y$ | $2$ | $3$ | $4$ | $5$ | $6$ | $7$ | $8$ |
-                |:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
-                | $f_{Y \vert X}(y \mid 3)$ | $0$ | $0$ | $\frac{2/16}{5/16} = \frac{2}{5}$ | $\frac{2/16}{5/16} = \frac{2}{5}$ | $\frac{1/16}{5/16} = \frac{1}{5}$ | $0$ | $0$ |
-                """,
-                r"$\dfrac{2/16}{5/16} = \dfrac{f_{X,Y}(3, 4)}{f_X(3)}$",
-            ),
+            r"$X$ = largest face $= 3$, &nbsp; $Y$ = sum of faces $= y$. For example, $f_{Y|X}(4 \mid 3) = \dfrac{f_{X,Y}(3, 4)}{f_X(3)} = \dfrac{2/16}{5/16} = \dfrac{2}{5}$:",
+            r"""
+            | $y$ | $2$ | $3$ | $4$ | $5$ | $6$ | $7$ | $8$ |
+            |:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+            | $f_{Y \vert X}(y \mid 3)$ | $0$ | $0$ | $\frac{2/16}{5/16} = \frac{2}{5}$ | $\frac{2/16}{5/16} = \frac{2}{5}$ | $\frac{1/16}{5/16} = \frac{1}{5}$ | $0$ | $0$ |
+            """,
+            lk.gap(),
             r"$\leadsto$ &nbsp; are the two measurements independent?",
-            lk.aside(
-                r"$\leadsto$ &nbsp; knowledge about measurement $X$ <span class='lk-mark'>changed the probabilities</span> of measurement $Y$",
-                "we shouldn't call them independent",
-            ),
+            r"$\leadsto$ &nbsp; knowledge about measurement $X$ *changed the probabilities* of measurement $Y$, so we shouldn't call them independent.",
             lk.interactive(_fig, controls=[c_x]),
         ],
-        title="4-sided dice",
+        title="4-Sided Dice",
         label="ex-dice-conditional",
     )
     return
 
 
 @app.cell(hide_code=True)
-def _(lk):
-    # module: independence
-    # section
-    lk.section("Independence")
-    return
-
-
-@app.cell(hide_code=True)
-def _(lk):
-    # module: independence
-    # definition: independent random variables
-    lk.definition(
-        [
-            lk.aside(r"$X$ and $Y$ are **independent** if, for all $(x, y)$", "(for $f_X(x), f_Y(y) > 0$)"),
-            lk.aside(
-                r"""
-                $$
-                \begin{aligned}
-                & f_{Y|X}(y \mid x) = f_Y(y)\\[8pt]
-                \Longleftrightarrow \quad & f_{X,Y}(x, y) = f_X(x) \, f_Y(y)\\[8pt]
-                \Longleftrightarrow \quad & f_{X|Y}(x \mid y) = f_X(x).
-                \end{aligned}
-                $$
-                """,
-                [(1, "knowledge about $X$ does not<br>affect our beliefs about $Y$"), (3, "knowledge about $Y$ does not<br>affect our beliefs about $X$")],
-                rows=3,
-            ),
-        ],
-        label="def-independent",
-    )
-    return
-
-
-@app.cell(hide_code=True)
-def _(lk):
-    # module: independence
-    # remark: product rule
-    lk.remark(
-        r"""
-        If $X, Y$ are independent
-
-        $$
-        P(X \in A \text{ and } Y \in B) = P(X \in A) \cdot P(Y \in B),
-        $$
-
-        for any $A \subseteq \mathbb{R}$ and $B \subseteq \mathbb{R}$
-        """
-    )
-    return
-
-
-@app.cell(hide_code=True)
 def _(Figure, a_a, a_b, density, lk, margins, math, np):
-    # module: independence
+    # module: conditional
     # example: customer arrivals
     # the joint pdf for lambda = 2 with its marginals and the event {X <= a, Y <= b}
     _lam, _a, _b = 2, a_a.value, a_b.value
+    _m = min(_a, _b)
+    _prob = 1 - math.exp(-_lam * _m) - _lam * _m * math.exp(-_lam * _b)
     _L = 3.0
     _g = np.linspace(0, _L, 301)
     _X, _Y = np.meshgrid(_g, _g)
@@ -544,31 +440,31 @@ def _(Figure, a_a, a_b, density, lk, margins, math, np):
             > $\Longrightarrow$ &nbsp; $f_{X,Y}(x, y) = \begin{cases} \lambda^2 e^{-\lambda y}, & 0 < x < y,\\ 0, & \text{otherwise} \end{cases}$
             """,
             r"""
-            > > $\leadsto$ &nbsp; $f_X(x) = \mathrm{Gamma}(1, \lambda)(x) = \lambda e^{-\lambda x}$
+            > $\leadsto$ &nbsp; $f_X(x) = \mathrm{Gamma}(1, \lambda)(x) = \lambda e^{-\lambda x}$, &nbsp; $x > 0$
 
-            > > <span class='lk-ghost'>$\leadsto$ &nbsp; </span>$Y - x$ = arrival time of 2nd customer counted from $x$
+            > $\leadsto$ &nbsp; $Y - x$ = arrival time of 2nd customer counted from $x$
 
-            > > > $\Longrightarrow$ &nbsp; $f_{Y|X}(y \mid x) = \mathrm{Gamma}(1, \lambda)(y - x) = \lambda e^{-\lambda (y - x)}$
+            > > $\Longrightarrow$ &nbsp; $f_{Y|X}(y \mid x) = \mathrm{Gamma}(1, \lambda)(y - x) = \lambda e^{-\lambda (y - x)}$, &nbsp; $y > x$
 
-            > > > $\Longrightarrow$ &nbsp; $f_{X,Y}(x, y) = f_{Y|X}(y \mid x) \, f_X(x) = \lambda^2 e^{-\lambda y}$ for $0 < x < y$
+            > > $\Longrightarrow$ &nbsp; $f_{X,Y}(x, y) = f_{Y|X}(y \mid x) \, f_X(x) = \lambda^2 e^{-\lambda y}$ for $0 < x < y$
             """,
             lk.gap(),
             r"""
             $\leadsto$ &nbsp; marginals
 
-            > $$
-            > \begin{aligned}
-            > f_X(x) &= \int_{-\infty}^{\infty} f_{X,Y}(x, y) \, dy\\[2pt]
-            > &= \int_x^{\infty} \lambda^2 e^{-\lambda y} \, dy = \lambda e^{-\lambda x}\\[2pt]
-            > &= \mathrm{Gamma}(1, \lambda)(x) = \mathrm{Exp}(\lambda)(x)\\[10pt]
-            > f_Y(y) &= \int_{-\infty}^{\infty} f_{X,Y}(x, y) \, dx\\[2pt]
-            > &= \int_0^{y} \lambda^2 e^{-\lambda y} \, dx = \lambda^2 y \, e^{-\lambda y} = \mathrm{Gamma}(2, \lambda)(y)
-            > \end{aligned}
-            > $$
+            $$
+            \begin{aligned}
+            f_X(x) &= \int_{-\infty}^{\infty} f_{X,Y}(x, y) \, dy = \int_x^{\infty} \lambda^2 e^{-\lambda y} \, dy\\[2pt]
+            &= \lambda e^{-\lambda x} = \mathrm{Gamma}(1, \lambda)(x) = \mathrm{Exp}(\lambda)(x), \quad x > 0,\\[10pt]
+            f_Y(y) &= \int_{-\infty}^{\infty} f_{X,Y}(x, y) \, dx = \int_0^{y} \lambda^2 e^{-\lambda y} \, dx\\[2pt]
+            &= \lambda^2 y \, e^{-\lambda y} = \mathrm{Gamma}(2, \lambda)(y), \quad y > 0.
+            \end{aligned}
+            $$
             """,
             lk.interactive(
                 _fig,
                 controls=[a_a, a_b],
+                readout=lk.table([(r"$P(X \le a,\, Y \le b)$", rf"${_prob:.3f}$")]),
             ),
         ],
         label="ex-arrivals",
@@ -578,19 +474,80 @@ def _(Figure, a_a, a_b, density, lk, margins, math, np):
 
 @app.cell(hide_code=True)
 def _(lk):
-    # module: independence
+    # module: conditional
     # remark: the conditional pmf/pdf is a pmf/pdf
     lk.remark(
         [
-            lk.aside(r"For any $\mk{x} \in S_X$, $f_{Y|X}(\cdot \mid x)$ is a proper pmf/pdf!", r"$x$ fixed"),
+            r"For any fixed $x \in S_X$, $f_{Y|X}(\cdot \mid x)$ is a proper pmf/pdf:",
             r"""
-            > • &nbsp; $f_{Y|X}(y \mid x) \geq 0 \quad \forall \, y \in \mathbb{R}$
+            > • &nbsp; $f_{Y|X}(y \mid x) \geq 0 \quad \forall \, y \in \mathbb{R}$,
 
-            > • &nbsp; $\displaystyle \sum_y f_{Y|X}(y \mid x) = \sum_y \frac{f_{X,Y}(x, y)}{f_X(x)} = \frac{1}{f_X(x)} \sum_y f_{X,Y}(x, y) = 1$
+            > • &nbsp; $\displaystyle \sum_y f_{Y|X}(y \mid x) = \sum_y \frac{f_{X,Y}(x, y)}{f_X(x)} = \frac{1}{f_X(x)} \sum_y f_{X,Y}(x, y) = 1$,
 
-            > • &nbsp; $\displaystyle \int_{-\infty}^{\infty} f_{Y|X}(y \mid x) \, dy = \int_{-\infty}^{\infty} \frac{f_{X,Y}(x, y)}{f_X(x)} \, dy = \frac{1}{f_X(x)} \int_{-\infty}^{\infty} f_{X,Y}(x, y) \, dy = 1$
+            > • &nbsp; $\displaystyle \int_{-\infty}^{\infty} f_{Y|X}(y \mid x) \, dy = \int_{-\infty}^{\infty} \frac{f_{X,Y}(x, y)}{f_X(x)} \, dy = \frac{1}{f_X(x)} \int_{-\infty}^{\infty} f_{X,Y}(x, y) \, dy = 1$.
             """,
         ]
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: independence
+    # section
+    lk.section("Independence")
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: independence
+    # definition: independent random variables
+    lk.definition(
+        [
+            r"$X$ and $Y$ are **independent** if, for all $(x, y) \in \mathbb{R}^2$,",
+            r"""
+            $$
+            f_{X,Y}(x, y) = f_X(x) \, f_Y(y).
+            $$
+            """,
+            r"Equivalently (for $f_X(x), f_Y(y) > 0$),",
+            r"""
+            $$
+            \begin{aligned}
+            f_{Y|X}(y \mid x) &= f_Y(y),\\[6pt]
+            f_{X|Y}(x \mid y) &= f_X(x).
+            \end{aligned}
+            $$
+            """,
+        ],
+        label="def-independent",
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: independence
+    # consequence: interpretation of independence
+    lk.prose(r"$\leadsto$ &nbsp; knowledge of $X$ does not affect the distribution of $Y$, and knowledge of $Y$ does not affect the distribution of $X$.")
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: independence
+    # remark: product rule
+    lk.remark(
+        r"""
+        If $X, Y$ are independent,
+
+        $$
+        P(X \in A \text{ and } Y \in B) = P(X \in A) \cdot P(Y \in B),
+        $$
+
+        for any $A \subseteq \mathbb{R}$ and $B \subseteq \mathbb{R}$.
+        """
     )
     return
 
@@ -609,11 +566,7 @@ def _(lk):
     # definition: conditional expectation
     lk.definition(
         [
-            r"""
-            Given $u : \mathbb{R} \longrightarrow \mathbb{R}$ real valued single variable function,
-
-            the **conditional expectation** of $u(Y)$, given $X = x$ is
-            """,
+            r"Given a real-valued single-variable function $u : \mathbb{R} \longrightarrow \mathbb{R}$, the **conditional expectation** of $u(Y)$ given $X = x$ is",
             r"""
             $$
             \begin{aligned}
@@ -623,18 +576,13 @@ def _(lk):
             $$
             """,
             lk.gap(),
-            lk.aside(
-                r"• &nbsp; $u(Y) = Y$ &nbsp; $\leadsto$ &nbsp; $E[Y \mid X = x] = g(x)$ <span class='lk-mark'>**conditional mean**</span> of $Y$ given $X = x$",
-                "expected value of $Y$ given the<br>observed value of $X = x$",
-            ),
-            lk.aside(
-                r"> $\leadsto$ &nbsp; **regression function** of $Y$ on $X$",
-                "$g(X)$ will later become our best guess for<br>the values of $Y$ given the values of $X$",
-            ),
+            r"• &nbsp; For $u(Y) = Y$, $E[Y \mid X = x] = g(x)$ is the **conditional mean** of $Y$ given $X = x$, the expected value of $Y$ given the observed value $X = x$.",
+            r"> $\leadsto$ &nbsp; $g(x)$ is called the **regression function** of $Y$ on $X$.",
         ],
         label="def-conditional-expectation",
     )
     return
+
 
 
 @app.cell(hide_code=True)
@@ -682,19 +630,22 @@ def _(Figure, density, lk, np, r_lam, r_x):
 
             > $\leadsto$ &nbsp; $f_{Y|X}(y \mid x) = \lambda e^{-\lambda (y - x)}$, &nbsp; $y > x$
 
-            > $\Longrightarrow$ &nbsp; $\displaystyle E[Y \mid X = x] = \int_{-\infty}^{+\infty} y \, f_{Y|X}(y \mid x) \, dy$
+            $$
+            \begin{aligned}
+            E[Y \mid X = x] &= \int_{-\infty}^{+\infty} y \, f_{Y|X}(y \mid x) \, dy\\[4pt]
+            &= \int_x^{+\infty} y \, \lambda e^{-\lambda (y - x)} \, dy = x + \frac{1}{\lambda}.
+            \end{aligned}
+            $$
 
-            > <span class='lk-ghost'>$\Longrightarrow$ &nbsp; $\displaystyle E[Y \mid X = x]$ </span>$\displaystyle = \int_x^{+\infty} y \, \lambda e^{-\lambda (y - x)} \, dy = x + \frac{1}{\lambda}$
+            > $\leadsto$ &nbsp; the regression function of $Y$ on $X$ is linear
 
-            > > $\leadsto$ &nbsp; the regression function of $Y$ on $X$ is linear
-
-            if $\lambda = 2$ customers per hour and 1st customer arrived at $x = 1$ hour
+            If $\lambda = 2$ customers per hour and 1st customer arrived at $x = 1$ hour
 
             > we expect 2nd customer to arrive at hour $y = 1.5$
             """,
             lk.interactive(_fig, controls=[r_lam, r_x]),
         ],
-        title="customer arrivals",
+        title="Customer Arrivals",
         label="ex-regression",
     )
     return

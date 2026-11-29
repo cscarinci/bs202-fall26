@@ -53,9 +53,17 @@ def _(Figure, lk, math, np):
             for a_, b_ in ((-3.9, -z), (z, 3.9)):
                 w = np.linspace(a_, b_, 200)
                 ax.fill_between(w, _pdf(w), color=lk.LIGHT, lw=0)
-            for c in (-z, z):
-                ax.plot([c, c], [0, _pdf(c)], color=lk.BLUE, lw=1.2)
-                ax.text(c, -0.03, r"$-|z|$" if c < 0 else r"$|z|$", ha="center", va="top", fontsize=14)
+            if z == 0:
+                ax.plot([0, 0], [0, _pdf(0)], color=lk.BLUE, lw=1.2)
+                ax.text(0, -0.03, r"$|z|=0$", ha="center", va="top", fontsize=14)
+            else:
+                tight = z < 0.55
+                for c, name, align, dx in (
+                    (-z, r"$-|z|$", "right" if tight else "center", -0.06 if tight else 0.0),
+                    (z, r"$|z|$", "left" if tight else "center", 0.06 if tight else 0.0),
+                ):
+                    ax.plot([c, c], [0, _pdf(c)], color=lk.BLUE, lw=1.2)
+                    ax.text(c + dx, -0.03, name, ha=align, va="top", fontsize=14)
         ax.plot(x, _pdf(x), color=lk.BLUE, lw=2)
         ax.text(-0.9, 0.36, r"$Z\sim\mathcal{N}(0,1)$", color=lk.BLUE, fontsize=14, ha="right")
         ax.text(2.9, 0.24, r"$\mathrm{total\ area}=p$", color=lk.BLUE, fontsize=14, ha="center", va="center")
@@ -109,63 +117,44 @@ def _(lk):
     # recap
     lk.recap(
         r"""
-        Hypothesis testing
-
         $X\sim f_X(x;\theta)$ population, $\theta$ unknown
 
-        $\leadsto$ &nbsp; hypothesis = statement about $\theta$
+        $\leadsto$ &nbsp; hypothesis = statement about $\theta$: &nbsp; $H_0=\text{“}\theta=\theta_0\text{”}$ (null hypothesis), &nbsp; $H_1=\text{“}\theta\neq\theta_0\text{”}$ (alternative hypothesis)
+
+        $\leadsto$ &nbsp; test for $H_0$ against $H_1$: &nbsp; statistic $T=u(X_1,\dots,X_n)$, &nbsp; rejection region $R\subseteq\mathbb R$
+
+        Given data $X_1=x_1,\dots,X_n=x_n$:
         """,
-        lk.aside(r"> $\mk{H_0}=\text{“}\theta=\theta_0\text{”}$", "null-hypothesis"),
-        lk.aside(r"> $\mk{H_1}=\text{“}\theta\neq\theta_0\text{”}$", "alternative hypothesis"),
-        r"""
-        $\leadsto$ &nbsp; test for $H_0$ against $H_1$
-
-        > $\begin{cases}
-        T=u(X_1,\dots,X_n) & \text{statistic},\\
-        R\subseteq\mathbb R & \text{rejection region}
-        \end{cases}$
-
-        given data $X_1=x_1,\dots,X_n=x_n$
-
-        > <span class="lk-tab" style="--lk-tab: 10.6em">$t=u(x_1,\dots,x_n)\in R$</span>$\Longrightarrow$ &nbsp; reject $H_0$
-
-        > <span class="lk-tab" style="--lk-tab: 10.6em">$t=u(x_1,\dots,x_n)\notin R$</span>$\Longrightarrow$ &nbsp; do not reject $H_0$
-
-        $\leadsto$ &nbsp; test design:
-        """,
-        r"> fix $\alpha$ significance level (tolerance level)",
-        r"> choose the region $R_\alpha\subset\mathbb R$",
-        lk.aside(r"> > - $\mk{P(T\in R_\alpha;\theta=\theta_0)}\le\alpha$", "probability of type I error"),
-        lk.aside(r"> > - $\mk{P(T\in R_\alpha;\theta\neq\theta_0)}$ is as large as possible", "1 − probability of type II error"),
-        lk.example(
-            r"""
-            $X\sim\mathrm{Binom}(1,p)$, $p$ unknown
-
-            $H_0=\text{“}p=1/2\text{”}$, &nbsp; $H_1=\text{“}p\neq1/2\text{”}$
-
-            > $\leadsto$ &nbsp; $Z=\dfrac{M_n-\overbrace{1/2}^{\mathclap{\footnotesize p\text{ under }H_0}}}{\underbrace{1/2}_{\mathclap{\footnotesize \text{standard deviation under }H_0}}/\sqrt n}$, &nbsp; $R_\alpha=\lbrace |z|\ge z_{1-\alpha/2}\rbrace$
-
-            $n=100$, $60$ heads, $40$ tails &nbsp; $\Longrightarrow$ &nbsp; $M_n=0.6$
-
-            > $\Longrightarrow$ &nbsp; $Z=2$ &nbsp; $\leadsto$ &nbsp; $2\in R_{5\%}=\lbrace |z|\ge1.96\rbrace$ &nbsp; $\Longrightarrow$ &nbsp; reject at $\alpha=5\%$
-
-            > <span class="lk-ghost">$\Longrightarrow$ &nbsp; $Z=2$ &nbsp;</span>$\leadsto$ &nbsp; $2\notin R_{1\%}=\lbrace |z|\ge2.58\rbrace$ &nbsp; $\Longrightarrow$ &nbsp; do not reject at $\alpha=1\%$
-            """,
-            title="coin",
+        lk.rows(
+            [
+                (r"$t=u(x_1,\dots,x_n)\in R$", r"$\Longrightarrow$", r"reject $H_0$"),
+                (r"$t=u(x_1,\dots,x_n)\notin R$", r"$\Longrightarrow$", r"do not reject $H_0$"),
+            ],
+            indent=1,
         ),
-        lk.aside("What is the right <span class='lk-mark'>significance level</span>?", "somewhat arbitrary choice"),
-    )
-    return
+        r"""
+        $\leadsto$ &nbsp; test design: fix significance level $\alpha$ (tolerance level), choose $R_\alpha\subseteq\mathbb R$ with
 
+        > - $P(T\in R_\alpha;\theta=\theta_0)\le\alpha$ &nbsp; (probability of type I error)
 
-@app.cell(hide_code=True)
-def _(lk):
-    # module: recap
-    # goals
-    lk.goals(
-        "p-values = measure of how strong the evidence is against $H_0$",
-        lk.aside(r"<span class='lk-mark'>$t$-tests</span> = another type of hypothesis test", r"used when $E[X]$ and $\mathrm{Var}(X)$ are both unknown parameters"),
-        title="In this lecture",
+        > - $P(T\in R_\alpha;\theta\neq\theta_0)$ as large as possible &nbsp; ($1 -$ probability of type II error)
+        """,
+        lk.gap(),
+        r"""
+        **Coin:** $X\sim\mathrm{Binom}(1,p)$, $H_0=\text{“}p=1/2\text{”}$, $H_1=\text{“}p\neq 1/2\text{”}$, &nbsp; $Z=\dfrac{M_n-1/2}{(1/2)/\sqrt n}$, &nbsp; $R_\alpha=\lbrace |z|\ge z_{1-\alpha/2}\rbrace$.
+
+        $n=100$, $60$ heads, $40$ tails &nbsp; $\Longrightarrow$ &nbsp; $M_n=0.6$ &nbsp; $\Longrightarrow$ &nbsp; $Z=2$:
+        """,
+        lk.rows(
+            [
+                (r"$\alpha = 5\%$:", r"$2 \in R_{5\%} = \lbrace |z| \ge 1.96 \rbrace$", r"$\Longrightarrow$", r"reject at $\alpha=5\%$"),
+                (r"$\alpha = 1\%$:", r"$2 \notin R_{1\%} = \lbrace |z| \ge 2.58 \rbrace$", r"$\Longrightarrow$", r"do not reject at $\alpha=1\%$"),
+            ],
+            indent=1,
+        ),
+        r"What is the right significance level $\alpha$? (somewhat arbitrary choice)",
+        title="Last time",
+        topic="Hypothesis testing",
     )
     return
 
@@ -204,10 +193,10 @@ def _(lk):
     # definition: p-value
     lk.definition(
         r"""
-        Given a test statistic $T=u(X_1,\dots,X_n)$ and rejection regions $R_\alpha$, for each $\alpha\in(0,1)$, define the **p-value** of a data set $X_1=x_1,\dots,X_n=x_n$ as
+        Given a test statistic $T=u(X_1,\dots,X_n)$ and rejection regions $R_\alpha$ for $\alpha\in(0,1]$, define the **p-value** of a data set $X_1=x_1,\dots,X_n=x_n$ as
 
         $$
-        p=\min\lbrace \alpha\in(0,1)\mid u(x_1,\dots,x_n)\in R_\alpha\rbrace.
+        p=\inf\lbrace \alpha\in(0,1]\mid u(x_1,\dots,x_n)\in R_\alpha\rbrace.
         $$
         """,
         label="def-p-value",
@@ -220,24 +209,25 @@ def _(lk):
     # module: p-value
     # consequence
     lk.prose(
-        lk.aside(r"$\leadsto$ &nbsp; a data set rejects $H_0$ at level $\alpha$ if and only if $\mk{p}\le\alpha$", r"$p$ computed from data!<br>$\Longrightarrow$ no choices involved!"),
         r"""
+        $\leadsto$ &nbsp; a data set rejects $H_0$ at level $\alpha$ if and only if $p\le\alpha$ ($p$ is computed from data alone: no choices involved!)
+
         $\leadsto$ &nbsp; data with small p-value reject $H_0$ even at small significance levels!
 
         > $\Longrightarrow$ &nbsp; strong evidence against $H_0$
-        """,
+        """
     )
     return
 
 
 @app.cell(hide_code=True)
-def _(lk, math, p_value_sketch, z_abs):
+def _(lk, p_value_sketch, z_abs):
     # module: p-value of the z-test
     # example: z-test for mu
     lk.example(
         [
             r"""
-            a data set with $Z=z$ rejects $H_0$ at level $\alpha$
+            A data set with $Z=z$ rejects $H_0$ at level $\alpha$
 
             > $\Longleftrightarrow$ &nbsp; $|z|\ge z_{1-\alpha/2}$
 
@@ -250,10 +240,12 @@ def _(lk, math, p_value_sketch, z_abs):
                 controls=[z_abs],
             ),
             r"""
-            > $\Longrightarrow$ &nbsp; $p=2(1-\Phi(|z|))=\underbrace{P(|Z|\ge|z|;\mu=\mu_0)}_{\mathrlap{\footnotesize\begin{gathered}\text{probability under } H_0 \text{ of observing data sets}\\ \text{with more extreme statistic}\end{gathered}}}$
+            > $\Longrightarrow$ &nbsp; $p=2(1-\Phi(|z|))=P(|Z|\ge|z|;\mu=\mu_0)$
+
+            > > $\leadsto$ &nbsp; the probability under $H_0$ of observing data sets with more extreme statistic
             """,
         ],
-        title=r"$z$-test for $\mu$",
+        title=r"$z$-Test for $\mu$",
     )
     return
 
@@ -263,23 +255,19 @@ def _(lk):
     # module: p-value of the z-test
     # example: coin
     lk.example(
-        r"""
-        $n=100$, $60$ heads, $40$ tails
-
-        > $\leadsto$ &nbsp; $z=2$ &nbsp; $\Longrightarrow$ &nbsp; $p=2(1-\Phi(2))\approx4.6\%$
-
-        > <span class="lk-ghost">$\leadsto$ &nbsp; $z=2$ &nbsp;</span>$\Longrightarrow$ &nbsp; $\begin{cases}
-        \text{reject “coin is fair” at }\alpha\ge4.6\%\\
-        \text{do not reject at }\alpha<4.6\%
-        \end{cases}$
-
-        > <span class="lk-ghost">$\leadsto$ &nbsp; $z=2$ &nbsp;</span>$\Longrightarrow$ &nbsp; if the coin were fair, only $4.6\%$ of outcomes of $n=100$ coin flips<br>would give $|Z|\ge2$
-
-        > <span class="lk-ghost">$\leadsto$ &nbsp; $z=2$ &nbsp;</span>$\Longrightarrow$ &nbsp; if the coin were fair, only $4.6\%$ of outcomes of $n=100$ coin flips<br>would speak against “coin is fair” as strongly as this outcome!
-
-        > > <span class="lk-ghost">$\leadsto$ &nbsp; $z=2$ &nbsp;</span>$\leadsto$ &nbsp; our outcome is in the top $4.6\%$ against $H_0$
-        """,
-        title="coin",
+        [
+            r"$n=100$, $60$ heads, $40$ tails &nbsp; $\leadsto$ &nbsp; $z=2$ &nbsp; $\Longrightarrow$ &nbsp; $p=2(1-\Phi(2))\approx 4.6\%$",
+            lk.rows(
+                [
+                    (r"$\Longrightarrow$", r"reject “coin is fair” at $\alpha\ge 4.6\%$; do not reject at $\alpha<4.6\%$"),
+                    (r"$\Longrightarrow$", r"if the coin were fair, only $4.6\%$ of outcomes of $n=100$ coin flips would give $|Z|\ge 2$"),
+                    (r"$\Longrightarrow$", r"if the coin were fair, only $4.6\%$ of outcomes of $n=100$ coin flips would speak against “coin is fair” as strongly as this outcome!"),
+                ],
+                indent=1,
+            ),
+            r"> > $\leadsto$ &nbsp; our outcome is in the top $4.6\%$ against $H_0$",
+        ],
+        title="Coin",
     )
     return
 
@@ -291,12 +279,9 @@ def _(lk):
     lk.remark(
         [
             r"The p-value of a data set is **not** the probability that $H_0$ is true!",
-            lk.aside(
-                r"$\leadsto$ &nbsp; $H_0$ is either true or false! This is unknown, <span class='lk-mark'>not random</span>!",
-                r"there is no meaning to “probability of $H_0$ is true”!",
-            ),
+            r"$\leadsto$ &nbsp; $H_0$ is either true or false; this is unknown, not random, so there is no meaning to “probability that $H_0$ is true”.",
         ],
-        title="important!",
+        title="Important!",
     )
     return
 
@@ -314,15 +299,15 @@ def _(lk):
     # module: t-distribution
     # lead-in
     lk.prose(r"""
-    $X$ with both $E[X]=\mu$ and $\mathrm{Var}(X)=\sigma^2$ unknown
+    $X\sim\mathcal N(\mu,\sigma^2)$ with both $\mu$ and $\sigma^2$ unknown
 
     $H_0=\text{“}\mu=\mu_0\text{”}$ &nbsp; against &nbsp; $H_1=\text{“}\mu\neq\mu_0\text{”}$
 
-    $\leadsto$ &nbsp; $\displaystyle Z=\frac{M_n-\mu_0}{\sigma/\sqrt n}$ &nbsp; depends on $\sigma$ and we have no hypothesis on $\sigma$…
+    $\leadsto$ &nbsp; $\displaystyle Z=\frac{M_n-\mu_0}{\sigma/\sqrt n}$ &nbsp; depends on $\sigma$, and we have no hypothesis on $\sigma$
 
-    > $\Longrightarrow$ &nbsp; cannot use $Z$ as a test statistic…
+    > $\Longrightarrow$ &nbsp; cannot use $Z$ as a test statistic
 
-    $\leadsto$ &nbsp; $\displaystyle T=\frac{M_n-\mu_0}{S_n/\sqrt n}$ &nbsp; obtained by replacing $\sigma^2$ by $S_n^2$
+    $\leadsto$ &nbsp; $\displaystyle T_n=\frac{M_n-\mu_0}{S_n/\sqrt n}$ &nbsp; obtained by replacing $\sigma^2$ with $S_n^2$
     """)
     return
 
@@ -333,13 +318,11 @@ def _(lk):
     # theorem
     lk.theorem(
         [
-            r"If $X_1,\dots,X_n\sim\mathcal N(\mu,\sigma^2)$ iid then",
-            lk.aside(r"$$\mk{T_n}=\frac{M_n-\mu}{S_n/\sqrt n},$$", "Studentized mean"),
-            lk.aside(
-                r"has distribution $\mk{t_{n-1}}$ independent of $\mu$ and $\sigma^2$.",
-                r"$t$-distribution with $n-1$ degrees of freedom",
-            ),
+            r"If $X_1,\dots,X_n\sim\mathcal N(\mu,\sigma^2)$ iid, then the **Studentized mean**",
+            r"$$ T_n = \frac{M_n - \mu}{S_n / \sqrt n} $$",
+            r"has the $t$-distribution $t_{n-1}$ with $k = n - 1$ degrees of freedom, independent of $\mu$ and $\sigma^2$.",
         ],
+        title="Student's Theorem",
         label="thm-studentized",
     )
     return
@@ -350,13 +333,13 @@ def _(lk, t_df, t_quantile, t_sketch):
     # module: t-distribution
     # consequence
     lk.prose(
-        r"$\leadsto$ &nbsp; this has a tabulated cdf similar to the standard normal distribution",
+        r"$\leadsto$ &nbsp; with $k=n-1$ degrees of freedom, $t_k$ has a tabulated cdf similar to $\mathcal N(0,1)$",
         lk.interactive(
             t_sketch(t_df.value),
             controls=[t_df],
             readout=lk.table([(r"$t_{k,0.975}$", f"{t_quantile(0.975, t_df.value):.2f}"), (r"$z_{0.975}$", "1.96")]),
         ),
-        r"$t_k$ has heavier tails than $\mathcal N(0,1)$ and $t_k\to\mathcal N(0,1)$ as $k\to+\infty$",
+        r"$t_k$ has heavier tails than $\mathcal N(0,1)$ and $t_k\to\mathcal N(0,1) \;\text{ as }\; k\to+\infty$",
     )
     return
 
@@ -367,9 +350,9 @@ def _(lk):
     # example: z vs t quantiles
     lk.example(
         r"""
-        For $Z\sim\mathcal N(0,1)$ and $T\sim t_{n-1}$
+        For $Z\sim\mathcal N(0,1)$ and $T_n\sim t_{n-1}$:
 
-        > $P(Z<z_{1-\alpha/2})=1-\alpha/2=P(T<t_{n-1,1-\alpha/2})$
+        > $P(Z<z_{1-\alpha/2})=1-\alpha/2=P(T_n<t_{n-1,1-\alpha/2})$
 
         | $\alpha$ | $z_{1-\alpha/2}$ | $t_{29,1-\alpha/2}$ | $t_{9,1-\alpha/2}$ | $t_{4,1-\alpha/2}$ |
         |:--:|:--:|:--:|:--:|:--:|
@@ -378,7 +361,7 @@ def _(lk):
 
         $\leadsto$ &nbsp; $t_{n-1,1-\alpha/2}>z_{1-\alpha/2}$
 
-        $\leadsto$ &nbsp; $t_{n-1,1-\alpha/2}\to z_{1-\alpha/2}$ for $n\to\infty$
+        $\leadsto$ &nbsp; $t_{n-1,1-\alpha/2}\to z_{1-\alpha/2} \;\text{ as }\; n\to\infty$
         """
     )
     return
@@ -390,17 +373,35 @@ def _(lk):
     # example: t-test for mu
     lk.example(
         r"""
-        $E[X]=\mu$ and $\mathrm{Var}(X)=\sigma^2$ unknown
+        $X\sim\mathcal N(\mu,\sigma^2)$ with $\mu$ and $\sigma^2$ unknown
 
         $H_0=\text{“}\mu=\mu_0\text{”}$ &nbsp; against &nbsp; $H_1=\text{“}\mu\neq\mu_0\text{”}$
 
-        $T=\dfrac{M_n-\mu_0}{S_n/\sqrt n}$, &nbsp; $R_\alpha=\lbrace |t|\ge t_{n-1,1-\alpha/2}\rbrace$
+        $T_n=\dfrac{M_n-\mu_0}{S_n/\sqrt n}$, &nbsp; $R_\alpha=\lbrace |t|\ge t_{n-1,1-\alpha/2}\rbrace$
 
-        $\leadsto$ &nbsp; needs stronger evidence than the $z$-test in order to reject $H_0$
+        $\leadsto$ &nbsp; needs stronger evidence than the $z$-test to reject $H_0$
 
-        $\leadsto$ &nbsp; doesn't need knowledge about $\sigma^2$
+        $\leadsto$ &nbsp; does not require knowing $\sigma^2$
         """,
-        title=r"$t$-test for $\mu$",
+        title=r"$t$-Test for $\mu$",
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: t-test
+    # remark: small-sample t confidence interval
+    lk.remark(
+        r"""
+        From $T_n\sim t_{n-1}$, for $X_1,\dots,X_n\sim\mathcal N(\mu,\sigma^2)$ iid with unknown $\sigma^2$,
+
+        $$
+        \left[M_n - t_{n-1,1-\alpha/2}\frac{S_n}{\sqrt n},\ M_n + t_{n-1,1-\alpha/2}\frac{S_n}{\sqrt n}\right]
+        $$
+
+        is an exact confidence interval for $\mu$ at level $1-\alpha$.
+        """
     )
     return
 
@@ -419,9 +420,9 @@ def _(lk):
     # exercise: battery
     lk.exercise(
         r"""
-        $X=$ lifetime of a battery (in hours) $\sim\mathcal N(\mu,\sigma^2)$
+        $X=$ lifetime of a battery in hours, $X\sim\mathcal N(\mu,\sigma^2)$
 
-        we tested $n=16$ batteries and found
+        We tested $n=16$ batteries and found
 
         $$
         M_{16}=38\qquad\text{and}\qquad S_{16}^2=(3.2)^2.
@@ -433,7 +434,7 @@ def _(lk):
 
         c) find a confidence interval for $\mu$ with confidence level $1-\alpha=95\%$
 
-        **Hint:** $t_{15,0.975}=2.13$ for $\alpha=5\%$; &nbsp; $P(T<2.5)=0.988$ for $T\sim t_{15}$
+        **Hint:** $t_{15,0.975}=2.13$ for $\alpha=5\%$; &nbsp; $P(T_{16}<2.5)=0.988$ for $T_{16}\sim t_{15}$
         """,
         label="ex-battery",
     )

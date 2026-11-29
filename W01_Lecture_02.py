@@ -20,7 +20,7 @@ async def _():
 
         await micropip.install(str(mo.notebook_location() / "public" / "lecturekit-0.1.0-py3-none-any.whl"), deps=False)
     import lecturekit as lk
-    return Arc, Figure, lk, mo, np
+    return Arc, Figure, lk, np
 
 
 @app.cell(hide_code=True)
@@ -31,7 +31,7 @@ def _(lk):
 
 @app.cell(hide_code=True)
 def _(Arc, Figure, lk, np):
-    # Helpers of this lecture: bare sketches, rows of Venn diagrams, stacked words in #( )
+    # Helpers of this lecture: bare sketches, rows of Venn diagrams
 
     def blank(w, h, xlim, ylim):
         """A figure with one bare axis (no frame) for sketches."""
@@ -83,21 +83,13 @@ def _(Arc, Figure, lk, np):
 @app.cell(hide_code=True)
 def _(lk):
     # module: recap
-    # recap: random experiments and events, probability measures and spaces, rolling a die (repeated from the end of the last lecture)
+    # recap: random experiments, events, probability spaces, rolling a die
     lk.recap(
-        lk.aside(
-            r"**random experiment** = repeatable, uncertain outcome whose <span class='lk-mark'>set of all outcomes</span> is defined",
-            "set of all outcomes = sample space $S$",
-        ),
-        lk.aside(
-            r"**events** = collections of outcomes (subsets $A \subseteq S$) <span class='lk-mark'>sharing some property</span>",
-            "if outcome has property “$A$”<br>we say “$A$ has occurred”",
-        ),
+        r"**Random experiment** = repeatable process with uncertain outcome whose set of all outcomes is defined (sample space $S$).",
+        r"**Events** = collections of outcomes (subsets $A \subseteq S$) sharing some property (if the outcome has property “$A$”, we say “$A$ has occurred”).",
         lk.definition(
             [
-                r"A **probability measure** in an experiment is a function $P$ that assigns probabilities to each event",
-                lk.aside(r"$$ P : \mk{\mathcal{E}} \longrightarrow \mathbb{R}. $$", r"$\mathcal{E}$ = collection of all relevant events"),
-                r"$P$ must satisfy 3 axioms",
+                r"A **probability measure** in an experiment is a function $P : \mathcal{E} \longrightarrow \mathbb{R}$ ($\mathcal{E}$ = collection of all relevant events) satisfying 3 axioms:",
                 r"""
                 $$
                 \begin{aligned}
@@ -107,23 +99,12 @@ def _(lk):
                 \end{aligned}
                 $$
                 """,
-                r"$\leadsto$ &nbsp; to be precise, we need a bit more from additivity",
-                lk.aside(
-                    r"""
-                    $$
-                    \begin{gathered}
-                    P(A_1 \cup A_2 \cup \cdots) = P(A_1) + P(A_2) + \cdots \qquad (\text{countable additivity})\\[4pt]
-                    \text{for } \mk{A_1, A_2, \dots} \ \text{ pairwise disjoint} \ \ (A_i \cap A_j = \emptyset \ \ \forall\, i \neq j)
-                    \end{gathered}
-                    $$
-                    """,
-                    r"$A_1, A_2, \dots$ possibly infinite<br>we won't need to be this precise",
-                    at="last",
-                ),
+                r"$\leadsto$ &nbsp; precisely, countable additivity: for pairwise disjoint $A_1, A_2, \dots$ ($A_i \cap A_j = \emptyset \ \forall\, i \neq j$),",
+                r"$$ P(A_1 \cup A_2 \cup \cdots) = P(A_1) + P(A_2) + \cdots $$",
             ],
         ),
         lk.definition(
-            r"We call a triple $(S, \mathcal{E}, P)$ a **probability space** &nbsp; $\leadsto$ &nbsp; a mathematical model for a random experiment",
+            r"We call a triple $(S, \mathcal{E}, P)$ a **probability space** &nbsp; $\leadsto$ &nbsp; a mathematical model for a random experiment.",
         ),
         lk.example(
             [
@@ -135,7 +116,7 @@ def _(lk):
                 \end{aligned}
                 $$
                 """,
-                lk.aside(r"for a <span class='lk-mark'>“fair”</span> die &nbsp; $P(\{i\}) = P(\{j\}) \quad \forall\, i \neq j \in S$", "extra assumption"),
+                r"For a “fair” die ($P(\{i\}) = P(\{j\}) \ \forall\, i \neq j \in S$):",
                 r"""
                 $$
                 \begin{aligned}
@@ -144,27 +125,17 @@ def _(lk):
                 \end{aligned}
                 $$
                 """,
-                r"$\leadsto$ &nbsp; but not every die is fair…",
-                lk.aside(
-                    r"$$ P(\{i\}) = \begin{cases} 0, & i \neq 6,\\ 1, & i = 6 \end{cases} \qquad \text{is also possible} $$",
-                    "different assumption",
-                ),
-                lk.aside(
-                    r"""
-                    $$
-                    \begin{aligned}
-                    \text{axioms} \quad &\Longrightarrow \quad P(\{i, j\}) = \begin{cases} 0, & i \neq 6 \text{ and } j \neq 6,\\ 1, & i = 6 \text{ or } j = 6 \end{cases}\\[6pt]
-                    &\Longrightarrow \quad P(A) = \begin{cases} 0, & 6 \notin A,\\ 1, & 6 \in A \end{cases}
-                    \end{aligned}
-                    $$
-                    """,
-                    r"different probability measure on $(S, \mathcal{E})$",
-                    at="last",
-                ),
-                r"$\leadsto$ &nbsp; different mathematical model for the “dice experiment”",
+                r"$\leadsto$ &nbsp; but not every die is fair: $P(\{i\}) = 0$ for $i \neq 6$ and $P(\{6\}) = 1$ is also possible,",
+                r"""
+                $$
+                \text{axioms} \quad \Longrightarrow \quad P(A) = \begin{cases} 0, & 6 \notin A,\\ 1, & 6 \in A, \end{cases}
+                $$
+                """,
+                r"$\leadsto$ &nbsp; a different probability measure on $(S, \mathcal{E})$, giving a different mathematical model for the “dice experiment”.",
             ],
-            title="rolling a die",
+            title="Rolling a Die",
         ),
+        title="Last time",
         topic="Started probability theory",
     )
     return
@@ -174,7 +145,7 @@ def _(lk):
 def _(lk):
     # module: recap
     # references
-    lk.references("WMS 2.6")
+    lk.references("WMS 2.5-2.6, 2.8")
     return
 
 
@@ -182,7 +153,7 @@ def _(lk):
 def _(lk):
     # module: properties
     # section
-    lk.section("Properties (axioms + algebra of events)")
+    lk.section("Properties of probability")
     return
 
 
@@ -190,13 +161,20 @@ def _(lk):
 def _(lk):
     # module: properties
     # theorem: complement, empty set, monotonicity
-    lk.theorem(
+    lk.proposition(
         [
-            r"Given $A, B \in \mathcal{E}$",
-            r"i) &nbsp; $P(A^c) = 1 - P(A)$",
-            r"ii) &nbsp; $P(\emptyset) = 0$",
-            r"iii) &nbsp; if $A \subseteq B$ then $P(A) \leq P(B)$",
+            r"Given $A, B \in \mathcal{E}$:",
+            r"""
+            $$
+            \begin{aligned}
+            \text{i)}\quad &P(A^c) = 1 - P(A),\\[4pt]
+            \text{ii)}\quad &P(\emptyset) = 0,\\[4pt]
+            \text{iii)}\quad &\text{if } A \subseteq B, \text{ then } P(A) \leq P(B).
+            \end{aligned}
+            $$
+            """,
         ],
+        title="Basic Properties",
         label="thm-basic",
     )
     return
@@ -213,7 +191,10 @@ def _(Arc, blank, lk):
     _ax.text(1.52, 0.94, "$A$", color=lk.BLUE, fontsize=13, ha="center", va="center")
     _ax.text(2.3, 1.62, "$B$", color=lk.RED, fontsize=13, ha="center", va="center")
     _ax.text(2.78, 0.22, "$S$", fontsize=13, ha="center", va="center")
-    lk.prose(lk.aside(lk.figure(_fig), "$P$ is similar to “relative size” or “relative weight”"))
+    lk.prose(
+        lk.figure(_fig),
+        r"$\leadsto$ &nbsp; $P$ behaves like “relative size” or “relative weight”.",
+    )
     return
 
 
@@ -226,11 +207,10 @@ def _(lk):
             r"(i) &nbsp; $A \subseteq S \ \Longrightarrow \ A \cup A^c = S$ &nbsp; and &nbsp; $A \cap A^c = \emptyset$",
             r"> $\Longrightarrow$ &nbsp; $P(A \cup A^c) = 1 = P(A) + P(A^c)$",
             r"(ii) &nbsp; $A = S \ \Longrightarrow \ A^c = S^c = \emptyset$",
-            r"> $\Longrightarrow$ &nbsp; $P(S \cup \emptyset) = 1 = P(S) + P(\emptyset)$",
-            r"> $\Longrightarrow$ &nbsp; $P(\emptyset) = 0$",
+            r"> $\Longrightarrow$ &nbsp; $P(S \cup \emptyset) = 1 = P(S) + P(\emptyset) \ \Longrightarrow \ P(\emptyset) = 0$",
             r"(iii) &nbsp; $A \subseteq B \ \Longrightarrow \ B = (B \cap A) \cup (B \cap A^c) = A \cup (B \cap A^c)$",
-            lk.aside(r"> with &nbsp; $\mk{A \cap (B \cap A^c) = \emptyset}$", r"since $A \cap (A^c \cap B) = (A \cap A^c) \cap B$"),
-            r"> $\Longrightarrow$ &nbsp; $P(B) = P(A) + \underbrace{P(B \cap A^c)}_{\geq 0} \geq P(A)$",
+            r"> with &nbsp; $A \cap (B \cap A^c) = (A \cap A^c) \cap B = \emptyset$",
+            r"> $\Longrightarrow$ &nbsp; $P(B) = P(A) + \underbrace{P(B \cap A^c)}_{\geq 0} \geq P(A)$.",
         ]
     )
     return
@@ -242,9 +222,10 @@ def _(lk):
     # theorem: union of two events
     lk.theorem(
         [
-            r"For $A, B \in \mathcal{E}$",
+            r"For $A, B \in \mathcal{E}$,",
             r"$$ P(A \cup B) = P(A) + P(B) - P(A \cap B). $$",
         ],
+        title="Inclusion-Exclusion Principle",
         label="thm-union-2",
     )
     return
@@ -256,9 +237,9 @@ def _(lk):
     # proof
     lk.proof(
         [
-            r"$A \cup B = A \cup (A^c \cap B)$ &nbsp; (with $A \cap (B \cap A^c) = \emptyset$)",
+            r"$A \cup B = A \cup (A^c \cap B)$, &nbsp; disjoint since $A \cap (A^c \cap B) = \emptyset$",
             r"> $\Longrightarrow$ &nbsp; $P(A \cup B) = P(A) + P(A^c \cap B)$",
-            r"$(A^c \cap B) \cup (A \cap B) = B$ &nbsp; (with $(A^c \cap B) \cap (A \cap B) = \emptyset$)",
+            r"$(A^c \cap B) \cup (A \cap B) = B$, &nbsp; disjoint since $(A^c \cap B) \cap (A \cap B) = \emptyset$",
             r"> $\Longrightarrow$ &nbsp; $P(A^c \cap B) + P(A \cap B) = P(B)$",
             r"> $\Longrightarrow$ &nbsp; $P(A \cup B) = P(A) + P(B) - P(A \cap B)$",
         ]
@@ -291,9 +272,9 @@ def _(lk, venn_rows):
 def _(lk):
     # module: union
     # theorem: union of three events
-    lk.theorem(
+    lk.corollary(
         [
-            r"For $A, B, C \in \mathcal{E}$",
+            r"For $A, B, C \in \mathcal{E}$,",
             r"""
             $$
             \begin{aligned}
@@ -311,7 +292,7 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk, venn_rows):
     # module: union
-    # illustration: inclusion–exclusion for three events
+    # illustration: inclusion-exclusion for three events
     lk.prose(
         lk.figure(
             venn_rows(
@@ -323,10 +304,10 @@ def _(lk, venn_rows):
                         ("$+$", lambda A, B, C: C, ""),
                     ],
                     [
-                        ("$-$", lambda A, B, C: A & B, "added 2 times"),
-                        ("$-$", lambda A, B, C: A & C, "added 2 times"),
-                        ("$-$", lambda A, B, C: B & C, "added 2 times"),
-                        ("$+$", lambda A, B, C: A & B & C, "added and\nsubtracted 3 times"),
+                        ("$-$", lambda A, B, C: A & B, "counted in\nboth $A$ and $B$"),
+                        ("$-$", lambda A, B, C: A & C, "counted in\nboth $A$ and $C$"),
+                        ("$-$", lambda A, B, C: B & C, "counted in\nboth $B$ and $C$"),
+                        ("$+$", lambda A, B, C: A & B & C, "added 3 times,\nsubtracted 3 times"),
                     ],
                 ],
                 three=True,
@@ -365,19 +346,19 @@ def _(Figure, lk):
 
     lk.example(
         [
-            lk.aside(r"$S = \{(1, 1), (1, 2), \dots, (6, 6)\}$", "fair dice!"),
+            r"Fair dice: &nbsp; $S = \{(1, 1), (1, 2), \dots, (6, 6)\}$",
             r"$A = \{\text{1st is odd}\}, \quad B = \{\text{2nd is odd}\}, \quad C = \{\text{sum is } 7\}$",
             r"""
             $$
             \begin{aligned}
             P(A \cup B \cup C) &= \frac{3 \times 6}{36} + \frac{3 \times 6}{36} + \frac{6}{36} - \frac{3 \times 3}{36} - \frac{3}{36} - \frac{3}{36} + 0\\[6pt]
-            &= \frac{27}{36} = \frac{3}{4}
+            &= \frac{27}{36} = \frac{3}{4}.
             \end{aligned}
             $$
             """,
             lk.figure(_fig),
         ],
-        title="rolling two dice",
+        title="Rolling Two Dice",
     )
     return
 
@@ -388,8 +369,8 @@ def _(lk):
     # definition: equally likely outcomes
     lk.definition(
         [
-            r"If $S = \{o_1, \dots, o_n\}$ is finite and $P(\{o_i\}) = P(\{o_j\}) \quad \forall\, i, j \in \{1, \dots, n\}$",
-            r"we say $(S, \mathcal{E}, P)$ has **equally likely outcomes**",
+            r"If $S = \{o_1, \dots, o_n\}$ is finite and $P(\{o_i\}) = P(\{o_j\}) \quad \forall\, i, j \in \{1, \dots, n\}$,",
+            r"we say $(S, \mathcal{E}, P)$ has **equally likely outcomes**.",
         ],
         label="def-equally-likely",
     )
@@ -400,9 +381,9 @@ def _(lk):
 def _(lk):
     # module: equally likely
     # theorem: P(A) = #A / #S
-    lk.theorem(
+    lk.proposition(
         [
-            lk.aside(r"If $(S, \mathcal{E}, P)$ has <span class='lk-mark'>equally likely outcomes</span>", "very strong assumption!"),
+            r"If $(S, \mathcal{E}, P)$ has **equally likely outcomes** (a very strong assumption!), then",
             r"$$ P(A) = \frac{\# A}{\# S}. $$",
         ],
         label="thm-counting",
@@ -432,10 +413,10 @@ def _(lk):
     # theorem: multiplication rule
     lk.theorem(
         [
-            r"Given a set with $m$ elements $\{a_1, \dots, a_m\}$ and another set with $n$ elements $\{b_1, \dots, b_n\}$",
-            r"there are exactly $m \cdot n$ possible ordered pairs $(a_i, b_j)$",
+            r"Given a set with $m$ elements $\{a_1, \dots, a_m\}$ and another set with $n$ elements $\{b_1, \dots, b_n\}$,",
+            r"there are exactly $m \cdot n$ possible ordered pairs $(a_i, b_j)$.",
         ],
-        title="multiplication rule",
+        title="Multiplication Rule",
         label="thm-multiplication",
     )
     return
@@ -444,11 +425,11 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk):
     # module: multiplication rule
-    # proof
-    lk.proof(
+    # sketch
+    lk.sketch(
         [
-            r"think of elements $a_i$ as labels of rows and elements $b_j$ as labels of columns of a matrix",
-            lk.aside(r"> $\Longrightarrow$ &nbsp; $(a_i, b_j)$ labels its entries", "not a proof… just verification"),
+            r"Think of elements $a_i$ as row labels and elements $b_j$ as column labels of an $m \times n$ matrix.",
+            r"> $\Longrightarrow$ &nbsp; each ordered pair $(a_i, b_j)$ labels a unique entry.",
         ]
     )
     return
@@ -463,7 +444,7 @@ def _(lk):
             r"$S = \{(H, 1), (H, 2), \dots, (H, 6), (T, 1), \dots, (T, 6)\}$",
             r"> $\Longrightarrow$ &nbsp; $\# S = 12 = 2 \times 6$",
         ],
-        title="flipping a coin and rolling a die",
+        title="Flipping a Coin and Rolling a Die",
     )
     return
 
@@ -472,12 +453,7 @@ def _(lk):
 def _(lk):
     # module: multiplication rule
     # consequence: successive stages
-    lk.prose(
-        lk.aside(
-            r"$\leadsto$ &nbsp; useful to count outcomes of random experiments with <span class='lk-mark'>successive stages</span>",
-            "1st the coin, then the die",
-        )
-    )
+    lk.prose(r"$\leadsto$ &nbsp; useful to count outcomes of random experiments with *successive stages* (first the coin, then the die).")
     return
 
 
@@ -487,8 +463,8 @@ def _(lk):
     # remark: more than two sets
     lk.remark(
         [
-            r"The rule easily extends to more than two sets",
-            lk.aside(r"> e.g. &nbsp; $\# A = m, \ \# B = n, \ \# C = p \ \Longrightarrow \ \# (\mk{A \times B \times C}) = mnp$", "ordered triples"),
+            r"The rule extends directly to more than two sets:",
+            r"> e.g. &nbsp; $\# A = m, \ \# B = n, \ \# C = p \ \Longrightarrow \ \# (A \times B \times C) = mnp$ &nbsp; (ordered triples).",
         ]
     )
     return
@@ -500,24 +476,18 @@ def _(lk):
     # example: ordered hands of poker
     lk.example(
         [
-            lk.aside(
-                r"$S = \{(A\diamondsuit, 2\heartsuit, 3\spadesuit, 4\clubsuit, 5\diamondsuit), (A\diamondsuit, 2\heartsuit, 3\spadesuit, 5\diamondsuit, 4\clubsuit), \dots\}$",
-                "distinct ordered hands",
-            ),
-            lk.aside(
-                r"""
-                $$
-                \begin{aligned}
-                \# S &= \underbrace{\# (\text{1st card})}_{\text{1st stage}} \, \underbrace{\# (\text{2nd card})}_{\text{2nd stage}} \cdots \underbrace{\# (\text{5th card})}_{\text{5th stage}}\\[4pt]
-                &= 52 \cdot 51 \cdot 50 \cdot 49 \cdot 48 = \frac{52!}{47!} = \mk{P^{52}_5}
-                \end{aligned}
-                $$
-                """,
-                r"$P^{52}_5$ = #(orderings of 52 objects taken 5 at a time)<br>(orderings: arrangements or permutations)",
-                at="last",
-            ),
+            r"Ordered hands: &nbsp; $S = \{(A\diamondsuit, 2\heartsuit, 3\spadesuit, 4\clubsuit, 5\diamondsuit), (A\diamondsuit, 2\heartsuit, 3\spadesuit, 5\diamondsuit, 4\clubsuit), \dots\}$",
+            r"""
+            $$
+            \begin{aligned}
+            \# S &= \underbrace{\# (\text{1st card})}_{\text{1st stage}} \, \underbrace{\# (\text{2nd card})}_{\text{2nd stage}} \cdots \underbrace{\# (\text{5th card})}_{\text{5th stage}}\\[4pt]
+            &= 52 \cdot 51 \cdot 50 \cdot 49 \cdot 48 = \frac{52!}{47!} = P^{52}_5,
+            \end{aligned}
+            $$
+            """,
+            r"$P^{52}_5 = \#(\text{orderings of 52 objects taken 5 at a time})$ &nbsp; (arrangements or permutations)",
         ],
-        title="ordered hands of poker",
+        title="Ordered Hands of Poker",
     )
     return
 
@@ -526,14 +496,15 @@ def _(lk):
 def _(lk):
     # module: arrangements
     # theorem: number of orderings
-    lk.theorem(
+    lk.proposition(
         [
-            r"Given $n$ objects and $r$ positions",
-            lk.aside(r"$$ \mk{P^n_r} = \frac{n!}{(n - r)!} = n \cdot (n - 1) \cdot (n - 2) \cdot \dots \cdot (n - r + 1). $$", "number of orderings"),
+            r"Given $n$ objects and $r$ positions, the number of orderings (**arrangements** or **permutations**) is",
+            r"$$ P^n_r = \frac{n!}{(n - r)!} = n \cdot (n - 1) \cdot \dots \cdot (n - r + 1). $$",
         ],
         label="thm-arrangements",
     )
     return
+
 
 
 @app.cell(hide_code=True)
@@ -542,15 +513,15 @@ def _(lk):
     # example: real hands of poker
     lk.example(
         [
-            lk.aside(r"if we don't care about order", "real = unordered"),
+            r"If we do not care about order (real hands are unordered):",
             r"""
             $$
-            (A\diamondsuit, 2\heartsuit, 3\spadesuit, 4\clubsuit, 5\diamondsuit) = (A\diamondsuit, 2\heartsuit, 3\spadesuit, 5\diamondsuit, 4\clubsuit) = (2\heartsuit, 3\spadesuit, 5\diamondsuit, A\diamondsuit, 4\clubsuit) = \dots
+            \{A\diamondsuit, 2\heartsuit, 3\spadesuit, 4\clubsuit, 5\diamondsuit\} = \{A\diamondsuit, 2\heartsuit, 3\spadesuit, 5\diamondsuit, 4\clubsuit\} = \{2\heartsuit, 3\spadesuit, 5\diamondsuit, A\diamondsuit, 4\clubsuit\} = \dots
             $$
             """,
             r"$\leadsto$ &nbsp; $P^{52}_5$ over-counts the hands!",
         ],
-        title="real hands of poker",
+        title="Real Hands of Poker",
     )
     return
 
@@ -559,16 +530,10 @@ def _(lk):
 def _(lk):
     # module: combinations
     # theorem: number of combinations
-    lk.theorem(
+    lk.proposition(
         [
-            lk.aside(
-                r"$C^n_r = \#$(<span class='lk-mark'>combinations</span> of $n$ objects taken $r$ at a time)",
-                "combinations = unordered arrangements",
-            ),
-            lk.aside(
-                r"> $\displaystyle = \frac{P^n_r}{r!} = \frac{n!}{r! \, (n - r)!} = \binom{n}{r}$ &nbsp; (binomial coefficients) $\rule[-1em]{0pt}{2.6em}$",
-                r"$\displaystyle (a + b)^n = \sum_{r = 0}^{n} \binom{n}{r} a^r b^{n - r}$<br>$\leadsto$ binomial expansion",
-            ),
+            r"Given $n$ objects taken $r$ at a time, the number of **combinations** (unordered arrangements) is",
+            r"$$ C^n_r = \frac{P^n_r}{r!} = \frac{n!}{r! \, (n - r)!} = \binom{n}{r}. $$",
         ],
         label="thm-combinations",
     )
@@ -591,25 +556,29 @@ def _(hash2, lk):
             + _ub(hash2(r"\text{ways of ordering}", r"\text{one hand}"), ("2nd stage", "order the hand"))
             + r" $$",
             r"$$ " + hash2(r"\text{ordered}", r"\text{hands}") + r" = P^{52}_5 \qquad " + hash2(r"\text{unordered}", r"\text{hands}") + r" = C^{52}_5 = \ ? $$",
-            lk.aside(
-                r"""
-                $$
-                \begin{aligned}
-                """
-                + hash2(r"\text{ways of ordering}", r"\mk{\text{one hand}}")
-                + r""" &= \# (\text{1st}) \, \# (\text{2nd}) \, \# (\text{3rd}) \, \# (\text{4th}) \, \# (\text{5th})\\[4pt]
-                &= 5 \cdot 4 \cdot 3 \cdot 2 \cdot 1 = 5!
-                \end{aligned}
-                $$
-                """,
-                "one hand = 5 cards",
-                at=1,
-                rows=2,
-            ),
+            r"""
+            $$
+            \begin{aligned}
+            """
+            + hash2(r"\text{ways of ordering}", r"\text{one hand}")
+            + r""" &= \# (\text{1st}) \, \# (\text{2nd}) \, \# (\text{3rd}) \, \# (\text{4th}) \, \# (\text{5th}) && (\text{one hand} = 5\text{ cards})\\[4pt]
+            &= 5 \cdot 4 \cdot 3 \cdot 2 \cdot 1 = 5!
+            \end{aligned}
+            $$
+            """,
             r"> $\Longrightarrow$ &nbsp; $P^{52}_5 = C^{52}_5 \cdot 5!$",
         ],
-        title="using hands of poker",
+        title="Using hands of poker",
     )
+    return
+
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: combinations
+    # remark: binomial coefficients
+    lk.remark(r"The numbers $\binom{n}{r}$ are also called **binomial coefficients**, since $(a + b)^n = \sum_{r = 0}^{n} \binom{n}{r} a^r b^{n - r}$.")
     return
 
 
@@ -623,15 +592,15 @@ def _(lk):
             r"""
             $$
             \begin{aligned}
-            \leadsto \quad \# A &= \# (\text{suits}) \cdot \# (\text{hands of given suit})\\[4pt]
-            &= 4 \cdot C^{13}_5 = 4 \cdot \frac{13!}{5! \, 8!} = \dots = 4 \cdot 1287 = 5148\\[8pt]
-            \leadsto \quad \# S &= C^{52}_5 = 2\,598\,960\\[8pt]
-            \Longrightarrow \quad P(A) &= \frac{\# A}{\# S} \approx 0.002 = 0.2\%
+            &\leadsto \quad \# A = \# (\text{suits}) \cdot \# (\text{hands of given suit})\\[4pt]
+            &\phantom{\leadsto \quad \# A} = 4 \cdot C^{13}_5 = 4 \cdot \frac{13!}{5! \, 8!} = 4 \cdot 1287 = 5148,\\[8pt]
+            &\leadsto \quad \# S = C^{52}_5 = 2\,598\,960,\\[8pt]
+            &\Longrightarrow \quad P(A) = \frac{\# A}{\# S} \approx 0.002 = 0.2\%.
             \end{aligned}
             $$
             """,
         ],
-        title="probability of a hand of poker",
+        title="Probability of a Hand of Poker",
     )
     return
 
@@ -642,20 +611,21 @@ def _(lk):
     # example: defective items
     lk.example(
         [
-            r"20 items, 3 defective &nbsp; $\leadsto$ &nbsp; pick 4 items (samples)",
-            lk.aside(r"> $P(\text{at least one is defective}) = \ ?$", "counting combinations of 1 defective plus 2 defective plus 3 defective is hard…"),
-            lk.aside(r"$$ \{\text{at least one defective}\} = \{\text{none defective}\}^c $$", "counting combinations of none defective is much easier!"),
-            r"$$ \# \{\text{none defective}\} = C^{17}_4 = \frac{17!}{4! \, 13!} $$",
+            r"20 items, 3 defective &nbsp; $\leadsto$ &nbsp; pick 4 items at random.",
+            r"> $P(\text{at least one is defective}) = \ ?$",
+            r"Counting 1, 2, or 3 defective items separately is tedious; counting none defective is much easier:",
+            r"$$ \{\text{at least one defective}\} = \{\text{none defective}\}^c, $$",
+            r"$$ \# \{\text{none defective}\} = C^{17}_4 = \frac{17!}{4! \, 13!}, $$",
             r"""
             $$
             \begin{aligned}
             \Longrightarrow \quad P(\text{at least one}) &= 1 - P(\text{none})\\[4pt]
-            &= 1 - \frac{C^{17}_4}{C^{20}_4} = 1 - \underbrace{\frac{17!}{20!} \, \frac{16!}{13!}}_{\textstyle \frac{16 \cdot 15 \cdot 14}{20 \cdot 19 \cdot 18}} \approx 50.9\%
+            &= 1 - \frac{C^{17}_4}{C^{20}_4} = 1 - \underbrace{\frac{17!}{20!} \, \frac{16!}{13!}}_{\textstyle \frac{16 \cdot 15 \cdot 14}{20 \cdot 19 \cdot 18}} \approx 50.9\%.
             \end{aligned}
             $$
             """,
         ],
-        title="defective items",
+        title="Defective Items",
     )
     return
 
@@ -664,12 +634,7 @@ def _(lk):
 def _(lk):
     # module: replacement
     # motivation: without replacement so far
-    lk.prose(
-        lk.aside(
-            r"$\leadsto$ &nbsp; so far, arrangements and combinations of objects <span class='lk-mark'>without replacement</span>",
-            "once an object is selected it cannot be selected again",
-        )
-    )
+    lk.prose(r"$\leadsto$ &nbsp; so far, arrangements and combinations of objects *without replacement*: once selected, an object cannot be selected again.")
     return
 
 
@@ -677,20 +642,31 @@ def _(lk):
 def _(lk):
     # module: replacement
     # theorem: with replacement
-    lk.theorem(
+    lk.proposition(
         [
-            r"Given $n$ objects and $r$ positions",
+            r"Given $n$ objects and $r$ positions, with replacement:",
             r"""
             $$
             \begin{aligned}
-            n^r &= \# \, \text{arrangements with replacement}\\[4pt]
-            &= \underbrace{\# \left( \begin{array}{c} \text{choices in} \\ \text{1st position} \end{array} \right)}_{n} \underbrace{\# \left( \begin{array}{c} \text{choices in} \\ \text{2nd position} \end{array} \right)}_{n} \cdots \underbrace{\# \left( \begin{array}{c} \text{choices in} \\ r\text{th position} \end{array} \right)}_{n},
+            n \cdot n \cdots n = n^r &= \#(\text{ordered arrangements with replacement}),\\[6pt]
+            \binom{n + r - 1}{r} &= \#(\text{unordered combinations with replacement}).
             \end{aligned}
             $$
             """,
-            r"$$ \binom{n + r - 1}{r} = \# \, \text{combinations with replacement}. $$",
         ],
         label="thm-replacement",
+    )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: replacement
+    # example: ice cream cups
+    lk.example(
+        r"$$ \#(\text{cups of 4 scoops from 6 flavours}) = C^{6 + 4 - 1}_4 = C^9_4 = \frac{9!}{4! \, 5!} = 126. $$",
+        title="Ice Cream Cups",
+        label="ex-ice-cream",
     )
     return
 
@@ -743,7 +719,7 @@ def _(lk):
 
         a) seating 5 people on 5 chairs
 
-        b) choosing 3 ice-cream flavours from 12 (repetitions allowed)
+        b) choosing 3 ice-cream flavours from 12 with repetitions allowed
         """,
         label="ex-practice-3",
     )

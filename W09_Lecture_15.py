@@ -50,21 +50,16 @@ def _(lk):
     # recap
     lk.recap(
         r"""
-        Joint distributions &nbsp; $f_{X,Y}(x, y)$
-
-        Marginal distributions &nbsp; $f_X(x)$, $f_Y(y)$
-
-        Conditional distributions &nbsp; $f_{Y|X}(y \mid x) = \dfrac{f_{X,Y}(x, y)}{f_X(x)}$
+        Joint distributions &nbsp; $f_{X,Y}(x, y)$, &nbsp; marginals &nbsp; $f_X(x)$, $f_Y(y)$, &nbsp; conditional &nbsp; $f_{Y|X}(y \mid x) = \dfrac{f_{X,Y}(x, y)}{f_X(x)}$.
 
         > $\leadsto$ &nbsp; independence: &nbsp; $f_{X,Y}(x, y) = f_X(x) \, f_Y(y)$
 
-        > $\leadsto$ &nbsp; conditional expectation
+        > $\leadsto$ &nbsp; conditional expectation, the expected value of $u(Y)$ given the measured value $X = x$:
+
+        > > $E[u(Y) \mid X = x] = \displaystyle\sum_y u(y) \, f_{Y|X}(y \mid x)$.
         """,
-        lk.aside(
-            r"> > $E[u(Y) \mid X = x] = \displaystyle\sum_y u(y) \, f_{Y|X}(y \mid x)$",
-            r"expected value of $u(Y)$ given<br>the measured value of $X = x$",
-        ),
         title="Last time",
+        topic="Joint and conditional distributions",
     )
     return
 
@@ -72,16 +67,8 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk):
     # module: recap
-    # goals
-    lk.goals(r"How strongly are $X$ and $Y$ related?", title="In this lecture")
-    return
-
-
-@app.cell(hide_code=True)
-def _(lk):
-    # module: recap
     # references
-    lk.references("WMS 5.5–5.8")
+    lk.references("WMS 5.5-5.8")
     return
 
 
@@ -99,19 +86,15 @@ def _(lk):
     # definition: expectation of u(X, Y)
     lk.definition(
         [
-            r"Given $u : \mathbb{R}^2 \longrightarrow \mathbb{R}$ bivariate function",
-            lk.aside(
-                r"""
-                $$
-                \begin{aligned}
-                \mk{E[u(X, Y)]} &= \sum_x \sum_y u(x, y) \, f_{X,Y}(x, y)\\[4pt]
-                \text{or} \quad &= \int_{-\infty}^{\infty} \int_{-\infty}^{\infty} u(x, y) \, f_{X,Y}(x, y) \, dx \, dy.
-                \end{aligned}
-                $$
-                """,
-                [(1, r"$E[u(X, Y)]$ = expectation of $u(X, Y)$")],
-                rows=2,
-            ),
+            r"Given a bivariate function $u : \mathbb{R}^2 \longrightarrow \mathbb{R}$, the **expectation** of $u(X, Y)$ is",
+            r"""
+            $$
+            \begin{aligned}
+            E[u(X, Y)] &= \sum_x \sum_y u(x, y) \, f_{X,Y}(x, y)\\[4pt]
+            \text{or} \quad &= \int_{-\infty}^{\infty} \int_{-\infty}^{\infty} u(x, y) \, f_{X,Y}(x, y) \, dx \, dy.
+            \end{aligned}
+            $$
+            """,
         ],
         label="def-expectation",
     )
@@ -124,11 +107,11 @@ def _(lk):
     # theorem: properties of expectations
     lk.theorem(
         r"""
-        > • &nbsp; $E[a \, u(X, Y) + b \, v(X, Y)] = a \, E[u(X, Y)] + b \, E[v(X, Y)]$
+        > • &nbsp; $E[a \, u(X, Y) + b \, v(X, Y)] = a \, E[u(X, Y)] + b \, E[v(X, Y)]$,
 
-        > • &nbsp; $E[u(X) \, v(Y)] = E[u(X)] \, E[v(Y)]$ &nbsp; if $X, Y$ independent
+        > • &nbsp; $E[u(X) \, v(Y)] = E[u(X)] \, E[v(Y)]$ &nbsp; if $X, Y$ are independent.
         """,
-        title="properties of expectations",
+        title="Properties of Expectations",
         label="thm-expectations",
     )
     return
@@ -140,20 +123,15 @@ def _(lk):
     # proof: second property
     lk.proof(
         [
-            lk.aside(
-                r"""
-                $$
-                \begin{aligned}
-                E[u(X) \, v(Y)] &= \sum_x \sum_y u(x) \, v(y) \, f_{X,Y}(x, y)\\
-                &\mathrel{\mk{=}} \sum_x \sum_y u(x) \, v(y) \, f_X(x) \, f_Y(y)\\
-                &= \sum_x u(x) \, f_X(x) \sum_y v(y) \, f_Y(y) = E[u(X)] \, E[v(Y)]
-                \end{aligned}
-                $$
-                """,
-                "independence",
-                rows=3,
-                at=2,
-            ),
+            r"""
+            $$
+            \begin{aligned}
+            E[u(X) \, v(Y)] &= \sum_x \sum_y u(x) \, v(y) \, f_{X,Y}(x, y)\\
+            &= \sum_x \sum_y u(x) \, v(y) \, f_X(x) \, f_Y(y) && (\text{by independence})\\
+            &= \sum_x u(x) \, f_X(x) \sum_y v(y) \, f_Y(y) = E[u(X)] \, E[v(Y)].
+            \end{aligned}
+            $$
+            """,
         ],
         title="of the second property",
     )
@@ -233,39 +211,33 @@ def _(Figure, lk):
 def _(lk):
     # module: covariance
     # theorem: properties of covariance
-    lk.theorem(
+    lk.proposition(
         [
             r"""
             $$
-            \mathrm{Cov}(X, Y) = E[XY] - \mu_X \mu_Y
+            \mathrm{Cov}(X, Y) = E[XY] - \mu_X \mu_Y.
             $$
             """,
-            lk.aside(
-                r"""
-                $$
-                \begin{aligned}
-                \mathrm{Cov}(X, X) &= \mathrm{Var}(X) = \mk{\sigma_X^2}\\
-                \mathrm{Cov}(Y, Y) &= \mathrm{Var}(Y) = \mk{\sigma_Y^2}
-                \end{aligned}
-                $$
-                """,
-                "maybe this makes the<br>squares more natural",
-            ),
+            r"""
+            $$
+            \begin{aligned}
+            \mathrm{Cov}(X, X) &= \mathrm{Var}(X) = \sigma_X^2,\\
+            \mathrm{Cov}(Y, Y) &= \mathrm{Var}(Y) = \sigma_Y^2.
+            \end{aligned}
+            $$
+            """,
             "Also:",
-            lk.aside(
-                r"""
-                $$
-                \begin{aligned}
-                \mathrm{Cov}(X, Y) &= \mathrm{Cov}(Y, X)\\
-                \mathrm{Cov}(aX + bY, Z) &= a \, \mathrm{Cov}(X, Z) + b \, \mathrm{Cov}(Y, Z)\\
-                \mathrm{Cov}(X, Y) &= 0, \quad \text{if } X, Y \text{ are independent}.
-                \end{aligned}
-                $$
-                """,
-                [(1, "symmetric"), (2, "bilinear")],
-                rows=3,
-            ),
+            r"""
+            $$
+            \begin{aligned}
+            \mathrm{Cov}(X, Y) &= \mathrm{Cov}(Y, X), && (\text{symmetric})\\
+            \mathrm{Cov}(aX + bY, Z) &= a \, \mathrm{Cov}(X, Z) + b \, \mathrm{Cov}(Y, Z), && (\text{bilinear})\\
+            \mathrm{Cov}(X, Y) &= 0 \quad \text{if } X, Y \text{ are independent}.
+            \end{aligned}
+            $$
+            """,
         ],
+        title="Properties of Covariance",
         label="thm-covariance",
     )
     return
@@ -276,14 +248,17 @@ def _(lk):
     # module: covariance
     # prose: inner product
     lk.prose(
-        r"""
-        $\leadsto$ &nbsp; $\mathrm{Cov}$ is like an inner product and independent random variables are orthogonal!
-
-        <span class="lk-ghost">$\leadsto$ &nbsp;</span>$\mathrm{Var}$ is like length squared!
-
-        <span class="lk-ghost">$\leadsto$ &nbsp;</span>(However, some non-zero random variables have zero variance!)
-        """
+        r"$\leadsto$ &nbsp; $\mathrm{Cov}$ is like an inner product and independent random variables are orthogonal!",
+        r"$\leadsto$ &nbsp; $\mathrm{Var}(X) = \mathrm{Cov}(X, X) = \sigma_X^2$ is like length squared, which makes the square notation $\sigma_X^2$ natural!",
     )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: covariance
+    # remark: zero variance for non-zero constant random variables
+    lk.remark(r"Unlike a true inner product, some non-zero random variables still have zero variance.")
     return
 
 
@@ -338,14 +313,19 @@ def _(Figure, d_x, lk, np):
             r"""
             $(X, Y)$ uniform on $S_{X,Y} = \{ (x, y) \mid |x| + |y| < 1 \}$
 
-            > $\Longrightarrow$ &nbsp; $f_{X,Y}(x, y) = c = {\large\tfrac{1}{2}}$
+            > $\Longrightarrow$ &nbsp; $f_{X,Y}(x, y) = c = {\large\tfrac{1}{2}}$ on $S_{X,Y}$ and $0$ otherwise
 
             $$
             \begin{aligned}
-            \Longrightarrow \quad & \begin{cases} f_X(x) = \displaystyle\int_{-(1 - |x|)}^{1 - |x|} \frac{1}{2} \, dy = 1 - |x|, & |x| < 1,\\[14pt] f_Y(y) = \displaystyle\int_{-(1 - |y|)}^{1 - |y|} \frac{1}{2} \, dx = 1 - |y|, & |y| < 1 \end{cases}\\[10pt]
-            \Longrightarrow \quad & \begin{cases} \mu_X = E[X] = \displaystyle\int_{-1}^{1} x (1 - |x|) \, dx = 0\\[14pt] \mu_Y = E[Y] = \displaystyle\int_{-1}^{1} y (1 - |y|) \, dy = 0 \end{cases}\\[10pt]
-            \Longrightarrow \quad & \sigma_{X,Y} = E[XY] - \mu_X \mu_Y = \int_{-1}^{1} \int_{-(1 - |x|)}^{1 - |x|} xy \, \frac{1}{2} \, dy \, dx\\[4pt]
-            & \phantom{\sigma_{X,Y} = E[XY] - \mu_X \mu_Y} = \int_{-1}^{1} x \, \underbrace{\frac{y^2}{4} \bigg|_{-(1 - |x|)}^{1 - |x|}}_{=\, 0} \, dx = 0
+            \Longrightarrow \quad & \left\{\begin{aligned} f_X(x) &= \int_{-(1 - |x|)}^{1 - |x|} \frac{1}{2} \, dy = 1 - |x|, && |x| < 1,\\[8pt] f_Y(y) &= \int_{-(1 - |y|)}^{1 - |y|} \frac{1}{2} \, dx = 1 - |y|, && |y| < 1, \end{aligned}\right.\\[10pt]
+            \Longrightarrow \quad & \left\{\begin{aligned} \mu_X &= E[X] = \int_{-1}^{1} x (1 - |x|) \, dx = 0,\\[8pt] \mu_Y &= E[Y] = \int_{-1}^{1} y (1 - |y|) \, dy = 0, \end{aligned}\right.
+            \end{aligned}
+            $$
+
+            $$
+            \begin{aligned}
+            \Longrightarrow \quad \sigma_{X,Y} &= E[XY] - \mu_X \mu_Y = \int_{-1}^{1} \int_{-(1 - |x|)}^{1 - |x|} xy \, \frac{1}{2} \, dy \, dx\\[4pt]
+            &= \int_{-1}^{1} x \, \underbrace{\frac{y^2}{4} \bigg|_{-(1 - |x|)}^{1 - |x|}}_{=\, 0} \, dx = 0.
             \end{aligned}
             $$
             """,
@@ -353,7 +333,7 @@ def _(Figure, d_x, lk, np):
             r"""
             But, &nbsp; $f_{X,Y}(x, y) = {\large\tfrac{1}{2}} \neq f_X(x) \, f_Y(y) = (1 - |x|)(1 - |y|)$ &nbsp; for most $(x, y) \in S_{X,Y}$
             """,
-            lk.interactive(_fig, controls=[d_x]),
+            lk.interactive(_fig, controls=[d_x], caption=r"$f_{Y\mid X}(y\mid x)$ and $E[Y\mid X=x]$"),
         ],
         label="ex-square",
     )
@@ -409,33 +389,28 @@ def _(Figure, Fraction, lk):
             | $2$ | $1/16$ | $0$ | $0$ | $0$ | $1/16$ |
             | $f_X(x)$ | $1/16$ | $3/16$ | $5/16$ | $7/16$ | $1$ |
             """,
-            lk.aside(
-                r"""
-                $$
-                \begin{alignedat}{2}
-                E[X] &= 1 \cdot \frac{1}{16} + 2 \cdot \frac{3}{16} + 3 \cdot \frac{5}{16} + 4 \cdot \frac{7}{16} &&{}= \frac{50}{16}\\[4pt]
-                E[Y] &= 2 \cdot \frac{1}{16} + 3 \cdot \frac{2}{16} + 4 \cdot \frac{3}{16} + 5 \cdot \frac{4}{16}\\
-                &\hphantom{{}={}} + 6 \cdot \frac{3}{16} + 7 \cdot \frac{2}{16} + 8 \cdot \frac{1}{16} &&{}= \frac{80}{16}\\[4pt]
-                E[XY] &= 1 \cdot 2 \cdot \frac{1}{16} + 2 \cdot 3 \cdot \frac{2}{16} + 2 \cdot 4 \cdot \frac{1}{16}\\
-                &\hphantom{{}={}} + 3 \cdot 4 \cdot \frac{2}{16} + \dots + 4 \cdot 8 \cdot \frac{1}{16} &&{}= \frac{270}{16}\\[4pt]
-                \Longrightarrow \quad \mathrm{Cov}(X, Y) &= \sigma_{X,Y} = \frac{270 - 50 \cdot 5}{16} = \frac{5}{4} > 0.
-                \end{alignedat}
-                $$
-                """,
-                "big largest face goes<br>together with big sum",
-                at="last",
-            ),
-            lk.interactive(
-                _fig,
-                readout=lk.table(
-                    [
-                        (r"contributions $(x - \mu_X)(y - \mu_Y) \, f_{X,Y}(x, y)$ from Q1 and Q3", rf"${float(_plus):.2f}$"),
-                        (r"contributions from Q2 and Q4", rf"${float(_minus):.4f}$"),
-                    ]
-                ),
+            r"""
+            $$
+            \begin{alignedat}{2}
+            E[X] &= 1 \cdot \frac{1}{16} + 2 \cdot \frac{3}{16} + 3 \cdot \frac{5}{16} + 4 \cdot \frac{7}{16} &&{}= \frac{50}{16},\\[4pt]
+            E[Y] &= 2 \cdot \frac{1}{16} + 3 \cdot \frac{2}{16} + 4 \cdot \frac{3}{16} + 5 \cdot \frac{4}{16}\\
+            &\hphantom{{}={}} + 6 \cdot \frac{3}{16} + 7 \cdot \frac{2}{16} + 8 \cdot \frac{1}{16} &&{}= \frac{80}{16},\\[4pt]
+            E[XY] &= 1 \cdot 2 \cdot \frac{1}{16} + 2 \cdot 3 \cdot \frac{2}{16} + 2 \cdot 4 \cdot \frac{1}{16}\\
+            &\hphantom{{}={}} + 3 \cdot 4 \cdot \frac{2}{16} + \dots + 4 \cdot 8 \cdot \frac{1}{16} &&{}= \frac{270}{16},\\[4pt]
+            \Longrightarrow \quad \mathrm{Cov}(X, Y) &= \sigma_{X,Y} = \frac{270 - 50 \cdot 5}{16} = \frac{5}{4} > 0.
+            \end{alignedat}
+            $$
+            """,
+            r"$\leadsto$ &nbsp; a large largest face goes together with a large sum.",
+            lk.figure(_fig),
+            lk.table(
+                [
+                    (r"contributions $(x - \mu_X)(y - \mu_Y) \, f_{X,Y}(x, y)$ from Q1 and Q3", rf"${float(_plus):.4f}$"),
+                    (r"contributions from Q2 and Q4", rf"${float(_minus):.4f}$"),
+                ]
             ),
         ],
-        title="two 4-sided dice",
+        title="Two 4-Sided Dice",
         label="ex-dice",
     )
     return
@@ -445,9 +420,9 @@ def _(Figure, Fraction, lk):
 def _(lk):
     # module: variance of a sum
     # theorem: variance of a linear combination
-    lk.theorem(
+    lk.proposition(
         r"""
-        Given $X, Y$ random variables on $(S, \mathcal{E}, P)$, &nbsp; $a, b \in \mathbb{R}$
+        Given $X, Y$ random variables on $(S, \mathcal{E}, P)$, &nbsp; $a, b \in \mathbb{R}$,
 
         $$
         \mathrm{Var}(aX + bY) = a^2 \, \mathrm{Var}(X) + b^2 \, \mathrm{Var}(Y) + 2ab \, \mathrm{Cov}(X, Y).
@@ -467,7 +442,7 @@ def _(lk):
         $$
         \begin{aligned}
         \mathrm{Var}(aX + bY) &= \mathrm{Cov}(aX + bY, aX + bY)\\
-        &= a^2 \, \mathrm{Cov}(X, X) + b^2 \, \mathrm{Cov}(Y, Y) + 2ab \, \mathrm{Cov}(X, Y)
+        &= a^2 \, \mathrm{Cov}(X, X) + b^2 \, \mathrm{Cov}(Y, Y) + 2ab \, \mathrm{Cov}(X, Y).
         \end{aligned}
         $$
         """
@@ -481,18 +456,23 @@ def _(lk):
     # corollary: independent
     lk.corollary(
         [
-            "If $X, Y$ are independent",
-            lk.aside(
-                r"""
-                $$
-                \mathrm{Var}(aX + bY) = a^2 \, \mathrm{Var}(X) + b^2 \, \mathrm{Var}(Y).
-                $$
-                """,
-                "like Pythagoras!",
-            ),
+            "If $X, Y$ are independent,",
+            r"""
+            $$
+            \mathrm{Var}(aX + bY) = a^2 \, \mathrm{Var}(X) + b^2 \, \mathrm{Var}(Y).
+            $$
+            """,
         ],
         label="cor-var-independent",
     )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: variance of a sum
+    # consequence: Pythagorean analogy
+    lk.prose(r"$\leadsto$ &nbsp; like Pythagoras!")
     return
 
 
@@ -510,18 +490,23 @@ def _(lk):
     # definition: correlation
     lk.definition(
         [
-            r"Given $X, Y$ random variables on $(S, \mathcal{E}, P)$",
-            lk.aside(
-                r"""
-                $$
-                \rho_{X,Y} = \mk{\frac{\sigma_{X,Y}}{\sigma_X \, \sigma_Y}} = \textbf{correlation} \text{ between } X \text{ and } Y.
-                $$
-                """,
-                "normalized covariance in<br>units of standard deviations<br>(for $\sigma_X, \sigma_Y > 0$)",
-            ),
+            r"Given random variables $X, Y$ on $(S, \mathcal{E}, P)$ with $\sigma_X, \sigma_Y > 0$, the **correlation** between $X$ and $Y$ is",
+            r"""
+            $$
+            \rho_{X,Y} = \frac{\sigma_{X,Y}}{\sigma_X \, \sigma_Y}.
+            $$
+            """,
         ],
         label="def-correlation",
     )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: correlation
+    # consequence: interpretation of correlation
+    lk.prose(r"$\leadsto$ &nbsp; $\rho_{X,Y}$ is the normalized covariance, measured in units of standard deviations.")
     return
 
 
@@ -534,13 +519,13 @@ def _(lk):
         $$
         \left.
         \begin{aligned}
-        \mathrm{Var}(X) &= \sigma_X^2 = \frac{55}{64}\\[6pt]
+        \mathrm{Var}(X) &= \sigma_X^2 = \frac{55}{64},\\[6pt]
         \mathrm{Var}(Y) &= \sigma_Y^2 = \frac{5}{2}
         \end{aligned}
-        \ \right\} \quad \rho_{X,Y} = \frac{5/4}{\sqrt{\dfrac{55}{64} \cdot \dfrac{5}{2}}} = \sqrt{\frac{8}{11}} \approx 0.85
+        \ \right\} \quad \rho_{X,Y} = \frac{5/4}{\sqrt{\dfrac{55}{64} \cdot \dfrac{5}{2}}} = \sqrt{\frac{8}{11}} \approx 0.85.
         $$
         """,
-        title="two 4-sided dice",
+        title="Two 4-Sided Dice",
         label="ex-dice-rho",
     )
     return
@@ -612,22 +597,19 @@ def _(Figure, g_a, g_b, g_xy, lk, math, np, v_rho, v_sx, v_sy):
     _as.set_ylabel("$z$", rotation=0, labelpad=10)
     _as.tick_params(labelsize=12)
     _vz = _a**2 + _b**2
-    lk.theorem(
+    lk.proposition(
         [
-            r"Given $X, Y$ random variables on $(S, \mathcal{E}, P)$ with $\sigma_X, \sigma_Y > 0$",
-            lk.aside(r"$$\rho_{X,Y} \in [-1, 1],$$", "cosine of the “angle”<br>between $X$, $Y$"),
+            r"Given random variables $X, Y$ on $(S, \mathcal{E}, P)$ with $\sigma_X, \sigma_Y > 0$,",
+            r"$$ \rho_{X,Y} \in [-1, 1], $$",
             "and",
-            lk.aside(
-                r"""
-                $$
-                \begin{aligned}
-                \rho_{X,Y} = 1 \quad &\Longleftrightarrow \quad Y = aX + b, \ \text{ with } a > 0\\[2pt]
-                \rho_{X,Y} = -1 \quad &\Longleftrightarrow \quad Y = aX + b, \ \text{ with } a < 0.
-                \end{aligned}
-                $$
-                """,
-                "linear relation",
-            ),
+            r"""
+            $$
+            \begin{aligned}
+            \rho_{X,Y} = 1 \quad &\Longleftrightarrow \quad Y = aX + b, \quad a > 0,\\[2pt]
+            \rho_{X,Y} = -1 \quad &\Longleftrightarrow \quad Y = aX + b, \quad a < 0.
+            \end{aligned}
+            $$
+            """,
             lk.interactive(
                 _fv,
                 controls=[v_sx, v_sy, v_rho],
@@ -642,6 +624,14 @@ def _(Figure, g_a, g_b, g_xy, lk, math, np, v_rho, v_sx, v_sy):
         ],
         label="thm-rho-range",
     )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: correlation
+    # consequence: geometric interpretation of correlation
+    lk.prose(r"$\leadsto$ &nbsp; $\rho_{X,Y}$ is the cosine of the “angle” between $X$ and $Y$, with $|\rho_{X,Y}| = 1$ exactly when $X$ and $Y$ satisfy a linear relation.")
     return
 
 
@@ -666,37 +656,40 @@ def _(Figure, lk):
     _ax.tick_params(labelsize=12)
     lk.example(
         [
-            lk.aside(
-                r"$X$ = arrival time of 1st customer $\sim \mathrm{Gamma}(1, \mk{\lambda})$",
-                r"average rate $\lambda > 0$",
-            ),
             r"""
-            $Y$ = arrival time of 2nd customer $\sim \mathrm{Gamma}(2, \lambda)$
+            For customers arriving at average rate $\lambda > 0$:
+
+            $X$ = arrival time of 1st customer $\sim \mathrm{Gamma}(1, \lambda)$,
+
+            $Y$ = arrival time of 2nd customer $\sim \mathrm{Gamma}(2, \lambda)$.
 
             > $\leadsto$ &nbsp; $f_{X,Y}(x, y) = \lambda^2 e^{-\lambda y}$, &nbsp; $0 < x < y$
 
             > $\leadsto$ &nbsp; $f_{Y|X}(y \mid x) = \lambda e^{-\lambda (y - x)}$, &nbsp; $y > x$
-
-            <span class="lk-tab" style="--lk-tab: 13em">$\mu_X = E[X] = 1/\lambda$</span>$\mu_Y = E[Y] = 2/\lambda$
-
-            <span class="lk-tab" style="--lk-tab: 13em">$\sigma_X^2 = \mathrm{Var}(X) = 1/\lambda^2$</span>$\sigma_Y^2 = \mathrm{Var}(Y) = 2/\lambda^2$
-
+            """,
+            lk.rows(
+                [
+                    (r"$\mu_X = E[X] = 1/\lambda$", r"$\mu_Y = E[Y] = 2/\lambda$"),
+                    (r"$\sigma_X^2 = \mathrm{Var}(X) = 1/\lambda^2$", r"$\sigma_Y^2 = \mathrm{Var}(Y) = 2/\lambda^2$"),
+                ]
+            ),
+            r"""
             $\sigma_{X,Y} = \mathrm{Cov}(X, Y) = E[XY] - \mu_X \mu_Y$
 
             $$
             \begin{aligned}
-            E[XY] &= \int_{S_{X,Y}} xy \, \underbrace{f_{X,Y}(x, y)}_{f_{Y|X}(y \mid x) \, f_X(x)} \, dx \, dy\\[2pt]
+            E[XY] &= \int_{S_{X,Y}} xy \, \underbrace{f_{X,Y}(x, y)}_{\mathclap{f_{Y|X}(y \mid x) \, f_X(x)}} \, dx \, dy\\[2pt]
             &= \int_0^{\infty} x \left( \int_x^{\infty} y \, f_{Y|X}(y \mid x) \, dy \right) f_X(x) \, dx\\[4pt]
             &= \int_0^{\infty} x \left( \int_x^{\infty} y \, \lambda e^{-\lambda (y - x)} \, dy \right) \lambda e^{-\lambda x} \, dx\\[4pt]
             &= \int_0^{\infty} x \left( x + \frac{1}{\lambda} \right) \lambda e^{-\lambda x} \, dx = E[X^2] + \frac{1}{\lambda} E[X]\\[4pt]
-            &= \frac{2}{\lambda^2} + \frac{1}{\lambda^2} = \frac{3}{\lambda^2}\\[6pt]
-            \Longrightarrow \quad \mathrm{Cov}(X, Y) &= \frac{1}{\lambda^2}, \quad \rho_{X,Y} = \frac{1/\lambda^2}{\sqrt{2/\lambda^4}} = \frac{1}{\sqrt{2}}
+            &= \frac{2}{\lambda^2} + \frac{1}{\lambda^2} = \frac{3}{\lambda^2},\\[6pt]
+            \Longrightarrow \quad \mathrm{Cov}(X, Y) &= \frac{1}{\lambda^2}, \quad \rho_{X,Y} = \frac{1/\lambda^2}{\sqrt{2/\lambda^4}} = \frac{1}{\sqrt{2}}.
             \end{aligned}
             $$
             """,
             lk.figure(_fig),
         ],
-        title="customer arrivals",
+        title="Customer Arrivals",
         label="ex-arrivals",
     )
     return

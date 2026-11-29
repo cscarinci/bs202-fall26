@@ -64,46 +64,18 @@ def _(lk):
     # module: recap
     # recap
     lk.recap(
-        lk.aside(
-            r"• &nbsp; $\mk{\mathrm{Unif}(a, b)}$ &nbsp; $\leadsto$ &nbsp; measures position of occurrence in $(a, b)$,",
-            r"$\mathrm{Unif}(a, b) = \dfrac{1}{b - a}$ on $(a, b)$",
-        ),
-        r"<span class='lk-ghost'>• &nbsp; $\mathrm{Unif}(a, b)$ &nbsp; $\leadsto$ &nbsp; </span>assuming probability $P((c, d)) = {\large\tfrac{d - c}{b - a}}$ for $(c, d) \subseteq (a, b)$",
-        lk.gap(),
-        lk.aside(
-            r"• &nbsp; $\mk{\mathrm{Beta}(\alpha, \beta)}$ &nbsp; $\leadsto$ &nbsp; measures position of $\alpha$ occurrence in $(0, 1)$,",
-            r"$\mathrm{Beta}(\alpha, \beta) = \dfrac{(\alpha + \beta - 1)!}{(\alpha - 1)! \, (\beta - 1)!} \, x^{\alpha - 1} (1 - x)^{\beta - 1}$",
-        ),
-        r"<span class='lk-ghost'>• &nbsp; $\mathrm{Beta}(\alpha, \beta)$ &nbsp; $\leadsto$ &nbsp; </span>out of $\alpha + \beta - 1$ uniform and independent total occurrences",
-        lk.gap(),
-        lk.aside(
-            r"• &nbsp; $\mk{\mathcal{N}(\mu, \sigma^2)}$ &nbsp; $\leadsto$ &nbsp; measures position of middle occurrence in $(\mu - \ell, \mu + \ell)$,",
-            r"$\mathcal{N}(\mu, \sigma^2) = \dfrac{1}{\sqrt{2\pi\sigma^2}} \exp\left( -\dfrac{(x - \mu)^2}{2\sigma^2} \right)$",
-        ),
+        r"• &nbsp; $\mathrm{Unif}(a, b)(x) = \dfrac{1}{b - a}$ on $(a, b)$ &nbsp; $\leadsto$ &nbsp; position of one occurrence in $(a, b)$, with $P((c, d)) = {\large\tfrac{d - c}{b - a}}$ for $(c, d) \subseteq (a, b)$.",
+        r"• &nbsp; $\mathrm{Beta}(\alpha, \beta)(x) = \dfrac{\Gamma(\alpha + \beta)}{\Gamma(\alpha) \, \Gamma(\beta)} \, x^{\alpha - 1} (1 - x)^{\beta - 1}$ on $(0, 1)$ &nbsp; $\leadsto$ &nbsp; position of $\alpha$th out of $\alpha + \beta - 1$ uniform independent occurrences in $(0, 1)$.",
+        r"• &nbsp; $\mathcal{N}(\mu, \sigma^2)(x) = \dfrac{1}{\sqrt{2\pi\sigma^2}} \exp\!\left( -\dfrac{(x - \mu)^2}{2\sigma^2} \right)$ on $\mathbb{R}$ &nbsp; $\leadsto$ &nbsp; position of middle occurrence $m = {\large\tfrac{n+1}{2}}$ of $n = 2m - 1$ uniform independent occurrences on $(\mu - \ell, \mu + \ell)$ as $\ell, n \to +\infty$ with $\ell^2 / n = \sigma^2$ fixed:",
         r"""
-        <span class='lk-ghost'>• &nbsp; $\mathcal{N}(\mu, \sigma^2)$ &nbsp; $\leadsto$ &nbsp; </span>out of $n$ uniform and independent total occurrences
-
-        <span class='lk-ghost'>• &nbsp; $\mathcal{N}(\mu, \sigma^2)$ &nbsp; $\leadsto$ &nbsp; </span>where $\ell \to +\infty$, $n = 2m - 1 \to +\infty$ with $\ell^2 / n = \sigma^2$ fixed
+        $$
+        \begin{aligned}
+        f_X(x) &= \frac{1}{2\ell} \, \mathrm{Beta}(m, m) \left( \frac{x - \mu + \ell}{2\ell} \right)\\[4pt]
+        &= \underbrace{\frac{1}{2\ell} \, m \binom{2m - 1}{m - 1} \frac{1}{4^{m - 1}}}_{\textstyle \longrightarrow {\large\tfrac{1}{\sqrt{2\pi\sigma^2}}}} \, \underbrace{\left( 1 - \frac{(x - \mu)^2}{\ell^2} \right)^{m - 1}}_{\textstyle \longrightarrow \exp\left( -\frac{(x - \mu)^2}{2\sigma^2} \right)}.
+        \end{aligned}
+        $$
         """,
-        lk.gap(),
-        r"""
-        For $n = 2m - 1$, the middle is ${\large\tfrac{n + 1}{2}} = m$
-
-        > $X$ = position of $m$ occurrence on $(\mu - \ell, \mu + \ell)$
-        """,
-        lk.aside(
-            r"""
-            $$
-            \begin{aligned}
-            \Longrightarrow \quad f_X(x) &= \frac{1}{2\ell} \, \mathrm{Beta}(m, m) \left( \mk{\frac{x - \mu + \ell}{2\ell}} \right)\\[4pt]
-            &= \frac{1}{2\ell} \, \frac{(2m - 1)!}{(m - 1)! \, (m - 1)!} \left( \frac{x - \mu + \ell}{2\ell} \right)^{m - 1} \left( 1 - \frac{x - \mu + \ell}{2\ell} \right)^{m - 1}\\[4pt]
-            &= \underbrace{\frac{1}{2\ell} \, m \binom{2m - 1}{m - 1} \frac{1}{4^{m - 1}}}_{\textstyle \longrightarrow {\large\tfrac{1}{\sqrt{2\pi\sigma^2}}}} \, \underbrace{\left( 1 - \frac{(x - \mu)^2}{\ell^2} \right)^{m - 1}}_{\textstyle \longrightarrow \exp\left( -\frac{(x - \mu)^2}{2\sigma^2} \right)}.
-            \end{aligned}
-            $$
-            """,
-            [(1, r"$= u \in (0, 1)$ if $x \in (\mu - \ell, \mu + \ell)$")],
-            rows=3,
-        ),
+        title="Last time",
         topic="Families of continuous random variables",
     )
     return
@@ -113,7 +85,7 @@ def _(lk):
 def _(lk):
     # module: recap
     # references
-    lk.references("WMS 4.2, 4.5, 6.3–6.5")
+    lk.references("WMS 4.2, 4.5, 6.3-6.5")
     return
 
 
@@ -128,24 +100,35 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk):
     # module: standard normal
-    # theorem: mean, variance and skewness of the normal distribution
-    lk.theorem(
-        [
-            r"""
-            $X \sim \mathcal{N}(\mu, \sigma^2)$
+    # recall: mean, variance and skewness of the normal distribution
+    lk.recall(
+        r"""
+        For $X \sim \mathcal{N}(\mu, \sigma^2)$,
 
-            $$
-            E[X] = \mu, \qquad \mathrm{Var}(X) = \sigma^2, \qquad \mathrm{Skew}(X) = 0
-            $$
-            """,
-            lk.aside(
-                r"$\leadsto$ &nbsp; $m_X(t) = E[e^{tX}] = \exp\left( \mu t + \sigma^2 \frac{t^2}{2} \right)$",
-                "will prove later!",
-            ),
-        ],
-        label="thm-normal-moments",
+        $$
+        E[X] = \mu, \qquad \mathrm{Var}(X) = \sigma^2, \qquad \mathrm{Skew}(X) = 0.
+        $$
+        """
     )
     return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: standard normal
+    # proposition: mgf of the normal distribution
+    lk.proposition(
+        r"""
+        For $X \sim \mathcal{N}(\mu, \sigma^2)$,
+
+        $$
+        m_X(t) = E[e^{tX}] = \exp\left( \mu t + \sigma^2 \frac{t^2}{2} \right).
+        $$
+        """,
+        label="prop-normal-mgf",
+    )
+    return
+
 
 
 @app.cell(hide_code=True)
@@ -172,18 +155,29 @@ def _(Figure, density_axes, lk, normal_pdf, np, z_val):
     density_axes(_ax)
     lk.module(
         lk.definition(
-            [
-                r"$Z \sim \mathcal{N}(0, 1)$ &nbsp; $\Longrightarrow$ &nbsp; $f_Z(z) = \frac{1}{\sqrt{2\pi}} \exp(-z^2 / 2)$",
-                lk.aside(
-                    r"> <span class='lk-ghost'>$Z \sim \mathcal{N}(0, 1)$ &nbsp; </span>$\Longrightarrow$ &nbsp; $\displaystyle \mk{F_Z(z)} = \int_{-\infty}^{z} \frac{1}{\sqrt{2\pi}} \exp(-w^2 / 2) \, dw = \Phi(z)$",
-                    r"$F_Z(z) = P(Z \leq z)$, standard normal cdf<br>(no simple formula, but its values are well-known)",
-                ),
-            ],
-            title="the standard normal distribution",
+            r"""
+            For $Z \sim \mathcal{N}(0, 1)$,
+
+            $$
+            \begin{aligned}
+            f_Z(z) &= \frac{1}{\sqrt{2\pi}} \exp(-z^2 / 2),\\[6pt]
+            F_Z(z) &= \int_{-\infty}^{z} \frac{1}{\sqrt{2\pi}} \exp(-w^2 / 2) \, dw = \Phi(z).
+            \end{aligned}
+            $$
+            """,
+            title="The Standard Normal Distribution",
             label="def-standard-normal",
         ),
         lk.prose(lk.interactive(_fig, controls=[z_val])),
     )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: standard normal
+    # remark: standard normal cdf Phi(z)
+    lk.remark(r"The standard normal cdf $\Phi(z) = P(Z \leq z)$ has no simple formula, but its values are well-known and tabulated.")
     return
 
 
@@ -197,13 +191,13 @@ def _(lk):
         \begin{aligned}
         \leadsto \quad m_Z(t) = E[e^{tZ}] &= \int_{-\infty}^{\infty} e^{tz} f_Z(z) \, dz\\[4pt]
         &= \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} e^{tz} e^{-z^2 / 2} \, dz = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty} e^{t^2 / 2 - (z - t)^2 / 2} \, dz\\[4pt]
-        &= e^{t^2 / 2} \int_{-\infty}^{\infty} f_Z(z - t) \, dz = e^{t^2 / 2}
+        &= e^{t^2 / 2} \int_{-\infty}^{\infty} f_Z(z - t) \, dz = e^{t^2 / 2}.
         \end{aligned}
         $$
 
         $\leadsto$ &nbsp; $K_Z(t) = \ln(m_Z(t)) = t^2 / 2$
 
-        > $\Longrightarrow$ &nbsp; $E[Z] = K_Z'(0) = 0$, &nbsp; $\mathrm{Var}(Z) = K_Z''(0) = 1$, &nbsp; $\mathrm{Skew}(Z) = \dfrac{K_Z'''(0)}{(K_Z''(0))^{3/2}} = 0$
+        > $\Longrightarrow$ &nbsp; $E[Z] = K_Z'(0) = 0$, &nbsp; $\mathrm{Var}(Z) = K_Z''(0) = 1$, &nbsp; $\mathrm{Skew}(Z) = \dfrac{K_Z'''(0)}{(K_Z''(0))^{3/2}} = 0$.
         """
     )
     return
@@ -220,7 +214,7 @@ def _(lk):
 @app.cell(hide_code=True)
 def _(lk):
     # module: functions of random variables
-    # prose: Y = u(X), its cdf and its pmf/pdf for u strictly increasing
+    # prose: Y = u(X), its pmf (discrete) and pdf (continuous)
     lk.prose(
         r"""
         $X : S \longrightarrow \mathbb{R}$ random variable with cdf $F_X : \mathbb{R} \longrightarrow \mathbb{R}$
@@ -230,16 +224,19 @@ def _(lk):
         > $\Longrightarrow$ &nbsp; $Y = u(X) = u \circ X : S \longrightarrow \mathbb{R}$ also random variable
         """,
         lk.gap(),
-        lk.aside(
-            r"If $u$ is <span class='lk-mark'>strictly increasing function</span>",
-            "in particular invertible!",
-        ),
         r"""
+        If $u$ is **strictly increasing**, with $u^{-1}$ differentiable in the continuous case, then for $y \in u(\mathbb{R})$:
+
         > $\Longrightarrow$ &nbsp; $F_Y(y) = P(Y \leq y) = P(u(X) \leq y) = P(X \leq u^{-1}(y)) = F_X(u^{-1}(y))$
 
-        > $\Longrightarrow$ &nbsp; $f_Y(y) = \begin{cases} F_Y(y) - F_Y(y^-) = F_X(u^{-1}(y)) - F_X(u^{-1}(y^-)) & \text{discrete},\\[6pt] \dfrac{d}{dy} F_Y(y) = \dfrac{d}{dy} F_X(u^{-1}(y)) & \text{continuous} \end{cases}$
+        $$
+        \begin{aligned}
+        \Longrightarrow \quad f_Y(y) &= \begin{cases} P(u(X) = y) = P(X = u^{-1}(y)), & \text{discrete},\\[6pt] \dfrac{d}{dy} F_Y(y) = \dfrac{d}{dy} F_X(u^{-1}(y)), & \text{continuous} \end{cases}\\[8pt]
+        &= \begin{cases} f_X(u^{-1}(y)), & \text{discrete},\\[6pt] \dfrac{d}{dy} u^{-1}(y) \, f_X(u^{-1}(y)), & \text{continuous}, \end{cases}
+        \end{aligned}
+        $$
 
-        > <span class='lk-ghost'>$\Longrightarrow$ &nbsp; $f_Y(y)$ </span>$= \begin{cases} f_X(u^{-1}(y))\\[6pt] \dfrac{d}{dy} u^{-1}(y) \, f_X(u^{-1}(y)) \end{cases}$
+        and $f_Y(y) = 0$ otherwise.
         """,
     )
     return
@@ -253,7 +250,7 @@ def _(lk):
         r"""
         $Y = aX + b$, $a > 0$
 
-        > $\Longrightarrow$ &nbsp; $f_Y(y) = \begin{cases} f_X\left( \dfrac{y - b}{a} \right) & \text{discrete},\\[8pt] \dfrac{1}{a} \, f_X\left( \dfrac{y - b}{a} \right) & \text{continuous} \end{cases}$
+        > $\Longrightarrow$ &nbsp; $f_Y(y) = \begin{cases} f_X\left( \dfrac{y - b}{a} \right), & \text{discrete},\\[8pt] \dfrac{1}{a} \, f_X\left( \dfrac{y - b}{a} \right), & \text{continuous}. \end{cases}$
         """,
         label="ex-linear",
     )
@@ -264,13 +261,13 @@ def _(lk):
 def _(lk):
     # module: functions of random variables
     # theorem: mgf and moments of Y = aX + b
-    lk.theorem(
+    lk.proposition(
         r"""
-        Given $X$ a random variable and $a, b \in \mathbb{R}$, $a \neq 0$, &nbsp; $Y = aX + b$
+        For $Y = aX + b$ with $a \neq 0$:
 
-        > $\Longrightarrow$ &nbsp; $m_Y(t) = E[e^{tY}] = E[e^{t(aX + b)}] = E[e^{taX} e^{tb}] = e^{tb} \, m_X(ta)$
+        > $\Longrightarrow$ &nbsp; $m_Y(t) = E[e^{tY}] = E[e^{t(aX + b)}] = E[e^{taX} e^{tb}] = e^{tb} \, m_X(ta)$,
 
-        > $\Longrightarrow$ &nbsp; $E[Y] = a E[X] + b$, &nbsp; $\mathrm{Var}(Y) = a^2 \, \mathrm{Var}(X)$, &nbsp; $\mathrm{Skew}(Y) = \begin{cases} \mathrm{Skew}(X), & a > 0,\\ -\mathrm{Skew}(X), & a < 0 \end{cases}$
+        > $\Longrightarrow$ &nbsp; $E[Y] = a E[X] + b$, &nbsp; $\mathrm{Var}(Y) = a^2 \, \mathrm{Var}(X)$, &nbsp; $\mathrm{Skew}(Y) = \begin{cases} \mathrm{Skew}(X), & a > 0,\\ -\mathrm{Skew}(X), & a < 0. \end{cases}$
         """,
         label="thm-linear",
     )
@@ -281,10 +278,10 @@ def _(lk):
 def _(lk):
     # module: functions of random variables
     # theorem: standardization
-    lk.theorem(
+    lk.corollary(
         r"""
         $$
-        X \sim \mathcal{N}(\mu, \sigma^2) \quad \Longleftrightarrow \quad Z = \frac{X - \mu}{\sigma} \sim \mathcal{N}(0, 1)
+        X \sim \mathcal{N}(\mu, \sigma^2) \quad \Longleftrightarrow \quad Z = \frac{X - \mu}{\sigma} \sim \mathcal{N}(0, 1).
         $$
         """,
         label="thm-standardization",
@@ -303,7 +300,7 @@ def _(lk):
         > $$
         > \begin{aligned}
         > \Longrightarrow \quad f_Z(z) &= \frac{d}{dz} (\mu + \sigma z) \, f_X(\mu + \sigma z)\\[4pt]
-        > &= \sigma \, \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left( -\frac{(\mu + \sigma z - \mu)^2}{2\sigma^2} \right) = \frac{1}{\sqrt{2\pi}} \exp(-z^2 / 2)
+        > &= \sigma \, \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left( -\frac{(\mu + \sigma z - \mu)^2}{2\sigma^2} \right) = \frac{1}{\sqrt{2\pi}} \exp(-z^2 / 2).
         > \end{aligned}
         > $$
 
@@ -312,7 +309,7 @@ def _(lk):
         > $$
         > \begin{aligned}
         > f_X(x) &= \frac{d}{dx} \left( \frac{x - \mu}{\sigma} \right) f_Z\left( \frac{x - \mu}{\sigma} \right)\\[4pt]
-        > &= \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left( -\frac{(x - \mu)^2}{2\sigma^2} \right)
+        > &= \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left( -\frac{(x - \mu)^2}{2\sigma^2} \right).
         > \end{aligned}
         > $$
         """
@@ -328,7 +325,7 @@ def _(lk):
         r"""
         $F_X(x) = P(X \leq x) = P\left( Z \leq \dfrac{x - \mu}{\sigma} \right) = \Phi\left( \dfrac{x - \mu}{\sigma} \right)$
 
-        > $\Longrightarrow$ &nbsp; normal cdfs are computed with $\Phi$
+        > $\Longrightarrow$ &nbsp; normal cdfs are computed with $\Phi$.
         """,
         label="cor-normal-cdf",
     )
@@ -342,21 +339,20 @@ def _(lk):
     lk.corollary(
         [
             r"""
-            $Z \sim \mathcal{N}(0, 1)$ &nbsp; $\leftrightsquigarrow$ &nbsp; $X = \mu + \sigma Z \sim \mathcal{N}(\mu, \sigma^2)$
+            For $Z \sim \mathcal{N}(0, 1)$, we have $X = \mu + \sigma Z \sim \mathcal{N}(\mu, \sigma^2)$, so
 
-            > $\Longrightarrow$ &nbsp; $m_X(t) = e^{t\mu} \, m_Z(t\sigma) = e^{t\mu + \frac{t^2}{2} \sigma^2}$
+            $$
+            m_X(t) = e^{t\mu} \, m_Z(t\sigma) = \exp\left( \mu t + \sigma^2 \frac{t^2}{2} \right).
+            $$
 
-            $Y = aX + b$ &nbsp; $\Longrightarrow$ &nbsp; $m_Y(t) = e^{tb} \, m_X(ta) = e^{t(a\mu + b) + \frac{t^2}{2} a^2 \sigma^2}$
+            For $Y = aX + b$,
+
+            $$
+            m_Y(t) = e^{tb} \, m_X(ta) = \exp\left( (a\mu + b) t + a^2 \sigma^2 \frac{t^2}{2} \right)
+            $$
             """,
-            lk.aside(
-                r"> <span class='lk-ghost'>$Y = aX + b$ &nbsp; </span>$\Longrightarrow$ &nbsp; $Y \sim \mathcal{N}(a\mu + b, a^2 \sigma^2)$",
-                r"$\begin{array}{c} \text{if } m_{Y_1}(t) = m_{Y_2}(t) \text{ around } t = 0 \\[2pt] \Downarrow \\[2pt] Y_1 \text{ and } Y_2 \text{ have the same distribution} \end{array}$",
-            ),
-            r"""
-            > <span class='lk-ghost'>$Y = aX + b$ &nbsp; </span>$\Longrightarrow$ &nbsp; linear transformations of normal random variables
-
-            > <span class='lk-ghost'>$Y = aX + b$ &nbsp; $\Longrightarrow$ &nbsp; </span>are still normal random variables!
-            """,
+            r"> Since $m_{Y_1}(t) = m_{Y_2}(t)$ near $0$ $\implies$ $Y_1, Y_2$ have the same distribution,",
+            r"> $\Longrightarrow$ &nbsp; $Y \sim \mathcal{N}(a\mu + b, a^2 \sigma^2)$: linear transformations of normal random variables are still normal.",
         ],
         label="cor-linear-normal",
     )
@@ -403,9 +399,9 @@ def _(Figure, cut, density_axes, lk, normal_pdf, np):
 
             How can the instructor give fairer grades?
 
-            $Y = aX + b \sim \mathcal{N}(75, 15^2)$
+            $Y = aX + b \sim \mathcal{N}(75, 15^2)$, with $a > 0$
 
-            > $\Longleftrightarrow$ &nbsp; $\begin{cases} 75 = a \, 50 + b\\ 15^2 = a^2 \, 20^2 \end{cases}$ &nbsp; $\Longleftrightarrow$ &nbsp; $\begin{cases} a = 3/4\\ b = 37.5 \end{cases}$
+            > $\Longleftrightarrow$ &nbsp; $\left\{\begin{aligned} 75 &= 50a + b,\\ 15^2 &= 20^2 a^2 \end{aligned}\right.$ &nbsp; $\Longleftrightarrow$ &nbsp; $\left\{\begin{aligned} a &= 3/4,\\ b &= 37.5. \end{aligned}\right.$
 
             | | A | B | C | D | F |
             |:--|:--:|:--:|:--:|:--:|:--:|
@@ -414,24 +410,19 @@ def _(Figure, cut, density_axes, lk, normal_pdf, np):
             $\leadsto$ &nbsp; to get same % of As, Bs, Cs, Ds, Fs
             """,
             lk.gap(),
-            lk.aside(
-                r"""
-                $$
-                \begin{aligned}
-                P(X \geq 90) &= 1 - P(X \leq 90) = 1 - \Phi\left( \frac{90 - 50}{20} \right)\\[4pt]
-                &= 1 - \mk{\Phi(2)} \approx 1 - 0.977 = 2.3\% \text{ get A}
-                \end{aligned}
-                $$
-                """,
-                r"$\Phi(2)$ tabled",
-                at="last",
-            ),
             r"""
+            $$
+            \begin{aligned}
+            P(X \geq 90) &= 1 - P(X \leq 90) = 1 - \Phi\left( \frac{90 - 50}{20} \right)\\[4pt]
+            &= 1 - \Phi(2) \approx 1 - 0.977 = 2.3\% \text{ get A},
+            \end{aligned}
+            $$
+
             $$
             \begin{aligned}
             P(X \geq 70) &= P\left( \frac{Y - b}{a} \geq 70 \right) = P(Y \geq 90)\\[4pt]
             &= 1 - P(Y \leq 90) = 1 - \Phi\left( \frac{90 - 75}{15} \right)\\[4pt]
-            &= 1 - \Phi(1) \approx 1 - 0.841 = 15.9\% \text{ get A}
+            &= 1 - \Phi(1) \approx 1 - 0.841 = 15.9\% \text{ get A}.
             \end{aligned}
             $$
 
@@ -450,7 +441,7 @@ def _(Figure, cut, density_axes, lk, normal_pdf, np):
 def _(Figure, density_axes, lk, normal_pdf, np):
     # module: functions of random variables
     # prose: symmetry of Phi
-    # Phi(z) as the area left of z, 1 - Phi(w) as the area right of w
+    # Phi(-z) as the area left of -z, 1 - Phi(z) as the area right of z
     _fig = Figure(figsize=(3.6, 2.0), layout="constrained")
     _ax = _fig.subplots()
     _w = np.linspace(-3.5, 3.5, 400)
@@ -462,9 +453,9 @@ def _(Figure, density_axes, lk, normal_pdf, np):
     for _v in (-_c, _c):
         _ax.plot([_v, _v], [0, _fc], color=lk.GREY, lw=1.0)
     _ax.plot(_w, _f, color=lk.BLUE, lw=1.4)
-    _ax.text(-2.5, 0.2, r"$\Phi(z)$", fontsize=12, ha="center")
-    _ax.text(2.45, 0.2, r"$1 - \Phi(w)$", fontsize=12, ha="center")
-    _ax.set_xticks([-_c, 0, _c], ["$z$", "$0$", "$w$"])
+    _ax.text(-2.45, 0.2, r"$\Phi(-z)$", fontsize=12, ha="center")
+    _ax.text(2.45, 0.2, r"$1 - \Phi(z)$", fontsize=12, ha="center")
+    _ax.set_xticks([-_c, 0, _c], ["$-z$", "$0$", "$z$"])
     _ax.set_xlim(-3.5, 3.5)
     _ax.set_ylim(0, 0.45)
     density_axes(_ax)
@@ -486,23 +477,31 @@ def _(lk):
     # definition: p-quantile
     lk.definition(
         [
-            lk.aside(
-                r"Given $X$ continuous random variable, with $\mk{f_X(x) > 0}$, and given $p \in (0, 1)$,",
-                r"$F_X$ strictly increasing",
-            ),
-            r"the **$p$-quantile** of $X$ is the number $q_p \in \mathbb{R}$ such that",
+            r"Given a continuous random variable $X$ with $f_X(x) > 0$ on $S_X$, and $p \in (0, 1)$, the **$p$-quantile** of $X$ is the number $q_p \in \mathbb{R}$ such that",
             r"""
             $$
             F_X(q_p) = \int_{-\infty}^{q_p} f_X(x) \, dx = P(X \leq q_p) = p.
             $$
             """,
-            lk.aside(
-                r"$\leadsto$ &nbsp; a fraction $p$ of the probability is below the $p$-quantile",
-                r"median $= q_{1/2}$, &nbsp; $k$th percentile $q_{k/100}$",
-            ),
         ],
         label="def-quantile",
     )
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: quantiles
+    # consequence: interpretation, median and percentiles
+    lk.prose(r"$\leadsto$ &nbsp; a fraction $p$ of the probability lies below the $p$-quantile. In particular, the **median** is $q_{1/2}$ and the **$k$th percentile** is $q_{k/100}$.")
+    return
+
+
+@app.cell(hide_code=True)
+def _(lk):
+    # module: quantiles
+    # remark: strict monotonicity of F_X
+    lk.remark(r"$f_X(x) > 0$ on $S_X$ makes $F_X$ strictly increasing (so $q_p$ is unique).")
     return
 
 
@@ -542,18 +541,18 @@ def _(Figure, Phi, density_axes, lk, normal_pdf, np, q_p):
     _xq = np.linspace(_x[0], _qp, 300)
     _ax.fill_between(_xq, normal_pdf(_xq, _mu, _sd), color=lk.LIGHT, lw=0)
     _ax.plot(_x, normal_pdf(_x, _mu, _sd), color=lk.BLUE, lw=1.4)
-    _ax.plot([_qp, _qp], [0, 1.08 * _top], color=lk.GREEN, lw=1.2, ls=(0, (4, 3)))
-    _ax.text(_qp, 1.1 * _top, "$q_p$", color=lk.GREEN, ha="center", va="bottom", fontsize=12)
-    _ax.text(_x[-1], 1.1 * _top, r"$X \sim \mathcal{N}(50, 20^2)$", color=lk.BLUE, ha="right", va="bottom", fontsize=12)
+    _ax.plot([_qp, _qp], [0, 1.06 * _top], color=lk.GREEN, lw=1.2, ls=(0, (4, 3)))
+    _ax.text(_qp, 1.09 * _top, "$q_p$", color=lk.GREEN, ha="center", va="bottom", fontsize=12)
+    _ax.text(0, 1.03, r"$X \sim \mathcal{N}(50, 20^2)$", color=lk.BLUE, ha="left", va="bottom", fontsize=12, transform=_ax.transAxes)
     _ax.set_xlim(_x[0], _x[-1])
     _ax.set_ylim(0, 1.3 * _top)
     _ax.set_xlabel("$x$")
     density_axes(_ax)
-    lk.theorem(
+    lk.corollary(
         [
             r"""
             $$
-            X \sim \mathcal{N}(\mu, \sigma^2) \quad \Longrightarrow \quad q_p(X) = \mu + \sigma z_p
+            X \sim \mathcal{N}(\mu, \sigma^2) \quad \Longrightarrow \quad q_p(X) = \mu + \sigma z_p.
             $$
             """,
             lk.interactive(_fig, controls=[q_p]),
