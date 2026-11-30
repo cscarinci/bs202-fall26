@@ -53,6 +53,7 @@ TITLES = {  # lecture number -> title shown on the index
     23: "p-values and t-tests",
     24: "Two-sample hypothesis testing",
     25: "Linear regression",
+    26: "Least squares and model evaluation",
 }
 
 UNLISTED = set()  # published, but left off the index and the neighbours' arrows
