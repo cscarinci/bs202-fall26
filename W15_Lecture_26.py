@@ -71,8 +71,9 @@ def _(Figure, lk, np):
         xs = np.linspace(0.5, 5.5, 200)
 
         ax1.plot(xs, 6.0 * xs - 7.0, color=lk.BLUE, lw=1.8, label=r"$\hat{l}_5(x) = 6x - 7$")
-        ax1.plot(xs, xs**2, color=lk.GREY, lw=1.2, ls="--")
+        ax1.plot(xs, xs**2, color=lk.GREY, lw=1.2, ls="--", label=r"$y = x^2$")
         ax1.plot(xi, yi, "o", color=lk.RED, ms=5.5, zorder=5)
+        ax1.legend(frameon=False, fontsize=9.5, loc="upper left")
         ax1.set_title(r"Data and best-fit line ($R^2 \approx 0.963$)", fontsize=10.5)
         ax1.set_xlabel("time $x$ (h)", fontsize=10.5)
         ax1.set_ylabel(r"area $y$ ($\mathrm{mm}^2$)", fontsize=10.5)
@@ -271,10 +272,10 @@ def _(lk):
         $\hat{\alpha}_n, \hat{\beta}_n$ are also the **method of moments (MoM) estimators** for $\alpha = \dfrac{\sigma_{X,Y}}{\sigma_X^2}$ and $\beta = \mu_Y - \alpha\mu_X$:
 
         $$
-        \hat{\mu}_X^{\mathrm{MoM}} = M_n^X, \qquad
-        \hat{\mu}_Y^{\mathrm{MoM}} = M_n^Y, \qquad
-        (\hat{\sigma}_X^2)^{\mathrm{MoM}} = \frac{n - 1}{n}(S_n^X)^2, \qquad
-        \hat{\sigma}_{X,Y}^{\mathrm{MoM}} = \frac{n - 1}{n}S_n^{X,Y}.
+        \begin{aligned}
+        \hat{\mu}_X^{\mathrm{MoM}} &= M_n^X, & \hat{\mu}_Y^{\mathrm{MoM}} &= M_n^Y, \\[4pt]
+        (\hat{\sigma}_X^2)^{\mathrm{MoM}} &= \frac{n - 1}{n}(S_n^X)^2, & \hat{\sigma}_{X,Y}^{\mathrm{MoM}} &= \frac{n - 1}{n}S_n^{X,Y}.
+        \end{aligned}
         $$
         """
     )
