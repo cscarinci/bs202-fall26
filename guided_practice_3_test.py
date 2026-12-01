@@ -13,7 +13,7 @@
 import marimo
 
 __generated_with = "0.25.1"
-app = marimo.App(width="medium", app_title="BS202 · Guided Practice 3", css_file="bs202.css")
+app = marimo.App(width="medium", app_title="BS202 · Guided Practice 3", css_file="guided_practice_3_test.css")
 
 
 @app.cell(hide_code=True)
