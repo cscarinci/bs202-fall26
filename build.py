@@ -54,11 +54,11 @@ TITLES = {  # lecture number -> title shown on the index
     24: "Two-sample hypothesis testing",
     25: "Linear regression",
     26: "Least squares and model evaluation",
+    27: "Guided Practice 3",
 }
 
 UNLISTED = set()  # published, but left off the index and the neighbours' arrows
 DRAFTS = set()  # lectures kept in the repo but not published
-EXTRAS = {"guided_practice_3_test": "guided_practice_3_test.py"}  # site folder -> notebook; published, but not on the index and without navigation arrows
 
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -240,14 +240,6 @@ def main():
         if uses_lecturekit(path):
             (SITE / f"Lecture_{number:02d}" / "public").mkdir(exist_ok=True)
             shutil.copy(whl, SITE / f"Lecture_{number:02d}" / "public" / WHEEL)
-    for folder, name in EXTRAS.items():
-        print(f"exporting {name}")
-        subprocess.run(
-            ["marimo", "export", "html-wasm", name, "-o", str(SITE / folder), "--mode", "run", "-f", *SNAPSHOT],
-            check=True,
-            cwd=HERE,
-            env=env,
-        )
     shutil.rmtree(HERE / "_wheel")
     shutil.copytree(PACKAGE / "katex", SITE / "katex", dirs_exist_ok=True)  # labels of the 3D figures, offline
     style = f"<style>{(PACKAGE / 'style.css').read_text(encoding='utf-8')}</style>"

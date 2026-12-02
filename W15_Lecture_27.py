@@ -13,7 +13,7 @@
 import marimo
 
 __generated_with = "0.25.1"
-app = marimo.App(width="medium", app_title="BS202 · Guided Practice 3", css_file="guided_practice_3_test.css")
+app = marimo.App(width="medium", app_title="BS202 · Lecture 27 · Guided Practice 3", css_file="guided_practice_3.css")
 
 
 @app.cell(hide_code=True)
@@ -41,7 +41,7 @@ def _(mo, np):
       <div class="bs-inst">Daegu Gyeongbuk Institute of Science and Technology<br>School of Undergraduate Studies</div>
       <div class="bs-meta">
         <b>Document</b><span>{document}</span><b>Course</b><span>BS202a</span>
-        <b>Section</b><span>Questions 1–3</span><b>Instructor</b><span>Professor Scarinci</span>
+        <b>Date</b><span>December 2, 2026</span><b>Instructor</b><span>Professor Scarinci</span>
       </div>
     </div>
     """)
