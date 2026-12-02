@@ -85,12 +85,12 @@ def _(mo):
 
     $$X_1,\ldots,X_n \sim \operatorname{Unif}(0,\theta).$$
 
-    (a) **Work in pairs.** Estimate the departure interval from the same sample of waiting times.
+    (a) **Work in pairs.** Use the waiting times in Simulation 1.
 
-    - Student A: derive the maximum likelihood estimator $\hat\theta_{\mathrm{ML}}$.
-    - Student B: derive the method of moments estimator $\hat\theta_{\mathrm{MM}}$.
+    - **Student A:** calculate $\hat\theta_n^{\mathrm{MLE}}=\max_{1\le i\le n}X_i$.
+    - **Student B:** calculate $\hat\theta_n^{\mathrm{MoM}}=2M_n$, where $M_n=\frac1n\sum_i X_i$.
 
-    Compare your estimates. Can either estimate be smaller than a waiting time you actually observed? Can either exceed the true interval?
+    Check with "Show estimators". Can either estimate be smaller than the largest observation or exceed $\theta$?
     """)
     return
 
@@ -100,7 +100,7 @@ def _(mo, repeat_button):
     q1_sample_n = mo.ui.slider(steps=[3, 5, 10, 20], value=5, label="$n$", show_value=True)
     q1_sample_repeat = repeat_button()
     q1_sample_est = mo.ui.checkbox(label="Show estimators", value=False)
-    q1_sample_truth = mo.ui.checkbox(label="Reveal the true interval", value=False)
+    q1_sample_truth = mo.ui.checkbox(label="Reveal the true parameter", value=False)
     return q1_sample_est, q1_sample_n, q1_sample_repeat, q1_sample_truth
 
 
@@ -114,13 +114,14 @@ def _(BLUE, Figure, GREY, RED, THETA, WIDTH, estimates, mo, np, plain_axes, q1_s
     _ax = q1_sample_fig.subplots()
     _ax.scatter(_x, np.zeros(_n), s=34 if _n <= 20 else 17, color=BLUE, alpha=.72, zorder=3)
     if q1_sample_est.value:
-        _ax.axvline(_ml, color=BLUE, lw=1.8, label=r"$\hat\theta_{\mathrm{ML}}$")
-        _ax.axvline(_mm, color=RED, lw=1.8, ls="--", label=r"$\hat\theta_{\mathrm{MM}}$")
+        _ax.axvline(_ml, color=BLUE, lw=1.8, label=r"$\hat\theta_n^{\mathrm{MLE}}$")
+        _ax.axvline(_mm, color=RED, lw=1.8, ls="--", label=r"$\hat\theta_n^{\mathrm{MoM}}$")
     if q1_sample_truth.value:
         _ax.axvline(THETA, color="black", lw=1.2, ls=":", label=r"$\theta$")
     if q1_sample_est.value or q1_sample_truth.value:
         _ax.legend(loc="upper center", ncol=3, fontsize=11, frameon=False)
-    _ax.set(xlim=(0, 40), ylim=(-.35, .65), yticks=[], xlabel="waiting time (min)")
+    _hi = max(float(_x.max()), float(_mm), THETA if q1_sample_truth.value else 0)
+    _ax.set(xlim=(0, 1.1 * _hi), ylim=(-.35, .65), yticks=[], xlabel="waiting time (min)")
     _ax.spines["left"].set_visible(False)
     plain_axes(_ax)
     q1_sample_fig.tight_layout()
@@ -129,11 +130,11 @@ def _(BLUE, Figure, GREY, RED, THETA, WIDTH, estimates, mo, np, plain_axes, q1_s
         _values += f", … (first 20 of {_n})"
     _lines = [f"**Waiting times (min):** {_values}"]
     if q1_sample_est.value:
-        _lines.append(f"ML: **{_ml:.3f} min** &nbsp;&nbsp; MM: **{_mm:.3f} min**")
+        _lines.append(f"MLE: **{_ml:.3f} min** &nbsp;&nbsp; MoM: **{_mm:.3f} min**")
         if _mm < _ml:
-            _lines.append("The MM estimate is smaller than the largest observed waiting time.")
+            _lines.append("The MoM estimate is smaller than the largest observed waiting time.")
     if q1_sample_truth.value:
-        _lines.append(f"True interval: **{THETA:g} min**")
+        _lines.append(f"True parameter θ: **{THETA:g} min**")
     q1_sample_text = mo.md("\n\n".join(_lines))
     return q1_sample_fig, q1_sample_text
 
@@ -141,7 +142,7 @@ def _(BLUE, Figure, GREY, RED, THETA, WIDTH, estimates, mo, np, plain_axes, q1_s
 @app.cell(hide_code=True)
 def _(mo, q1_sample_est, q1_sample_fig, q1_sample_n, q1_sample_repeat, q1_sample_text, q1_sample_truth):
     mo.accordion({"Simulation 1": mo.vstack([
-        mo.md("Each dot is one passenger's waiting time. Compute your estimates before revealing them."),
+        mo.md("Compute the estimates before revealing them."),
         mo.hstack([q1_sample_n, q1_sample_repeat], justify="start", gap=2, wrap=True),
         mo.hstack([q1_sample_est, q1_sample_truth], justify="start", gap=2, wrap=True),
         q1_sample_fig, q1_sample_text,
@@ -152,11 +153,11 @@ def _(mo, q1_sample_est, q1_sample_fig, q1_sample_n, q1_sample_repeat, q1_sample
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    (b) Which estimator would you choose if accuracy were measured by mean squared error? Write down a prediction **before opening the simulation**. Repeat the experiment with different sample sizes.
+    (b) Predict which estimator has smaller MSE. Check in Simulation 2 for different $n$.
 
     $$\operatorname{MSE}(\hat\theta)=E[(\hat\theta-\theta)^2]=\operatorname{Var}(\hat\theta)+\operatorname{Bias}(\hat\theta)^2.$$
 
-    Which estimator is centred at $\theta$? Which has smaller MSE? Are the answers necessarily the same?
+    Which estimator is unbiased? Which has smaller MSE?
     """)
     return
 
@@ -191,7 +192,7 @@ def _(BLUE, Figure, LIGHT, PINK, RED, WIDTH, estimates, np, plain_axes, q1_mc_n,
         plain_axes(_ax)
     _axes[-1].set_xlabel("estimated interval (min)")
     q1_mc_fig.tight_layout()
-    q1_mc_table = readout("""|  | ML | MM |
+    q1_mc_table = readout("""|  | MLE | MoM |
 |:--|--:|--:|
 | Mean estimate (min) | %.3f | %.3f |
 | Bias (min) | %+.3f | %+.3f |
@@ -203,7 +204,7 @@ def _(BLUE, Figure, LIGHT, PINK, RED, WIDTH, estimates, np, plain_axes, q1_mc_n,
 @app.cell(hide_code=True)
 def _(mo, q1_mc_fig, q1_mc_n, q1_mc_repeat, q1_mc_table, q1_mc_theta):
     mo.accordion({"Simulation 2": mo.vstack([
-        mo.md(r"The histograms show $10\,000$ independent samples of size $n$. Both estimators use the same sample in each repetition. The table reports Monte Carlo estimates."),
+        mo.md(r"Estimates from $10\,000$ independent samples of size $n$."),
         mo.hstack([q1_mc_n, q1_mc_theta, q1_mc_repeat], justify="start", gap=2, wrap=True),
         q1_mc_fig, q1_mc_table,
     ])})
@@ -215,11 +216,10 @@ def _(mo):
     mo.md(r"""
     (c) Explain your observations mathematically. Let $Y=\max(X_1,\ldots,X_n)$.
 
-    Student A: derive $F_Y(y)$ and use it to compute $E[Y]$ and $E[Y^2]$.
+    - **Student A:** derive $F_Y(y)$ and use it to compute $E[Y]$ and $E[Y^2]$.
+    - **Student B:** compute $E[2M_n]$ and $\operatorname{Var}(2M_n)$, where $M_n=\frac1n\sum_{i=1}^n X_i$.
 
-    Student B: compute $E[2M_n]$ and $\operatorname{Var}(2M_n)$, where $M_n=\frac1n\sum_{i=1}^n X_i$.
-
-    Together, find the bias and MSE of both estimators. For which $n$ is the biased estimator more accurate in the MSE sense?
+    **Together**, find the bias and MSE of both estimators. For which $n$ is the biased estimator more accurate in the MSE sense?
     """)
     return
 
@@ -235,7 +235,7 @@ def _(mo):
     mo.md(r"""
     (d) Can you construct an even better estimator? Find a constant $c_n$ such that $\tilde\theta=c_nY$ is unbiased. Calculate its MSE and compare all three estimators.
 
-    What happens to their MSE when the sample size doubles? Which estimator would you recommend to the shuttle operator?
+    How does MSE change when $n$ doubles?
     """)
     return
 
@@ -254,7 +254,7 @@ def _(BLUE, Figure, GREY, RED, WIDTH, exact_mse, np, plain_axes, q1_cmp_n):
     _current = exact_mse(_n, 1.0)
     q1_cmp_fig = Figure(figsize=(WIDTH, 3.7))
     _ax = q1_cmp_fig.subplots()
-    for _curve, _m, _color, _ls, _label in zip(_curves, _current, (BLUE, RED, GREY), ("-", "--", "-."), ("ML", "MM", "Bias-corrected ML")):
+    for _curve, _m, _color, _ls, _label in zip(_curves, _current, (BLUE, RED, GREY), ("-", "--", "-."), ("MLE", "MoM", "Bias-corrected MLE")):
         _ax.loglog(_ns, _curve, color=_color, ls=_ls, lw=1.8, label=_label)
         _ax.scatter([_n], [_m], color=_color, s=35, zorder=4)
     _ax.axvline(_n, color=GREY, lw=.8, ls=":")
@@ -270,10 +270,10 @@ def _(exact_mse, mo, q1_cmp_n, readout):
     _ml, _mm, _bc = exact_mse(q1_cmp_n.value, 1.0)
     q1_cmp_table = readout("""|  | Normalized MSE |
 |:--|--:|
-| ML | %.6f |
-| MM | %.6f |
-| Bias-corrected ML | %.6f |
-| MM / ML | %.3f |""" % (_ml, _mm, _bc, _mm / _ml))
+| MLE | %.6f |
+| MoM | %.6f |
+| Bias-corrected MLE | %.6f |
+| MoM / MLE | %.3f |""" % (_ml, _mm, _bc, _mm / _ml))
     return (q1_cmp_table,)
 
 
@@ -289,7 +289,7 @@ def _(mo, q1_cmp_fig, q1_cmp_n, q1_cmp_table):
 @app.cell(hide_code=True)
 def _():
     # TA configuration only. No editable URL field in the student interface.
-    GOOGLE_SHEET_URL = "https://docs.google.com/spreadsheets/d/1CJ_Jmry4BZ9QPxwfODr6fLVxx82_oEdHArD98nmkMjQ/edit?gid=1195858776#gid=1195858776"  # verified test sheet; replace if using a separate classroom sheet
+    GOOGLE_SHEET_URL = "https://docs.google.com/spreadsheets/d/1CJ_Jmry4BZ9QPxwfODr6fLVxx82_oEdHArD98nmkMjQ/edit?gid=1195858776#gid=1195858776"  # reuse the configured tab; clear test rows before class
     USE_SYNTHETIC_DATA = False  # True only for an explicit offline smoke test
     return GOOGLE_SHEET_URL, USE_SYNTHETIC_DATA
 
@@ -341,23 +341,25 @@ def _(io, np, parse_qs, pd, re, urlencode, urlparse):
         return raw
 
     def q2_clean_csv(raw):
-        frame = pd.read_csv(io.BytesIO(raw), dtype=str, encoding='utf-8-sig')
-        frame.columns = [str(c).strip().lower() for c in frame.columns]
-        required = ['pair_id', 'student', 'dominant', 'non_dominant']
+        frame = pd.read_csv(io.BytesIO(raw), dtype=str, encoding='utf-8-sig', skip_blank_lines=True)
+        frame.columns = [str(c).strip().lower().replace(' ', '_') for c in frame.columns]
+        if 'name' not in frame.columns:
+            if 'student_name' in frame.columns:
+                frame = frame.rename(columns={'student_name': 'name'})
+            elif 'student' in frame.columns and 'pair_id' not in frame.columns:
+                frame = frame.rename(columns={'student': 'name'})
+        required = ['name', 'dominant', 'non_dominant']
         if not set(required).issubset(frame.columns):
-            raise ValueError('Expected CSV headers: ' + ', '.join(required))
+            raise ValueError('Expected CSV headers: name, dominant, non_dominant')
         frame = frame[required].copy()
-        frame['pair_id'] = frame['pair_id'].str.strip().str.zfill(2)
-        frame['student'] = frame['student'].str.strip().str.upper()
-        valid_id = frame['pair_id'].isin([f'{i:02d}' for i in range(1, 13)]) & frame['student'].isin(['A', 'B'])
-        if not valid_id.all():
-            raise ValueError('Invalid Pair ID or Student label. Use pairs 01–12 and A/B.')
-        if frame.duplicated(['pair_id', 'student']).any():
-            raise ValueError('Duplicate participant IDs. Keep exactly one row for each student.')
+        for column in required:
+            frame[column] = frame[column].str.strip().replace('', np.nan)
+        frame = frame.dropna(how='all')
         for column in ['dominant', 'non_dominant']:
             frame[column] = pd.to_numeric(frame[column], errors='coerce')
-        good = np.isfinite(frame['dominant']) & np.isfinite(frame['non_dominant']) & (frame['dominant'] > 0) & (frame['non_dominant'] > 0)
-        clean = frame.loc[good].sort_values(['pair_id','student']).reset_index(drop=True)
+        good = (frame['name'].notna() & np.isfinite(frame['dominant']) & np.isfinite(frame['non_dominant'])
+                & frame['dominant'].between(100, 1500) & frame['non_dominant'].between(100, 1500))
+        clean = frame.loc[good].sort_values(['name', 'dominant', 'non_dominant']).reset_index(drop=True)
         clean['difference'] = clean['non_dominant'] - clean['dominant']
         return clean, int((~good).sum())
     return q2_clean_csv, q2_fetch_csv, q2_sheet_urls
@@ -370,9 +372,7 @@ def _(mo):
 
     **Can we trust our experiment?** Is there a difference in mean reaction time between the dominant and non-dominant hand?
 
-    (a) **Work in pairs.** Use the same device and input method throughout your pair's experiment. Practise once per hand, then record **one valid trial per hand per student**. Student A starts with the dominant hand; Student B starts with the non-dominant hand. Wait for the green signal and respond as quickly as possible. Repeat premature, interrupted or out-of-range trials (under 100 or over 1500 ms); do not repeat a valid trial to obtain a better score.
-
-    Enter your four measurements (in ms) in your assigned two rows of the class spreadsheet. Do not enter names. Wait until the TA closes data collection before loading the class dataset.
+    (a) **Work in pairs.** Complete the Reaction time experiment on one device, then enter each student's two recorded times (ms) in their own named row in Google Sheets.
     """)
     return
 
@@ -381,7 +381,7 @@ def _(mo):
 def _(mo):
     q2_reaction_html = r"""<!doctype html><html lang="en"><meta charset="utf-8"><style>
     *{box-sizing:border-box}body{font-family:Georgia,serif;color:#263b59;margin:8px;background:#fff}h3{font-size:17px;margin:4px 0 10px}button{font:inherit;cursor:pointer}#arena{display:block;width:100%;height:115px;border:1px solid #3f5f8f;border-radius:4px;background:#e3ebf4;color:#263b59;font-size:20px;touch-action:manipulation}#arena:focus-visible{outline:3px solid #111;outline-offset:2px}#reset{background:white;border:1px solid #9a9a9a;color:#263b59;padding:5px 10px;border-radius:4px}p{font-size:14px;line-height:1.3;margin:8px 0}#result{font-weight:bold;font-size:17px;min-height:25px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #d7dce3;padding:5px;text-align:center}select{font:inherit;font-size:14px;margin:0 5px 7px}label{font-size:14px}</style>
-    <h3>Reaction time laboratory</h3>
+    <h3>Reaction time experiment</h3>
     <label for="trial">Trial:</label><select id="trial"><option value="practice">Practice (not recorded)</option><option value="ad">A — dominant</option><option value="an">A — non-dominant</option><option value="bn">B — non-dominant</option><option value="bd">B — dominant</option></select>
     <button id="arena" type="button">Click to start</button><p id="result" role="status">Wait for green, then click.</p>
     <table><thead><tr><th>Student</th><th>Dominant (ms)</th><th>Non-dominant (ms)</th></tr></thead><tbody><tr><td>A</td><td id="ad">—</td><td id="an">—</td></tr><tr><td>B</td><td id="bd">—</td><td id="bn">—</td></tr></tbody></table><p>Copy these four numbers to Google Sheets. <button id="reset" type="button">Reset all</button></p>
@@ -429,14 +429,14 @@ def _(GOOGLE_SHEET_URL, USE_SYNTHETIC_DATA, mo, q2_sheet_urls):
 
 
 @app.cell(hide_code=True)
-async def _(GOOGLE_SHEET_URL, USE_SYNTHETIC_DATA, mo, q2_clean_csv, q2_fetch_csv, q2_load, q2_sheet_urls):
+async def _(GOOGLE_SHEET_URL, USE_SYNTHETIC_DATA, mo, np, q2_clean_csv, q2_fetch_csv, q2_load, q2_sheet_urls):
     import hashlib as _hashlib
     from datetime import datetime as _datetime, timezone as _timezone
     mo.stop(not q2_load.value, mo.md("Load the dataset after the TA confirms that collection is complete."))
     try:
         if USE_SYNTHETIC_DATA:
             # Embed the fallback so it is available even in the browser filesystem.
-            _raw = b'pair_id,student,dominant,non_dominant\n01,A,240,265\n01,B,280,285\n02,A,256,249\n02,B,231,248\n03,A,270,282\n03,B,295,313\n04,A,245,268\n04,B,272,263\n05,A,310,324\n05,B,233,248\n06,A,292,296\n06,B,255,273\n07,A,265,281\n07,B,215,247\n08,A,286,279\n08,B,304,338\n09,A,246,256\n09,B,226,238\n10,A,263,284\n10,B,290,306\n11,A,252,237\n11,B,277,285\n12,A,241,260\n12,B,285,274\n'
+            _raw = b'name,dominant,non_dominant\nParticipant 01,240,265\nParticipant 02,280,285\nParticipant 03,256,249\nParticipant 04,231,248\nParticipant 05,270,282\nParticipant 06,295,313\nParticipant 07,245,268\nParticipant 08,272,263\nParticipant 09,310,324\nParticipant 10,233,248\nParticipant 11,292,296\nParticipant 12,255,273\nParticipant 13,265,281\nParticipant 14,215,247\nParticipant 15,286,279\nParticipant 16,304,338\nParticipant 17,246,256\nParticipant 18,226,238\nParticipant 19,263,284\nParticipant 20,290,306\nParticipant 21,252,237\nParticipant 22,277,285\nParticipant 23,241,260\nParticipant 24,285,274\nParticipant 25,,\nParticipant 26,,\n'
             q2_data_label = "Embedded synthetic CSV (NOT classroom observations)"
         else:
             _, _csv_url = q2_sheet_urls(GOOGLE_SHEET_URL)
@@ -447,21 +447,24 @@ async def _(GOOGLE_SHEET_URL, USE_SYNTHETIC_DATA, mo, q2_clean_csv, q2_fetch_csv
         q2_loaded_at = _datetime.now(_timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     except Exception as _error:
         mo.stop(True, mo.md(f"**Load failed.** {str(_error)}\n\nCheck the configured URL, sheet sharing permissions, CSV headers and connectivity. In a hosted browser, cross-origin (CORS) restrictions can also prevent loading. Ask the TA for assistance.").callout(kind="danger"))
-    _status = mo.md(f"**Loaded from:** {q2_data_label}  \n**Participants:** {len(class_df)}/24 · **Excluded incomplete/invalid rows:** {q2_excluded}  \n**Snapshot:** `{q2_snapshot}` · {q2_loaded_at}")
-    mo.vstack([_status, mo.md("All pairs should have the same snapshot ID. If fewer than 24 rows are valid, confirm with the TA before proceeding.").callout(kind="warn") if len(class_df)!=24 else mo.md("All 24 participant records are present."), mo.ui.table(class_df.drop(columns="difference"), selection=None)])
+    _status = mo.md(f"**Loaded from:** {q2_data_label}  \n**Valid participants:** {len(class_df)} · **Excluded incomplete/invalid rows:** {q2_excluded}  \n**Snapshot:** `{q2_snapshot}` · {q2_loaded_at}")
+    # Names are needed only for entry in Sheets, not for the displayed analysis.
+    _display = class_df.drop(columns='name').copy()
+    _display.insert(0, 'participant', np.arange(1, len(_display)+1))
+    _summary = mo.md(f"Mean difference: **{class_df['difference'].mean():.3f} ms** · Sample SD: **{class_df['difference'].std(ddof=1):.3f} ms**") if len(class_df)>=2 else mo.md('At least two complete participant records are needed for the test.').callout(kind='warn')
+    mo.vstack([_status, mo.ui.table(_display, selection=None), _summary])
     return class_df, q2_data_label, q2_snapshot
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    (b) **Analyse the class data.** Let $X_i$ and $Y_i$ denote the dominant and non-dominant reaction times of student $i$. Define $D_i=Y_i-X_i$.
+    (b) **Analyse the class data.** Let $X_i,Y_i$ be student $i$'s dominant and non-dominant times, and $D_i=Y_i-X_i$.
 
-    Student A: express $E[D_i]$ and $\operatorname{Var}(D_i)$ in terms of the means, variances and covariance of $X_i,Y_i$. Calculate $M_n^D$ and $S_n^D$ from the class data.
+    - **Student A:** use the reported $M_n^D,S_n^D$ to calculate the standard error.
+    - **Student B:** write $H_0,H_1$, the $t$-statistic and the rejection region at $\alpha=5\%$.
 
-    Student B: formulate $H_0,H_1$ and derive the paired $t$-statistic for testing equality of the means. State the null distribution and the rejection region for $\alpha=5\%$.
-
-    Together, compute the observed statistic and $p$-value. Interpret the decision in context. Assume independent, approximately normal participant differences for this model-based analysis. Why is $n$ the number of students rather than the number of measurements?
+    **Together:** compute $t$, read $p$ from "Check your calculations", and decide. Assume independent, approximately normal differences.
     """)
     return
 
@@ -488,9 +491,21 @@ def _(np, stats):
         noncentrality = np.abs(np.asarray(delta))*np.sqrt(n)/sigma
         left = stats.nct.cdf(-critical, n-1, noncentrality)
         right = stats.nct.sf(critical, n-1, noncentrality)
-        # The opposite tail is bounded by Phi(-noncentrality). Some SciPy
-        # versions return NaN there for large noncentrality; it is negligible.
-        left = np.where(np.isnan(left) & (noncentrality >= 8), 0.0, left)
+        # Opposite-tail probability is at most Phi(-lambda). Only replace
+        # non-finite values by zero when that bound is below 1e-9.
+        left = np.where(np.isnan(left) & (noncentrality >= 6), 0.0, left)
+        # Rare numerical failures outside this regime: integrate conditional
+        # normal tail probabilities over the chi-square denominator.
+        if not np.all(np.isfinite(left + right)):
+            from scipy.integrate import quad
+            df, c, lam, l, r = np.broadcast_arrays(n-1, critical, noncentrality, left, right)
+            l, r = l.copy(), r.copy()
+            for idx in np.ndindex(df.shape):
+                if not np.isfinite(l[idx]):
+                    l[idx] = quad(lambda u: stats.norm.cdf(-c[idx]*np.sqrt(stats.chi2.ppf(u, df[idx])/df[idx])-lam[idx]), 0, 1, epsabs=1e-10)[0]
+                if not np.isfinite(r[idx]):
+                    r[idx] = quad(lambda u: stats.norm.sf(c[idx]*np.sqrt(stats.chi2.ppf(u, df[idx])/df[idx])-lam[idx]), 0, 1, epsabs=1e-10)[0]
+            left, right = l, r
         return np.clip(left + right, 0, 1)
     return q2_power, q2_t_summary
 
@@ -538,17 +553,15 @@ def _(BLUE, Figure, GREY, RED, WIDTH, class_df, mo, np, plain_axes, q2_t_summary
 
 
 @app.cell(hide_code=True)
-def _(class_df, mo, q2_data_fig, q2_test_fig, q2_test_text):
-    mo.accordion({'Class data and visualisation': mo.vstack([mo.ui.table(class_df, selection=None),q2_data_fig]), 'Check your calculations': mo.vstack([q2_test_text,q2_test_fig])})
+def _(mo, q2_data_fig, q2_test_fig, q2_test_text):
+    mo.accordion({'Class data visualisation': q2_data_fig, 'Check your calculations': mo.vstack([q2_test_text,q2_test_fig])})
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    (c) **Does sample size change our conclusion?** Student A draws a random subset of five participants; Student B uses the full class dataset. Apply the same test. Repeat the random selection. Does a larger observed difference always yield a smaller $p$-value?
-
-    Now compare these two hypothetical independent studies (summary statistics of paired differences):
+    (c) **Which study is more convincing?** Two independent studies report paired differences:
 
     | | Study A | Study B |
     |:--|--:|--:|
@@ -556,79 +569,45 @@ def _(mo):
     | $M_n^D$ (ms) | 30 | 6 |
     | $S_n^D$ (ms) | 60 | 60 |
 
-    Calculate $t$ and $p$ in each study. Which difference is larger? Which has stronger statistical evidence? Explain the role of $n$.
+    - **Student A:** compute $t_A$. 
+    - **Student B:** compute $t_B$. 
+    
+    **Together:** Check the decisions at 5%. Does a larger effect imply stronger statistical evidence?
     """)
     return
 
 
 @app.cell(hide_code=True)
-def _(class_df, mo, repeat_button):
-    mo.stop(len(class_df)<6, mo.md('At least six valid participants are needed for the subsampling activity.'))
-    q2_sub_n=mo.ui.slider(2,len(class_df)-1,1,value=min(5,len(class_df)-1),label='subsample size',show_value=True)
-    q2_sub_repeat=repeat_button()
-    return q2_sub_n,q2_sub_repeat
-
-
-@app.cell(hide_code=True)
-def _(BLUE, Figure, RED, WIDTH, class_df, mo, np, plain_axes, q2_sub_n, q2_sub_repeat, q2_summary, q2_t_summary):
-    _rng=np.random.default_rng(247+q2_sub_repeat.value)
-    _idx=_rng.permutation(len(class_df))[:q2_sub_n.value]
-    _sub=class_df.iloc[_idx]
-    _a=q2_summary
-    q2_sub_fig=Figure(figsize=(WIDTH,2.6));_ax=q2_sub_fig.subplots()
-    _d=class_df['difference'].to_numpy()
-    _ax.scatter(_d,np.zeros(len(_d)),color=BLUE,alpha=.45,label='full class')
-    _ax.scatter(_sub['difference'],np.ones(len(_idx)),color=RED,alpha=.8,label='random subset')
-    _ax.axvline(0,color='black',ls=':',lw=1);_ax.set(yticks=[0,1],yticklabels=['Full class','Subset'],ylim=(-.5,1.5),xlabel='paired difference (ms)');plain_axes(_ax);q2_sub_fig.tight_layout()
-    try:
-        _b=q2_t_summary(_sub['difference'])
-        q2_sub_text=mo.md(f"""| | Random subset | Full class |
-|:--|--:|--:|
-| $n$ | {_b['n']} | {_a['n']} |
-| Mean (ms) | {_b['mean']:.2f} | {_a['mean']:.2f} |
-| SD (ms) | {_b['sd']:.2f} | {_a['sd']:.2f} |
-| $t$ | {_b['t']:.3f} | {_a['t']:.3f} |
-| $p$ | {_b['p']:.5g} | {_a['p']:.5g} |
-| Decision at 5% | {'Reject' if _b['p']<=.05 else 'Do not reject'} | {'Reject' if _a['p']<=.05 else 'Do not reject'} |""")
-    except ValueError as _error:
-        q2_sub_text=mo.md(str(_error)).callout(kind='warn')
-    return q2_sub_fig,q2_sub_text
-
-
-@app.cell(hide_code=True)
-def _(mo,q2_sub_fig,q2_sub_n,q2_sub_repeat,q2_sub_text):
-    mo.accordion({'Simulation 4':mo.vstack([mo.md('Subsets are sampled without replacement. This illustrates variability within the observed class, not independent population replications.'),mo.hstack([q2_sub_n,q2_sub_repeat],justify='start',gap=2,wrap=True),q2_sub_fig,q2_sub_text])})
+def _(mo, stats):
+    _ta, _tb = 1.5, 3.0
+    _pa, _pb = 2*stats.t.sf(_ta,8), 2*stats.t.sf(_tb,899)
+    mo.accordion({'Check the two studies': mo.md(f"Study A: **t = {_ta:.2f}, p = {_pa:.4f}** (do not reject).  \nStudy B: **t = {_tb:.2f}, p = {_pb:.4f}** (reject).")})
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    (d) **Can we miss a real effect?** Model future independent participant differences as $D_i\sim\mathcal N(\mu_D,\sigma_D^2)$. Use the class sample SD as a planning estimate of $\sigma_D$; the true mean difference is a hypothetical input, not the observed class mean.
+    (d) **Can we miss a real effect?** Assume independent $D_i\sim\mathcal N(\mu_D,\sigma_D^2)$, using $S_n^D$ as the planning SD.
 
-    Predict how the probability of rejecting $H_0$ changes with $n$, $\mu_D$ and $\alpha$. Run the simulation. What happens to Type I and Type II errors when $\alpha$ decreases? Explain using the rejection region and the power function $K(\mu_D)=P_{\mu_D}(T\in R_\alpha)$.
+    Explore $K(\mu_D)=P(T\in R_\alpha;\mu_D)$. How do $n$, $\mu_D$ and $\alpha$ affect power? What happens to Type II error when $\alpha$ decreases?
     """)
     return
 
 
 @app.cell(hide_code=True)
-def _(mo,q2_summary,repeat_button):
+def _(mo,q2_summary):
     q2_pow_n=mo.ui.slider(2,200,1,value=min(200,q2_summary['n']),label='$n$',show_value=True)
     q2_pow_delta=mo.ui.slider(-60,60,1,value=20,label=r'true $\mu_D$ (ms)',show_value=True)
     q2_pow_alpha=mo.ui.radio(options={'1%':.01,'5%':.05,'10%':.10},value='5%',label=r'$\alpha$',inline=True)
-    q2_pow_repeat=repeat_button()
-    return q2_pow_alpha,q2_pow_delta,q2_pow_n,q2_pow_repeat
+    return q2_pow_alpha,q2_pow_delta,q2_pow_n
 
 
 @app.cell(hide_code=True)
-def _(BLUE, Figure, RED, WIDTH, mo, np, plain_axes, q2_pow_alpha, q2_pow_delta, q2_pow_n, q2_pow_repeat, q2_power, q2_summary, stats):
+def _(BLUE, Figure, RED, WIDTH, mo, np, plain_axes, q2_pow_alpha, q2_pow_delta, q2_pow_n, q2_power, q2_summary, stats):
     _n,_delta,_alpha=q2_pow_n.value,q2_pow_delta.value,q2_pow_alpha.value
     _sigma=q2_summary['sd'];_crit=stats.t.ppf(1-_alpha/2,_n-1);_nc=_delta*np.sqrt(_n)/_sigma
-    _rng=np.random.default_rng(9026+q2_pow_repeat.value); _r=10000
-    # Exact sufficient-statistic simulation of the same paired t-test under the normal model.
-    _den=np.sqrt(_rng.chisquare(_n-1,_r)/(_n-1));_z=_rng.standard_normal(_r)
-    _null=_z/_den;_alt=(_z+_nc)/_den
-    _emp0=np.mean(np.abs(_null)>=_crit);_emp1=np.mean(np.abs(_alt)>=_crit);_power=float(q2_power(_n,_delta,_sigma,_alpha))
+    _power=float(q2_power(_n,_delta,_sigma,_alpha))
     # Distinguish the two distributions and their probability regions. Hatching
     # keeps the null tails identifiable even where they overlap the power fill.
     _green = '#4f8063'
@@ -652,6 +631,8 @@ def _(BLUE, Figure, RED, WIDTH, mo, np, plain_axes, q2_pow_alpha, q2_pow_delta, 
     if not np.isfinite(_f1).all() or np.max(_f1) <= 0:
         # For extreme noncentrality, use simulated alternative density instead.
         # Probabilities in the table still come from the exact distribution.
+        _rng=np.random.default_rng(9026)
+        _alt=(_rng.standard_normal(20000)+_nc)/np.sqrt(_rng.chisquare(_n-1,20000)/(_n-1))
         _hist, _edges = np.histogram(_alt, bins=90, range=(-_lim, _lim), density=True)
         _f1 = np.interp(_grid, (_edges[:-1] + _edges[1:])/2, _hist, left=0, right=0)
         _alt_label = rf'Alternative ($\mu_D={_delta}$ ms; MC density)'
@@ -694,32 +675,26 @@ def _(BLUE, Figure, RED, WIDTH, mo, np, plain_axes, q2_pow_alpha, q2_pow_delta, 
     plain_axes(_ax)
     q2_pow_fig.tight_layout()
     _prob_label = r'Power $K(\mu_D)=1-\beta$' if _delta != 0 else r'Rejection probability $K(0)$'
-    _region_note = (r'Blue hatched tails: Type I error. Red central area: Type II error. Green tails under the alternative: power.'
-                    if _delta != 0 else r'At zero effect the alternative coincides with the null; only Type I error is shown.')
-    q2_pow_text=mo.md(f"""{_region_note}
-
-Planning SD: **{_sigma:.2f} ms** (estimated from class data). Probabilities include the full tails, beyond the plotted range.
-
-| Quantity | Theoretical | Monte Carlo (10,000 experiments) |
-|:--|--:|--:|
-| Type I error | {_alpha:.1%} | {_emp0:.1%} |
-| {_prob_label} | {_power:.1%} | {_emp1:.1%} |
-| Type II error | {f'{1-_power:.1%}' if _delta!=0 else 'Not applicable'} | {f'{1-_emp1:.1%}' if _delta!=0 else 'Not applicable'} |
-
-At zero effect, the rejection probability is the Type I error, not power against a false null. The model assumes independent normal differences; simulated experiments are not additional classroom observations.""")
+    _beta_label = f'{1-_power:.1%}' if _delta != 0 else '—'
+    q2_pow_text=mo.md(f"Planning SD: **{_sigma:.2f} ms** · Type I error: **{_alpha:.1%}** · Type II error: **{_beta_label}** · {_prob_label}: **{_power:.1%}**")
     return q2_pow_fig,q2_pow_text
 
 
 @app.cell(hide_code=True)
-def _(mo,q2_pow_alpha,q2_pow_delta,q2_pow_fig,q2_pow_n,q2_pow_repeat,q2_pow_text):
-    mo.accordion({'Simulation 5':mo.vstack([mo.hstack([q2_pow_n,q2_pow_delta,q2_pow_alpha,q2_pow_repeat],justify='start',gap=2,wrap=True),q2_pow_fig,q2_pow_text])})
+def _(mo,q2_pow_alpha,q2_pow_delta,q2_pow_fig,q2_pow_n,q2_pow_text):
+    mo.accordion({'Simulation 4':mo.vstack([mo.hstack([q2_pow_n,q2_pow_delta,q2_pow_alpha],justify='start',gap=2,wrap=True),q2_pow_fig,q2_pow_text])})
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    (e) **Design a better experiment.** Suppose that a difference of 20 ms is considered practically meaningful for this exercise. At significance level 5%, find the minimum number of participants needed for at least 80% power. Use the SD estimated from the class. Compare the required sample size with the actual class size. What does this tell us about a failure to reject $H_0$ in part (b)?
+    (e) **Design challenge.** How many participants would you recruit to detect a difference $\Delta=20$ ms with 80% power at 5% significance?
+
+    Use the normal approximation (round up):
+    $$n\ \gtrsim\ \left(\frac{(z_{0.975}+z_{0.80})S_n^D}{\Delta}\right)^2,\qquad z_{0.975}\approx1.96,\ z_{0.80}\approx0.84.$$
+
+    Check the exact paired $t$-test power. Try $\Delta=5$ ms: how many more students would we need? Was our experiment large enough to detect 20 ms? What does this say about the decision in (b)?
     """)
     return
 
@@ -727,15 +702,14 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo,q2_summary):
     q2_plan_delta=mo.ui.slider(5,60,1,value=20,label='target difference (ms)',show_value=True)
-    q2_plan_alpha=mo.ui.radio(options={'1%':.01,'5%':.05,'10%':.10},value='5%',label=r'$\alpha$',inline=True)
-    q2_plan_goal=mo.ui.radio(options={'80%':.8,'90%':.9},value='80%',label='target power',inline=True)
     q2_plan_reveal=mo.ui.checkbox(label='Reveal minimum sample size',value=False)
-    return q2_plan_alpha,q2_plan_delta,q2_plan_goal,q2_plan_reveal
+    return q2_plan_delta,q2_plan_reveal
 
 
 @app.cell(hide_code=True)
-def _(BLUE, Figure, GREY, RED, WIDTH, mo, np, plain_axes, q2_plan_alpha, q2_plan_delta, q2_plan_goal, q2_plan_reveal, q2_power, q2_summary):
-    _sigma=q2_summary['sd'];_delta=q2_plan_delta.value;_alpha=q2_plan_alpha.value;_goal=q2_plan_goal.value;_actual=q2_summary['n']
+def _(BLUE, Figure, GREY, RED, WIDTH, mo, np, plain_axes, q2_plan_delta, q2_plan_reveal, q2_power, q2_summary, stats):
+    _sigma=q2_summary['sd'];_delta=q2_plan_delta.value;_alpha=.05;_goal=.8;_actual=q2_summary['n']
+    _approx=max(2,int(np.ceil(((stats.norm.ppf(.975)+stats.norm.ppf(.8))*_sigma/_delta)**2)))
     _minimum=None
     if float(q2_power(20000,_delta,_sigma,_alpha))>=_goal:
         _low,_high=2,20000
@@ -755,14 +729,16 @@ def _(BLUE, Figure, GREY, RED, WIDTH, mo, np, plain_axes, q2_plan_alpha, q2_plan
     _current_label='>99.99%' if _current>.9999 else f'{_current:.2%}'
     _message=f'Estimated power at class size **n = {_actual}**: **{_current_label}** (planning SD {_sigma:.2f} ms).'
     if q2_plan_reveal.value:
-        _message+=f'\n\nMinimum participants: **{_minimum}**; achieved power: **{float(q2_power(_minimum,_delta,_sigma,_alpha)):.2%}**.' if _minimum is not None else '\n\nTarget not reached within 20,000 participants.'
-    q2_plan_text=mo.md(_message+'\n\nThis is a prospective, model-based power estimate using a pilot SD, not evidence for or against the observed null hypothesis.')
+        _message+=f'\n\nNormal approximation: **{_approx}** participants. ' + (f'Exact minimum participants: **{_minimum}**; achieved power: **{float(q2_power(_minimum,_delta,_sigma,_alpha)):.2%}**.' if _minimum is not None else 'Target not reached within 20,000 participants.')
+        if _minimum is not None:
+            _message+=f' Additional participants needed: **{max(0,_minimum-_actual)}**.'
+    q2_plan_text=mo.md(_message)
     return q2_plan_fig,q2_plan_text
 
 
 @app.cell(hide_code=True)
-def _(mo,q2_plan_alpha,q2_plan_delta,q2_plan_fig,q2_plan_goal,q2_plan_reveal,q2_plan_text):
-    mo.accordion({'Simulation 6':mo.vstack([mo.hstack([q2_plan_delta,q2_plan_alpha,q2_plan_goal],justify='start',gap=2,wrap=True),q2_plan_reveal,q2_plan_fig,q2_plan_text])})
+def _(mo,q2_plan_delta,q2_plan_fig,q2_plan_reveal,q2_plan_text):
+    mo.accordion({'Simulation 5':mo.vstack([mo.hstack([q2_plan_delta,mo.md("α = 5% · target power = 80%")],justify='start',gap=2,wrap=True),q2_plan_reveal,q2_plan_fig,q2_plan_text])})
     return
 
 
@@ -771,7 +747,7 @@ def _(mo):
     mo.md(r"""
     ## Question 3
 
-    **The prediction trap.** Engineers want to predict a car's braking distance $Y$ (m) from its initial speed $X$ (km/h). Consider five synthetic measurements on a dry, level road under fixed braking conditions. Braking distance excludes the driver's reaction distance.
+    **The prediction trap.** Engineers want to predict a car's braking distance $Y$ (m) from its initial speed $X$ (km/h). Here are five synthetic measurements (excluding reaction distance).
 
     | Speed $x_i$ (km/h) | 20 | 30 | 40 | 50 | 60 |
     |:--|--:|--:|--:|--:|--:|
@@ -779,10 +755,10 @@ def _(mo):
 
     (a) **Work in pairs.** Find the least-squares predictor $\hat\ell_n(x)=\hat\alpha_n x+\hat\beta_n$.
 
-    - Student A: calculate $M_n^X$, $M_n^Y$, $(S_n^X)^2$ and $S_n^{XY}$. Find $\hat\alpha_n$ and $\hat\beta_n$.
-    - Student B: using the fitted coefficients from A, compute the residuals, RSS, TSS and $R^2=1-\mathrm{RSS}/\mathrm{TSS}$.
+    - **Student A:** calculate $M_n^X$, $M_n^Y$, $(S_n^X)^2$ and $S_n^{XY}$. Find $\hat\alpha_n$ and $\hat\beta_n$.
+    - **Student B:** using the fitted coefficients from A, compute the residuals, RSS, TSS and $R^2=1-\mathrm{RSS}/\mathrm{TSS}$.
 
-    Together, check your results. Would you trust this model if $R^2$ is close to 1?
+    Check your results.
     """)
     return
 
@@ -853,7 +829,7 @@ def _(BLUE, Figure, GREY, RED, WIDTH, mo, np, plain_axes, q3_a, q3_b, q3_fit_bas
 
 @app.cell(hide_code=True)
 def _(mo, q3_a, q3_b, q3_fit_fig, q3_fit_text, q3_reveal_fit):
-    mo.accordion({'Simulation 7': mo.vstack([
+    mo.accordion({'Simulation 6': mo.vstack([
         mo.md('Adjust the slope and intercept to minimize RSS. The dotted segments are residuals of your line.'),
         mo.hstack([q3_a, q3_b], justify='start', gap=2, wrap=True),
         q3_fit_fig, q3_fit_text, q3_reveal_fit,
@@ -864,7 +840,7 @@ def _(mo, q3_a, q3_b, q3_fit_fig, q3_fit_text, q3_reveal_fit):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    (b) **Make a prediction.** Use your fitted line to predict the braking distance at 100 km/h. Record your answer before revealing the benchmark in the simulation. Compare the predictions inside and outside the observed speed range.
+    (b) **Make a prediction.** Predict the braking distance at 100 km/h, then reveal the benchmark.
 
     Is a high $R^2$ sufficient evidence that extrapolation is reliable?
     """)
@@ -900,27 +876,34 @@ def _(BLUE, Figure, LIGHT, RED, WIDTH, mo, np, plain_axes, q3_fit_base, q3_speed
     _text=f"Linear prediction at **{_v} km/h**: **{_pred:.1f} m**. Training $R^2$ = **{_s['r2']:.4f}**."
     if q3_truth.value:
         _text+=f"\n\nIdealized benchmark: **{_true:.1f} m** · Absolute error: **{abs(_true-_pred):.1f} m**."
-        _text+="\n\n" + r"""With constant deceleration magnitude $a_{\rm brake}$, mechanics gives $d=v^2/(2a_{\rm brake})$ when $v$ is in m/s. The synthetic benchmark uses $d=0.01x^2$ for $x$ in km/h. It is not a measured or universal road-safety prediction."""
     q3_pred_text=mo.md(_text)
     return q3_pred_fig,q3_pred_text
 
 
 @app.cell(hide_code=True)
 def _(mo,q3_pred_fig,q3_pred_text,q3_speed,q3_truth):
-    mo.accordion({'Simulation 8':mo.vstack([q3_speed,q3_truth,q3_pred_fig,q3_pred_text])})
+    mo.accordion({'Simulation 7':mo.vstack([q3_speed,q3_truth,q3_pred_fig,q3_pred_text])})
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    (c) **Diagnose the model.** Plot the residuals $\varepsilon_i=y_i-\hat\ell_n(x_i)$ against $x_i$. Verify $\sum_i\varepsilon_i=0$. Are the residuals centred around zero throughout the range of speeds, or is there a systematic pattern? What does that suggest about the regression function $g(x)=E[Y\mid X=x]$?
+    (c) **Diagnose the model.** Plot $\varepsilon_i=y_i-\hat\ell_n(x_i)$ against $x_i$. Verify $\sum_i\varepsilon_i=0$. Is there a systematic pattern?
     """)
     return
 
 
 @app.cell(hide_code=True)
-def _(Figure, GREY, RED, WIDTH, mo, plain_axes, q3_fit_base, q3_x):
+def _(mo):
+    q3_reveal_residuals=mo.ui.checkbox(label="Reveal Figure B", value=False)
+    q3_reveal_residuals
+    return (q3_reveal_residuals,)
+
+
+@app.cell(hide_code=True)
+def _(Figure, GREY, RED, WIDTH, mo, plain_axes, q3_fit_base, q3_reveal_residuals, q3_x):
+    mo.stop(not q3_reveal_residuals.value)
     _r=q3_fit_base['residual']
     _fig=Figure(figsize=(WIDTH,2.8)); _ax=_fig.subplots()
     _ax.axhline(0,color=GREY,ls='--',lw=1.1)
@@ -928,19 +911,16 @@ def _(Figure, GREY, RED, WIDTH, mo, plain_axes, q3_fit_base, q3_x):
     _ax.scatter(q3_x,_r,color=RED,s=40,zorder=4)
     _ax.set(xlim=(17,63),ylim=(-2.6,2.6),xticks=q3_x,xlabel='speed (km/h)',ylabel='residual (m)')
     plain_axes(_ax);_fig.tight_layout()
-    mo.accordion({'Figure B':mo.vstack([_fig,mo.md('Residuals (m): **'+', '.join(f'{v:+.0f}' for v in _r)+f'**. Sum: **{_r.sum():.2f} m**.')])})
+    mo.vstack([_fig,mo.md('Residuals (m): **'+', '.join(f'{v:+.0f}' for v in _r)+f'**. Sum: **{_r.sum():.2f} m**.')])
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    (d) **Improve the predictor.** Keep the same least-squares method but use a different input variable.
+    (d) **Improve the predictor.** Use Model A from (a) and Model B with $Z=X^2$. Compare the two fits in the simulation.
 
-    - Student A: fit $Y$ on $X$.
-    - Student B: let $Z=X^2$ and fit $Y$ on $Z$.
-
-    Compare your coefficients, $R^2$ and predicted distance at 100 km/h. Then add measurement noise and vary the number and range of training observations. Which model predicts better on an independent set of higher speeds? Does the answer always hold for every noisy sample?
+    Compare training $R^2$, predictions at 100 km/h and test MSE. Increase $n$ and noise. Which model removes the systematic residual pattern?
     """)
     return
 
@@ -968,7 +948,11 @@ def _(BLUE, Figure, LIGHT, RED, WIDTH, mo, np, plain_axes, q3_fit, q3_n, q3_nois
     _ma=np.mean((_test_y-_pred_a)**2);_mb=np.mean((_test_y-_pred_b)**2)
     _v=np.linspace(20,120,300)
     _green='#4f8063'
-    q3_compare_fig=Figure(figsize=(WIDTH,5.5));_ax,_res=q3_compare_fig.subplots(2,1,gridspec_kw={'height_ratios':[2,1]})
+    q3_compare_fig=Figure(figsize=(WIDTH,5.65))
+    _gs=q3_compare_fig.add_gridspec(2,2,height_ratios=[2,1],hspace=.6,wspace=.2)
+    _ax=q3_compare_fig.add_subplot(_gs[0,:])
+    _res_a=q3_compare_fig.add_subplot(_gs[1,0])
+    _res_b=q3_compare_fig.add_subplot(_gs[1,1],sharex=_res_a,sharey=_res_a)
     _ax.axvspan(20,_upper,color=LIGHT,alpha=.65,label='training range')
     _ax.scatter(_x,_y,color=BLUE,s=24,alpha=.8,label='training data',zorder=4)
     _ax.scatter(_test_x,_test_y,facecolors='none',edgecolors='#777777',s=18,alpha=.7,label='test data')
@@ -976,28 +960,37 @@ def _(BLUE, Figure, LIGHT, RED, WIDTH, mo, np, plain_axes, q3_fit, q3_n, q3_nois
     _ax.plot(_v,_b['a']*_v**2+_b['b'],color=_green,lw=1.8,label='linear in squared speed')
     _ax.set(xlabel='speed (km/h)',ylabel='braking distance (m)',xlim=(17,123))
     _ax.legend(frameon=False,fontsize=9,ncol=2,loc='upper left')
-    _res.axhline(0,color='#9a9a9a',ls=':',lw=1)
-    _res.scatter(_x,_a['residual'],color=BLUE,s=24,label='linear in speed')
-    _res.scatter(_x,_b['residual'],color=_green,marker='x',s=29,label='linear in squared speed')
-    _res.set(xlabel='training speed (km/h)',ylabel='residual (m)')
-    _res.legend(frameon=False,fontsize=9,loc='best')
-    for _p in (_ax,_res):plain_axes(_p)
-    q3_compare_fig.tight_layout()
+    # Split residuals into aligned panels with a common scale, avoiding overplotting.
+    # The dashed curve shows the systematic residual pattern without noise.
+    _clean_fit=q3_fit(_x,.01*_x**2)
+    _rg=np.linspace(20,_upper,150)
+    _reference=.01*_rg**2-(_clean_fit['a']*_rg+_clean_fit['b'])
+    _rmax=max(.5,float(np.max(np.abs(np.r_[_a['residual'],_b['residual'],_reference]))))*1.13
+    for _res,_fit,_color,_title in [(_res_a,_a,BLUE,'A: speed'),(_res_b,_b,_green,'B: squared speed')]:
+        _res.axhline(0,color='#9a9a9a',ls=':',lw=1)
+        _res.scatter(_x,_fit['residual'],color=_color,s=15,alpha=.7,zorder=3)
+        _res.set(xlim=(19,_upper+1),ylim=(-_rmax,_rmax),xlabel='training speed (km/h)',title=_title)
+        _res.title.set_fontsize(11)
+        plain_axes(_res)
+    _res_a.plot(_rg,_reference,color=BLUE,ls='--',lw=1.3,label='noise-free pattern')
+    _res_a.legend(frameon=False,fontsize=8,loc='best')
+    _res_a.set_ylabel('residual (m)')
+    _res_b.tick_params(labelleft=False)
+    plain_axes(_ax)
+    q3_compare_fig.subplots_adjust(left=.12,right=.98,bottom=.10,top=.97,hspace=.68,wspace=.19)
     q3_compare_text=mo.md(f"""| Quantity | Model A: speed | Model B: squared speed |
 |:--|--:|--:|
 | Slope | {_a['a']:.5f} | {_b['a']:.5f} |
 | Intercept (m) | {_a['b']:.3f} | {_b['b']:.3f} |
 | Training R² | {_a['r2']:.4f} | {_b['r2']:.4f} |
 | Prediction at 100 km/h (m) | {_a['a']*100+_a['b']:.2f} | {_b['a']*10000+_b['b']:.2f} |
-| Higher-speed test MSE (m²) | {_ma:.3f} | {_mb:.3f} |
-
-Test observations are independent of the training measurement errors and identical for both models. They are synthetic, not real road measurements. Large additive noise may produce negative simulated measurements.""")
+| Higher-speed test MSE (m²) | {_ma:.3f} | {_mb:.3f} |""")
     return q3_compare_fig,q3_compare_text
 
 
 @app.cell(hide_code=True)
 def _(mo,q3_compare_fig,q3_compare_text,q3_n,q3_noise,q3_repeat,q3_train_max):
-    mo.accordion({'Simulation 9':mo.vstack([
+    mo.accordion({'Simulation 8':mo.vstack([
         mo.hstack([q3_n,q3_noise,q3_train_max,q3_repeat],justify='start',gap=2,wrap=True),
         q3_compare_fig,q3_compare_text,
     ])})
